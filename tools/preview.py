@@ -408,7 +408,7 @@ if __name__ == '__main__':
     save('vorschau_settings_kanal.png')
     draw_settings(2, 6, 4, GROUPS, ['DB0GW', 'ON', '12 (588)', 'AX.25 V1', '1200 BD'])
     save('vorschau_settings_internet.png')
-    draw_settings(2, 8, 5, GROUPS, ['60 S', 'HOLD #', 'CALL', 'MENU = YES', '7.92V 85%', '-121/78/12', 'S2P2C2', '3:E0@0', 'DB0ABC-1 5/0', '1.7'])
+    draw_settings(2, 8, 5, GROUPS, ['60 S', 'HOLD #', 'CALL', 'MENU = YES', '7.92V 85%', '-121/78/12', 'S2P2C2', '3:E0@0', 'DB0ABC-1 5/0', '1.8'])
     save('vorschau_settings_system.png')
     draw_launcher(0, 2); save('vorschau_menu.png')
     draw_launcher(2, 2); save('vorschau_menu_internet.png')
