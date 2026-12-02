@@ -30,6 +30,7 @@ void PCLINK_OnAx25(uint8_t *frame, int len);              // AX.25 frame (no FCS
 void PCLINK_OnSms(const char *from, const char *to, const char *text, int len);
 bool PCLINK_PcOnly(uint32_t now);   // the gateway program runs: radio is locked down
 void PCLINK_SmsDone(uint8_t smsEvents);                   // result of a PC-started SMS
+bool PCLINK_TxPending(void);                              // data frames wait to go out
 bool PCLINK_Active(void);                                 // PC has talked to us lately
 
 #endif

@@ -571,6 +571,38 @@ static void ScanTick(void)
     scanNextAt = ticks + 10;
 }
 
+// ------------------------------------------------------------------ dual watch
+// One receiver, two frequencies: gateway (SMS) and packet (AX.25) take turns every 120 ms.
+// A signal, an SMS being sent or a frame waiting for the air keeps the radio on its frequency.
+static uint32_t dualNext, dualHold;
+
+static void DualGo(uint8_t vfo)
+{
+    gSettings.active = vfo;
+    RADIO_SetupRx(Active());
+    view.rxOpen = false;
+    dualNext = ticks + 12;
+}
+
+static void DualTick(void)
+{
+    if (!gSettings.dual || scanDir || FM_On() || screen == SCR_SETTINGS)   // menu edits the active VFO
+        return;
+    const uint8_t want = SMS_Sending() ? DUAL_GW() : PCLINK_TxPending() ? DUAL_PKT() : 0xFF;
+    if (want != 0xFF) {
+        if (gSettings.active != want) DualGo(want);
+        dualHold = ticks + 300;   // the answer comes on the same frequency
+        return;
+    }
+    if (channelBusy || view.rxOpen) {
+        dualHold = ticks + 150;
+        return;
+    }
+    if (!Passed(dualHold) || !Passed(dualNext))
+        return;
+    DualGo(gSettings.active == DUAL_GW() ? DUAL_PKT() : DUAL_GW());
+}
+
 // ------------------------------------------------------------------ VOX
 static void VoxIrq(uint16_t irq)
 {
@@ -1015,6 +1047,7 @@ void Main(void)
 
         PCLINK_Poll();
         if (!view.txOn && screen != SCR_FC) {   // frequency catch: the chip is busy measuring
+            DualTick();
             HandleRx();
             HandleSms();
             if (PCLINK_Tick(ticks, channelBusy)) {   // data frame went out

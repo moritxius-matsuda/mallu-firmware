@@ -220,8 +220,10 @@ void RADIO_SetupRx(const Vfo_t *v)
     }
     // repeater channel (shift on, not reversed) or simplex: modulation from the settings
     // pager channel: POCSAG instead of SMS packets
+    // dual watch: packet VFO always AX.25, gateway VFO always SMS packets
+    const bool ax = gSettings.dual ? v == SETTINGS_Vfo(DUAL_PKT()) : gExt.tncMode != 0;
     MODEM_SetMode(gExt.pager && RADIO_RxFreq(v) == PAGER_FREQ ? MODEM_POCSAG
-                : gExt.tncMode ? MODEM_AX25
+                : ax ? MODEM_AX25
                 : gExt.rptData && v->dir != OFFSET_OFF && !v->reverse ? MODEM_DTMF : MODEM_FSK);
     MODEM_StartRx();   // turns RX on and listens for SMS packets
 }

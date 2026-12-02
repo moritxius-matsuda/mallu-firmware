@@ -429,6 +429,11 @@ void PCLINK_OnAx25(uint8_t *f, int len)
     if (gExt.digi && Digi(f, len)) Queue(f, len);   // repeat it
 }
 
+bool PCLINK_TxPending(void)
+{
+    return txqUsed != 0;
+}
+
 static uint16_t MoreFrames(void)   // next queued frame into "frame" (same transmission)
 {
     return txqUsed ? Dequeue(frame) : 0;

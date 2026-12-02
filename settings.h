@@ -45,8 +45,10 @@ typedef struct {
     uint8_t  keyLock;      // 0 = only by hand, 1..3 = automatically after 15 / 30 / 60 s
     uint8_t  bootScreen;   // show the own callsign when switching on
 
-    // Snake until 1.7 (removed in 1.8, the place stays)
-    uint8_t  unusedSnake[4];
+    // Snake until 1.7; since 1.8 dual watch gateway + packet (dualMark: the byte was set up by 1.8)
+    uint8_t  dual;         // 0 = off, 1..4: gateway VFO A/B/C/D, packet on its partner (A<->B, C<->D)
+    uint8_t  dualMark;     // DUAL_MARK, else the bytes still hold Snake values
+    uint8_t  unused18[2];
 
     // Internet (added in 0.4, the fields above keep their place)
     char     gateway[CALL_LEN + 1];   // callsign of the radio at the PC
@@ -68,6 +70,9 @@ extern Settings_t gSettings;
 extern Vfo_t gVfoCD[2];
 Vfo_t *SETTINGS_Vfo(int i);    // 0..3 = A..D
 #define ACTIVE_VFO() SETTINGS_Vfo(gSettings.active)
+#define DUAL_MARK  0xD7
+#define DUAL_GW()  (gSettings.dual - 1)          // VFO for SMS / Internet gateway (K5 FSK)
+#define DUAL_PKT() ((gSettings.dual - 1) ^ 1)    // VFO for packet radio (AX.25)
 
 /* More settings (1.3): the main block is full. Kept at 0x0E40, the FM channel list of the
  * original firmware, which this firmware does not use. */

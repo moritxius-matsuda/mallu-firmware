@@ -94,6 +94,14 @@ drücken. Dann das Funkgerät aus- und mit **gedrückter PTT** wieder einschalte
 schreibt die Firmware (etwa 20 Sekunden, mit Fortschrittsbalken) und übernimmt danach das Kabel wieder. Vorher mit CHIRP
 sichern. Am PC geht dasselbe mit `python tools/k5flash.py --port COM5 firmware.packed.bin`.
 
+## Gateway und Packet auf zwei Frequenzen
+
+Im Reiter **Funkgerät** bei *Gateway und Packet gleichzeitig* z. B. „Gateway VFO A, Packet VFO B“ wählen und in der VFO-Tabelle
+die beiden Frequenzen eintragen (am Gerät: Settings → Internet → **Dual GW/PKT**). Das Funkgerät hört dann abwechselnd auf
+beiden (alle 120 ms), bleibt bei einem Signal auf der Frequenz und sendet immer nur auf einer: SMS und Gateway-Antworten auf
+dem Gateway-VFO, alles von linbpq und dem Packet-Terminal auf dem Packet-VFO (AX.25). Gegenstationen brauchen mindestens
+300 ms TX Delay. Die Zuverlässigkeit ist etwas geringer als auf einer einzigen Frequenz.
+
 ## Node umbenennen
 
 In der **Übersicht** unter *Node und HAMNET* lassen sich Rufzeichen mit SSID und Alias des Nodes ändern. Die Weboberfläche ruft

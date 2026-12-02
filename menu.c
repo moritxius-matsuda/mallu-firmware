@@ -39,7 +39,7 @@ enum {
     I_SQUELCH, I_VOLUME, I_MIC, I_VOX, I_KEYBEEP,                         // Audio
     I_BRIGHT, I_LIGHTOFF, I_LIGHTRX, I_CONTRAST, I_INVERT, I_BATSHOW,   // Display
     I_CALL, I_SMSACK, I_SMSRETRY, I_SMSDELAY, I_RPTDELAY, I_SMSALL, I_SMSBEEP, I_DIGI, I_RPTDATA, I_DTMFSPD, // SMS
-    I_GATEWAY, I_PCLINK, I_NETPARTS, I_TNC, I_AFSK,
+    I_GATEWAY, I_PCLINK, I_NETPARTS, I_TNC, I_AFSK, I_DUAL,
     I_PAGER, I_RIC1, I_RIC2, I_PAGERVAR,                           // Pager                               // Internet
     I_TXTIME, I_KEYLOCK, I_BOOT, I_RESET, I_BATTERY, I_RXINFO, I_DATARX, I_DATAW, I_AXHEARD, I_VERSION,   // System
     I_CHNUM, I_CHNAME, I_CHFREQ, I_CHDEL,                          // Channel
@@ -82,6 +82,7 @@ static const char *const NAMES[] = {
     [I_NETPARTS] = "Max Parts",
     [I_TNC]      = "TNC Mode",
     [I_AFSK]     = "AFSK Baud",
+    [I_DUAL]     = "Dual GW/PKT",
     [I_CHNUM]    = "Channel",
     [I_CHNAME]   = "Name",
     [I_CHFREQ]   = "Frequency",
@@ -119,7 +120,7 @@ static const Group_t GROUPS[] = {
     { "Audio",    5, { I_SQUELCH, I_VOLUME, I_MIC, I_VOX, I_KEYBEEP } },
     { "Display",  6, { I_BRIGHT, I_LIGHTOFF, I_LIGHTRX, I_CONTRAST, I_INVERT, I_BATSHOW } },
     { "SMS",     10, { I_CALL, I_SMSACK, I_SMSRETRY, I_SMSDELAY, I_RPTDELAY, I_SMSALL, I_SMSBEEP, I_DIGI, I_RPTDATA, I_DTMFSPD } },
-    { "Internet", 5, { I_GATEWAY, I_PCLINK, I_NETPARTS, I_TNC, I_AFSK } },
+    { "Internet", 6, { I_GATEWAY, I_PCLINK, I_NETPARTS, I_TNC, I_AFSK, I_DUAL } },
     { "Pager",    4, { I_PAGER, I_RIC1, I_RIC2, I_PAGERVAR } },
     { "System",  10, { I_TXTIME, I_KEYLOCK, I_BOOT, I_RESET, I_BATTERY, I_RXINFO, I_DATARX, I_DATAW, I_AXHEARD, I_VERSION } },
 };
@@ -284,6 +285,7 @@ static void Value(uint8_t id, char *out)
         break;
     }
     case I_AFSK:     sprintf(out, "%u BD", 1080u + 12u * gExt.afskTrim); break;
+    case I_DUAL:     if (gSettings.dual) sprintf(out, "%c / %c", 'A' + DUAL_GW(), 'A' + DUAL_PKT()); else strcpy(out, "OFF"); break;
     case I_AXHEARD: {   // AX.25: last station, good / bad frames
         const Ax25Stats_t *a = AX25_Stats();
         sprintf(out, "%s %u/%u", a->call[0] ? a->call : "-", a->ok, a->bad);
@@ -382,6 +384,7 @@ static bool Change(uint8_t id, int dir)
     case I_TNC:      gExt.tncMode = Cycle(gExt.tncMode, dir, 0, 2);               return true;
     case I_DATAW:    if (gExt.tncMode) AX25_SendTest(); else SMS_SendTest();      return false;
     case I_AFSK:     gExt.afskTrim = Cycle(gExt.afskTrim, dir, 0, 20);             return true;
+    case I_DUAL:     gSettings.dual = Cycle(gSettings.dual, dir, 0, 4);             return true;
     case I_PAGER:    gExt.pager ^= 1;                                             return true;
     case I_PAGERVAR: gExt.pagerVar = Cycle(gExt.pagerVar, dir, 0, 3);             return true;
     case I_NETPARTS: gSettings.netParts = Cycle(gSettings.netParts, dir, 1, 20);   return false;
