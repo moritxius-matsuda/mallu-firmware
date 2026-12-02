@@ -197,7 +197,8 @@ def icons():
     out = []
     for name in ['ICON_SMS[', 'ICON_SETTINGS[', 'ICON_NET[']:
         i = src.index(name); j = src.index('};', i)
-        out.append(re.findall(r'"([.#]+)"', src[i:j]))
+        out.append([''.join('#' if int(v, 16) >> b & 1 else '.' for b in range(20))
+                    for v in re.findall(r'0x([0-9A-F]+)', src[i:j])])
     return out
 def draw_launcher(sel, unread):
     clear()

@@ -37,11 +37,11 @@ Packet-Radio (AX.25), POCSAG-Pager, Digipeater** – und natürlich ganz normale
 | Bereich | Was geht |
 |---|---|
 | **Funken** | FM/AM-Empfang 18–1300 MHz, Senden nur 144–146 und 430–440 MHz (FM). 4 VFOs (A–D), Relais-Shift, Reverse, CTCSS, 1750-Hz-Ruf, Roger-Beep, VOX, Busy Lock |
-| **Kanäle** | 200 Speicherkanäle im CHIRP-Format. **Seitentaste 2** speichert die aktuelle Frequenz, Name (Rufzeichen) dazu; ändern unter Settings → Channel |
+| **Kanäle** | 200 Speicherkanäle, **CHIRP liest und schreibt sie direkt** (Quansheng UV-K5). **Seitentaste 2** speichert die aktuelle Frequenz, Name (Rufzeichen) dazu; ändern unter Settings → Channel. **Kanaltyp im Namen:** `GW DB0ABC` (Gateway), `PKT` (Packet), `APRS`, `RPT` (Relais), `SX` (Simplex) |
 | **Scan** | Band- und Kanal-Scan, **Quad-Scan** über alle 4 VFOs, Frequenzsuche (FC) mit CTCSS-Erkennung |
 | **SMS** | bis 49 Zeichen zwischen Geräten mit mallu Firmware, mit Zustellbestätigung, Wiederholung, Eingang/Ausgang, über bis zu 2 Digipeater (VIA1/VIA2) |
 | **Über Relais** | Daten auf Relais-Kanälen automatisch als **DTMF** – geht durch jedes FM-Relais |
-| **Internet** | über ein Gateway-K5 am PC (`tools/k5gate.py`): Wetter, News, Wikipedia, Bahn, Ping, Traceroute, DNS, DX-Cluster, Rufzeichen, Rechner, Telegram, E-Mail … (25 Dienste) |
+| **Internet** | über ein Gateway-K5 am PC (`tools/k5gate.py`): Wetter, News, Wikipedia, Bahn, Ping, Traceroute, DNS, DX-Cluster, Rufzeichen, Rechner, Telegram, E-Mail … (25 Dienste). Mit `GW`-Kanälen wechselt das Gerät für die Anfrage automatisch auf den Gateway-Kanal und probiert ohne Antwort die nächsten |
 | **Packet-Radio** | **AX.25 AFSK 1200** senden und empfangen (experimentell, Sendetempo einstellbar), KISS/SMACK-TNC am Programmierkabel – für FlexNet32, PaxOn, APRS |
 | **Pager** | **POCSAG** empfangen (DAPNET, 2 RICs) und senden |
 | **Digipeater** | gibt SMS und AX.25-Rahmen mit dem eigenen Rufzeichen im Pfad weiter |
@@ -148,8 +148,8 @@ make clean
 python tools/preview.py   # Vorschaubilder
 ```
 
-Der Flash des K5 hat 60 KB, die Firmware nutzt **60 140 von 61 440 Bytes** (LTO, eigenes printf,
-`-Os`); seit 1.8 (Snake entfernt) sind gut 2 KB frei.
+Der Flash des K5 hat 60 KB, die Firmware nutzt **61 224 von 61 440 Bytes** (LTO, eigenes printf,
+`-Os`). Es sind nur noch gut 200 Bytes frei.
 
 ## Projektaufbau
 
@@ -181,7 +181,7 @@ docs/           Handbücher (PDF/HTML) und Referenz
 
 | Version | Neu |
 |---|---|
-| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet; **Flashen über die Weboberfläche**, Node-Rufzeichen und Alias im Web änderbar, Weboberfläche neu gestaltet; **Gateway und Packet gleichzeitig** auf zwei Frequenzen (Settings → Internet → Dual GW/PKT); **Dual Watch** für Sprache (VFO A + B oder C + D) |
+| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet; **Flashen über die Weboberfläche**, Node-Rufzeichen und Alias im Web änderbar, Weboberfläche neu gestaltet; **Gateway und Packet gleichzeitig** auf zwei Frequenzen (Settings → Internet → Dual GW/PKT); **Dual Watch** für Sprache (VFO A + B oder C + D); **CHIRP** liest und schreibt die Kanäle direkt; **Kanaltyp im Namen** (`GW`, `PKT`, `APRS`, `RPT`, `SX`): Internet-Anfragen gehen automatisch auf den Gateway-Kanal (an das Rufzeichen hinter `GW`) und probieren ohne Antwort die nächsten, Packet sendet auf dem `PKT`-Kanal |
 | 1.7 | AX.25: Einstellung **AFSK Baud** (1080–1320, Standard 1200), Testpaket mit Data Test, Bits werden nie verkürzt; Handbücher im Stil klassischer Gerätehandbücher; **Raspberry-Pi-Station mit Weboberfläche** (Packet-Terminal, KISS-TNC im Netz) |
 | 1.6 | Kanäle speichern (Seitentaste 2) und bearbeiten (Settings → Channel); Name **mallu Firmware** |
 | 1.5 | AX.25 AFSK 1200 senden und empfangen (experimentell), AX25 Heard |
@@ -234,6 +234,9 @@ operation with 4 VFOs, 200 memory channels, scan, quad scan, FM broadcast radio 
   and HAMNET VPN (`--vpn`). Without a Pi: `python tools/k5flash.py --port COM5 firmware.packed.bin`.
 - **New in 1.8:** everything adjustable over the cable and in the web UI, redesigned web UI, frames from the PC
   sent together in one transmission, **dual watch** for voice (VFO A + B or C + D) and **gateway + packet on two
-  frequencies** (Settings → Internet → Dual GW/PKT, heard in turn, one transmits at a time). Snake was removed.
+  frequencies** (Settings → Internet → Dual GW/PKT, heard in turn, one transmits at a time). **CHIRP** reads and
+  writes the channels directly (Quansheng UV-K5). **Channel type in the name:** `GW DB0ABC` = gateway DB0ABC (Internet
+  requests tune there automatically and try the next GW channel when no answer comes), `PKT` = packet (frames from the
+  PC go out there), `APRS`, `RPT`, `SX`. Snake was removed.
 - **Status:** many features are not yet tested on real hardware. Use at your own risk.
   Transmit only where your licence allows it.

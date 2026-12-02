@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "board.h"
+#include "clock.h"
 #include "driver/bk4819.h"
 #include "driver/eeprom.h"
 #include "driver/system.h"
@@ -415,6 +416,81 @@ bool RADIO_LoadChannel(int ch, Vfo_t *v)
         n--;
     v->name[n] = 0;
     return true;
+}
+
+// ------------------------------------------------------------------ channel kinds, short visits
+int RADIO_FindKind(const char *kind, int after, char *call)
+{
+    const int k = strlen(kind);
+    for (int ch = after + 1; ch < 200; ch++) {
+        uint8_t n[11];
+        if (!RADIO_ChannelValid(ch))
+            continue;
+        EEPROM_ReadBuffer(0x0F50 + ch * 16, n, 10);
+        n[10] = 0;
+        int i = 0;
+        while (i < k && n[i] == kind[i]) i++;
+        if (i < k || (n[i] > ' ' && n[i] < 127 && n[i] != '-' && n[i] != ':'))
+            continue;   // "GWX" is not "GW"
+        while (n[i] == ' ' || n[i] == '-' || n[i] == ':') i++;
+        int j = 0;
+        while (j < 7 && n[i + j] > ' ' && n[i + j] < 127) j++;
+        if (call && j) {
+            memcpy(call, n + i, j);
+            call[j] = 0;
+        }
+        return ch;
+    }
+    return -1;
+}
+
+static Vfo_t    visitSaved;
+static int8_t   visitVfo = -1;
+static uint32_t visitUntil;
+
+bool RADIO_Visit(int ch, uint16_t hold)
+{
+    visitUntil = CLOCK_Ticks() + hold;
+    const uint8_t t = visitVfo >= 0 ? visitVfo : gSettings.dual ? DUAL_GW() : gSettings.active;
+    Vfo_t *v = SETTINGS_Vfo(t);
+    if (ch < 0 || (v->isChannel && v->channel == ch))
+        return false;   // already there
+    if (visitVfo < 0) {
+        visitSaved = *v;
+        visitVfo   = t;
+    }
+    RADIO_LoadChannel(ch, v);
+    if (t == gSettings.active)
+        RADIO_SetupRx(v);
+    return true;
+}
+
+void RADIO_VisitEnd(bool restore)
+{
+    if (visitVfo < 0)
+        return;
+    if (restore) {
+        Vfo_t *v = SETTINGS_Vfo(visitVfo);
+        *v = visitSaved;
+        if (visitVfo == gSettings.active)
+            RADIO_SetupRx(v);
+    }
+    visitVfo = -1;
+}
+
+void RADIO_VisitSwap(void)
+{
+    if (visitVfo >= 0) {
+        Vfo_t *v = SETTINGS_Vfo(visitVfo), t = *v;
+        *v = visitSaved;
+        visitSaved = t;
+    }
+}
+
+void RADIO_VisitTick(bool idle)
+{
+    if (idle && visitVfo >= 0 && (int32_t)(CLOCK_Ticks() - visitUntil) >= 0)
+        RADIO_VisitEnd(true);
 }
 
 // ------------------------------------------------------------------ battery

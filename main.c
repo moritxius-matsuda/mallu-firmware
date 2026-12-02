@@ -691,6 +691,8 @@ static void HandleKeys(void)
     lastKeyAt = ticks;
     LightOn();
 
+    if (screen == SCR_MAIN && ev == EV_PRESS)
+        RADIO_VisitEnd(false);   // a key pressed on the main screen: stay on the GW/PKT channel
     if (key == KEY_SIDE2 && screen == SCR_MAIN) {   // short = save channel, hold = flashlight
         if (ev == EV_LONG) {
             flashlight = !flashlight;
@@ -1045,7 +1047,6 @@ void Main(void)
     }
 
     RADIO_SetupRx(Active());
-    printf("mallu firmware %s gestartet\r\n", VERSION_TEXT);
 
     uint32_t nextFrame = 0, nextBattery = 0;
 
@@ -1062,6 +1063,7 @@ void Main(void)
             DualTick();
             HandleRx();
             HandleSms();
+            RADIO_VisitTick(!channelBusy && !view.rxOpen && !SMS_Sending() && !PCLINK_TxPending() && !NETUI_Waiting());
             if (PCLINK_Tick(ticks, channelBusy)) {   // data frame went out
                 RADIO_GreenLed(false);
                 view.rxOpen = false;

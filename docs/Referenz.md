@@ -1,9 +1,19 @@
 # mallu Firmware – Ausführliche Referenz (Version 1.8)
 
 Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgebaut.
-**Größe:** 58,0 KB von 60 KB Flash, 13,0 KB von 16 KB RAM.
+**Größe:** 59,8 KB von 60 KB Flash, 13,1 KB von 16 KB RAM.
 
 **Neu in 1.8:** **Alles über das Kabel einstellbar, Raspberry-Pi-Station mit Benutzereinstieg.**
+- **CHIRP direkt:** Die Firmware versteht das Programmierprotokoll der Originalfirmware (`AB CD` … `DC BA`, 38400 Baud,
+  auch bei PC Link = OFF; Kennung „1o11 mallu 1.8“, damit CHIRP den normalen UV-K5-Treiber nimmt). Lesen 0x0000–0x1FFF,
+  Schreiben nur unter 0x1D00, die Kalibrierung wird nie geschrieben. Nach dem Upload startet das Gerät neu. In CHIRP nur
+  Kanäle ändern, die Einstellungsseiten passen nicht zur mallu Firmware.
+- **Kanaltyp im Namen:** `GW DB0ABC` = Gateway DB0ABC, `PKT …` = Packet, `APRS`, `RPT …` = Relais, `SX …` = Simplex
+  (Typ groß, danach Leerzeichen, `-` oder `:`). **Internet:** die Anfrage geht auf den ersten GW-Kanal an das Rufzeichen
+  dahinter (ohne Rufzeichen: Settings → Internet → Gateway); keine Bestätigung oder 90 s keine Antwort → nächster GW-Kanal,
+  bis keiner mehr übrig ist; 30 s nach der Antwort zurück zur alten Frequenz. **Packet:** Pakete vom PC gehen auf dem ersten
+  PKT-Kanal hinaus, 60 s nach dem letzten zurück. Eine Taste im Hauptbildschirm = auf dem Kanal bleiben. Gespeichert wird
+  immer die eigene Frequenz, nicht der GW-/PKT-Kanal. Bei Dual GW/PKT gilt nur die Gateway-Suche (auf dem Gateway-VFO).
 - **Snake entfernt** (2,4 KB Flash und 0,8 KB RAM frei). Das Startmenü hat jetzt drei Kacheln.
 - **Neue Befehle am Programmierkabel** (KISS-Befehl 6, PC Link = ON):
   `G` liest alle Einstellungen (Settings 124 Byte, Zusatz 24 Byte, VFO C/D 56 Byte),

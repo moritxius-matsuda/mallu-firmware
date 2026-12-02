@@ -292,6 +292,7 @@ uint32_t SETTINGS_Ric(int i)
 
 void SETTINGS_Save(void)
 {
+    RADIO_VisitSwap();   // on a GW/PKT channel for a while: store the user's own frequency
     VfoSave();
     ExtStored_t es;
     memset(&es, 0xFF, sizeof(es));
@@ -310,4 +311,5 @@ void SETTINGS_Save(void)
 
     for (unsigned i = 0; i < sizeof(st); i += 8)
         EEPROM_WriteBuffer(EEPROM_ADDR + i, &st.bytes[i]);   // skips unchanged blocks
+    RADIO_VisitSwap();
 }

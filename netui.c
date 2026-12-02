@@ -14,6 +14,7 @@
 #include "external/printf/printf.h"
 #include "gfx.h"
 #include "netui.h"
+#include "radio.h"
 #include "settings.h"
 #include "sms.h"
 #include "textin.h"
@@ -178,6 +179,8 @@ static char     name[13];                // E-Mail: name from the gateway's addr
 static char     text[SMS_TEXT_LEN + 1];
 static TextIn_t tiName, tiText;
 static char     request[SMS_TEXT_LEN + 1];
+static char     gwCall[8];               // gateway of this request (1.8: from the "GW call" channel)
+static int16_t  gwCh = -1;               // GW channel in use, -1 = none (frequency stays)
 
 static void Note(const char *t, uint32_t now)
 {
@@ -233,16 +236,38 @@ static int TextMax(void)   // request = PREFIX [name] text, max 49 characters
     return SMS_TEXT_LEN - used;
 }
 
+static bool Request(uint32_t now)
+{
+    if (!SMS_SendTagged(gwCall, request, now, SMS_TAG_NET))
+        return false;
+    waitState = W_SENDING;
+    waitSince = now;
+    return true;
+}
+
+// 1.8: next channel named "GW ..." (its gateway callsign after GW), 30 s back after the answer
+static bool NextGateway(void)
+{
+    strcpy(gwCall, gSettings.gateway);
+    gwCh = RADIO_FindKind("GW", gwCh, gwCall);
+    if (gwCh < 0)
+        return false;
+    RADIO_Visit(gwCh, 3000);
+    return true;
+}
+
 static void Send(uint32_t now)
 {
     if (!gSettings.call[0])    { Note("SET MY CALL: SETTINGS>SMS", now); return; }
-    if (!gSettings.gateway[0]) { Note("SET GATEWAY: SETTINGS>INTERNET", now); return; }
+    gwCh = -1;
+    NextGateway();
+    if (!gwCall[0])            { Note("SET GATEWAY: SETTINGS>INTERNET", now); return; }
 
     sprintf(request, "#%u %s", gSettings.netParts, SV[cmd].prefix);
     if (cmd == C_MAIL) { strcat(request, " "); strcat(request, name); }
     if (SV[cmd].label[0]) { strcat(request, " "); strcat(request, text); }
 
-    if (!SMS_SendTagged(gSettings.gateway, request, now, SMS_TAG_NET)) {
+    if (!Request(now)) {
         Note("STILL SENDING, WAIT", now);
         return;
     }
@@ -254,8 +279,6 @@ static void Send(uint32_t now)
         SETTINGS_Save();
     }
     screen    = N_WAIT;
-    waitState = W_SENDING;
-    waitSince = now;
 }
 
 static void StartInput(void)
@@ -417,7 +440,8 @@ bool NETUI_Key(KEY_Code_t key, uint32_t now)
     case N_CONFIRM:
         if (key == KEY_MENU) {   // yes: stop the request, refuse the answer
             SMS_CancelTagged(SMS_TAG_NET);
-            SMS_RejectNet(gSettings.gateway, now);
+            SMS_RejectNet(gwCall, now);
+            RADIO_Visit(-1, 0);
             screen = Home();
             Note("CANCELLED - ANSWER REJECTED", now);
         } else if (key == KEY_EXIT) {
@@ -536,7 +560,8 @@ static void DrawWait(uint32_t now)
     switch (waitState) {
     case W_SENDING:
         Centered(26, "SENDING");
-        Centered(36, "REQUEST...");
+        sprintf(line, "TO %s", gwCall);
+        Centered(36, line);
         break;
     case W_AT_GATEWAY:
         Centered(24, "GATEWAY GOT IT");
@@ -591,8 +616,12 @@ static void WaitTick(uint32_t now)
         if (parts) waitState = W_RECEIVING;   // the request ACK may have been lost
         else if (waitState == W_AT_GATEWAY && now - waitSince >= WAIT_ANSWER) waitState = W_TIMEOUT;
     }
+    // no answer here: the next GW channel, until none is left
+    if (waitState >= W_NO_GATEWAY && gwCh >= 0 && screen == N_WAIT && !SMS_Sending() && NextGateway())
+        Request(now);
     if (waitState == W_RECEIVING && (Complete() || now - lastPartAt >= WAIT_PART)) {
         NETUI_OpenAnswer(false);
+        RADIO_Visit(-1, 3000);   // late parts still come on this channel
     }
 }
 

@@ -312,7 +312,7 @@ Unter Settings → System → <b>Key Lock</b> kann eine automatische Sperre nach
 <h1 class="page r" id="speicher">Verwenden des Speichers</h1>
 <p>Die mallu Firmware hat <b>200 Speicherkanäle</b> mit einem Namen von bis zu 10 Zeichen. Gespeichert werden Frequenz,
 Ablage und Ablagerichtung, CTCSS-Ton, Sendeleistung, Bandbreite, Modulation und Reverse. Die Kanäle haben das Format der
-Originalfirmware und können mit CHIRP gelesen und bearbeitet werden.</p>
+Originalfirmware und können mit CHIRP direkt über das Kabel gelesen und geschrieben werden <span class="ref" data-to="chirp-kanaele"></span></p>
 
 <h2 id="speichern">Speichern in einem Kanal</h2>
 <div class="fl">
@@ -373,6 +373,37 @@ Originalfirmware und können mit CHIRP gelesen und bearbeitet werden.</p>
   <tr><td class="g">Delete</td><td><span class="key">MENU</span> zweimal drücken: Kanal löschen</td></tr>
 </table>
 <div class="note"><!--I-INFO--><div class="tx"><p>Ist das Funkgerät gerade auf dem geänderten Kanal eingestellt, gilt die Änderung sofort.</p></div></div>
+
+<h2 id="kanaltyp">Kanaltypen: Gateway, Packet, APRS, Relais, Simplex</h2>
+<p>Der <b>Anfang des Kanalnamens</b> sagt, wofür ein Kanal da ist. Er wird wie jeder Name eingetragen: am Gerät, in der
+Weboberfläche (Spalte <i>Typ</i>) oder in CHIRP.</p>
+<table>
+  <tr><th>Name</th><th>Bedeutung</th></tr>
+  <tr><td class="g">GW DB0ABC</td><td><b>Gateway</b> DB0ABC. Internet-Anfragen gehen automatisch auf diesen Kanal und an dieses Rufzeichen <span class="ref" data-to="gw-suche"></span></td></tr>
+  <tr><td class="g">PKT DB0FHN</td><td><b>Packet-Radio.</b> Pakete vom PC (Packet-Terminal, linbpq, KISS) gehen auf diesem Kanal hinaus.</td></tr>
+  <tr><td class="g">APRS</td><td>APRS (zur Übersicht)</td></tr>
+  <tr><td class="g">RPT DB0XY</td><td>Relais (zur Übersicht)</td></tr>
+  <tr><td class="g">SX S20</td><td>Simplex (zur Übersicht)</td></tr>
+</table>
+<p>Den Typ in Großbuchstaben schreiben, danach ein Leerzeichen, „-“ oder „:“. Gibt es mehrere Kanäle eines Typs, kommt
+der mit der kleinsten Nummer zuerst. Nach dem Gebrauch kehrt das Funkgerät zur vorherigen Frequenz zurück: 30 s nach der
+Internet-Antwort bzw. 60 s nach dem letzten Packet-Paket. Wird in dieser Zeit im Hauptbildschirm eine Taste gedrückt, bleibt
+es auf dem Kanal.</p>
+<div class="note"><!--I-INFO--><div class="tx"><p>Bei <b>Dual GW/PKT</b> stellt die Firmware den Gateway-VFO um; Packet bleibt dann auf dem Packet-VFO.</p></div></div>
+
+<h2 id="chirp-kanaele">Bearbeiten der Kanäle mit CHIRP</h2>
+<p>Die mallu Firmware versteht das Programmierprotokoll der Originalfirmware. CHIRP liest und schreibt die Kanäle direkt,
+auch bei PC Link = OFF.</p>
+<ol>
+  <li>Programmierkabel anschließen und das Funkgerät normal einschalten.</li>
+  <li>In CHIRP <b>Radio → Download From Radio</b>, Hersteller <b>Quansheng</b>, Modell <b>UV-K5</b>. CHIRP meldet die Firmware „1o11 mallu 1.8“.</li>
+  <li>Kanäle bearbeiten; den Typ in den Namen schreiben, z. B. <code>GW DB0ABC</code>.</li>
+  <li><b>Radio → Upload To Radio.</b> Danach startet das Funkgerät neu.</li>
+</ol>
+<div class="note"><!--I-WARN--><div class="tx"><p>In CHIRP nur die <b>Kanäle</b> ändern. Die Einstellungsseiten von CHIRP gehören zur Originalfirmware; die mallu
+Firmware nutzt diesen Speicher anders. Einstellungen am Gerät oder in der Weboberfläche ändern. Die Kalibrierung schreibt die
+Firmware nie, auch wenn CHIRP es versucht. Am Raspberry Pi belegt die Weboberfläche das Kabel: Kanäle dort im Reiter
+<i>Funkgerät</i> bearbeiten oder vorher <code>sudo systemctl stop mallu-web</code>.</p></div></div>
 
 <!-- ================================================================ Suchlauf -->
 <h1 id="scan">Suchlauffunktionen</h1>
@@ -564,6 +595,12 @@ nach 15 s ohne PC arbeitet das Gerät wieder normal. Test ohne Funk: <code>pytho
 (<code>http://raspberrypi.local:8080</code>): Gateway, SMS, Packet-Terminal, Monitor, KISS-TNC, alle Einstellungen und Kanäle des
 Funkgeräts, <b>Flashen neuer Firmware</b> über dasselbe Kabel und Umbenennen des Nodes. Mit <code>--node</code> und <code>--vpn</code> kommt ein Benutzereinstieg (linbpq) mit Zugang ins HAMNET dazu. Pakete vom PC sendet das Funkgerät gebündelt in einem Durchgang; der Squelch muss ohne Signal
 geschlossen sein, sonst wartet es vor jedem Paket bis zu 3 s. Details: <code>raspi/README.md</code>.</p>
+<h2 id="gw-suche">Mehrere Gateways</h2>
+<p>Gibt es Kanäle vom Typ <code>GW</code> <span class="ref" data-to="kanaltyp"></span>, wechselt das Funkgerät für jede Anfrage auf den ersten
+davon und schickt sie an das Rufzeichen hinter „GW“ (steht keines da: Settings → Internet → Gateway). Der Wartebildschirm
+zeigt, wohin die Anfrage geht (<code>TO DB0ABC</code>). Meldet sich das Gateway nicht oder kommt binnen 90 s keine Antwort,
+versucht das Gerät den nächsten GW-Kanal, bis keiner mehr übrig ist. Danach kehrt es zur vorherigen Frequenz zurück.
+Ohne GW-Kanäle bleibt die Frequenz wie eingestellt.</p>
 <h2>Abrufen von Diensten</h2>
 <div class="fl">
   <div>
@@ -762,7 +799,7 @@ k5gate.py läuft, steht dafür ein KISS-TCP-Server auf <code>127.0.0.1:8001</cod
   <tr><td class="sub" colspan="2">Allgemein</td></tr>
   <tr><td class="g" style="width:32%">Funkgerät</td><td>Quansheng UV-K5, Hardware V1 (DP32G030, BK4819, EEPROM 8 KB)</td></tr>
   <tr><td class="g">Firmware</td><td>mallu Firmware 1.8, 60 140 von 61 440 Byte Flash</td></tr>
-  <tr><td class="g">Speicherkanäle</td><td>200, Namen bis 10 Zeichen, CHIRP-kompatibel</td></tr>
+  <tr><td class="g">Speicherkanäle</td><td>200, Namen bis 10 Zeichen, mit CHIRP direkt programmierbar</td></tr>
   <tr><td class="g">VFOs</td><td>4 (A–D)</td></tr>
   <tr><td class="sub" colspan="2">Empfänger</td></tr>
   <tr><td class="g">Frequenzbereich</td><td>18–1300 MHz (abhängig vom Gerät), UKW-Rundfunk 87,5–108 MHz</td></tr>

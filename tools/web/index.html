@@ -114,6 +114,7 @@ th{position:sticky;top:0;background:var(--soft);font-weight:600;color:var(--mute
 td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 td input,td select{padding:4px 6px;font-size:13px}
+#chtab select{min-width:72px}#chtab select[data-c=kind]{min-width:96px}
 tr.dirty td{background:var(--acc-soft)}
 .num{font-variant-numeric:tabular-nums}
 
@@ -317,6 +318,7 @@ tr.dirty td{background:var(--acc-soft)}
   <div class="panel">
     <h2>Speicherkanäle</h2>
     <div class="actions" style="margin-top:8px"><button class="btn" onclick="chLoad()">Kanäle lesen</button><button class="btn" id="chsave" onclick="chSave()" disabled>Änderungen schreiben</button><label class="check"><input type="checkbox" id="chall" onchange="chDraw()"> Leere Kanäle zeigen</label><span class="hint num" id="chinfo" style="margin:0"></span></div>
+    <p class="hint">Der <b>Typ</b> steht vorn im Kanalnamen (so geht er auch mit CHIRP): <b>GW DB0ABC</b> = Gateway DB0ABC, <b>PKT</b> = Packet, <b>APRS</b>, <b>RPT</b> = Relais, <b>SX</b> = Simplex. Internet-Anfragen gehen automatisch auf den ersten Gateway-Kanal und versuchen bei keiner Antwort die nächsten; Packet sendet auf dem ersten Packet-Kanal. Danach kehrt das Gerät zur alten Frequenz zurück.</p>
     <div class="tablewrap" style="margin-top:14px"><table id="chtab"><tr><td class="empty">Noch nicht gelesen.</td></tr></table></div>
   </div>
 </section>
@@ -522,14 +524,16 @@ async function rsSave(){const vals={};$('rsform').querySelectorAll('[data-k]').f
   if(vals.vfo.some(v=>!(v.freq>0)))return toast('Eine VFO-Frequenz ist ungültig');
   if(await post('/api/radio/settings',{values:vals}))toast('Geschrieben, Funkgerät startet neu')}
 async function chLoad(){$('chinfo').textContent='Lese 200 Kanäle …';const j=await getJ('/api/radio/channels');$('chinfo').textContent='';if(!j)return;CHL=j.channels;SCH=j.schema;CHDIRTY={};chDraw()}
-function chRow(i,c){const e=!c;c=c||{freq:0,offset:0,dir:0,ctcss:0,power:0,bw:0,mod:0,step:4,name:''};
-  return '<tr data-ch="'+i+'"'+(CHDIRTY[i]!==undefined?' class="dirty"':'')+'><td class="num">'+(i+1)+'</td><td><input data-c="name" maxlength="10" value="'+esc(c.name)+'" style="width:110px" aria-label="Name Kanal '+(i+1)+'"></td><td><input data-c="freq" value="'+(e?'':mhz(c.freq))+'" placeholder="leer" style="width:105px" class="num" aria-label="Frequenz Kanal '+(i+1)+'"></td><td><input data-c="offset" value="'+(e?'':mhz(c.offset))+'" style="width:75px" class="num"></td><td>'+sel('',SCH.dir,c.dir,'data-c="dir"')+'</td><td>'+sel('',SCH.ctcss,c.ctcss,'data-c="ctcss"')+'</td><td>'+sel('',SCH.power,c.power,'data-c="power"')+'</td><td>'+sel('',['breit','schmal'],c.bw,'data-c="bw"')+'</td><td>'+sel('',['FM','AM'],c.mod,'data-c="mod"')+'</td><td>'+(e?'':'<button class="btn quiet small" onclick="chDel('+i+')" aria-label="Kanal '+(i+1)+' löschen">Löschen</button>')+'</td></tr>'}
-function chDraw(){if(!CHL)return;const all=$('chall').checked;let h='<tr><th>Nr.</th><th>Name</th><th>Frequenz MHz</th><th>Shift</th><th>Richtung</th><th>CTCSS</th><th>Leistung</th><th>Breite</th><th>Mod.</th><th></th></tr>';
+const KINDS=['','GW','PKT','APRS','RPT','SX'],KNAMES=['–','Gateway','Packet','APRS','Relais','Simplex'];
+function kindOf(n){const m=/^(GW|PKT|APRS|RPT|SX)(?:[ :-]+|$)(.*)$/.exec(n||'');return m?[KINDS.indexOf(m[1]),m[2]]:[0,n||'']}
+function chRow(i,c){const e=!c;c=c||{freq:0,offset:0,dir:0,ctcss:0,power:0,bw:0,mod:0,step:4,name:''};const[k,rest]=kindOf(c.name);
+  return '<tr data-ch="'+i+'"'+(CHDIRTY[i]!==undefined?' class="dirty"':'')+'><td class="num">'+(i+1)+'</td><td>'+sel('',KNAMES,k,'data-c="kind" aria-label="Typ Kanal '+(i+1)+'"')+'</td><td><input data-c="name" maxlength="10" value="'+esc(rest)+'" placeholder="'+(k==1?'Rufzeichen':'')+'" style="width:110px" aria-label="Name Kanal '+(i+1)+'"></td><td><input data-c="freq" value="'+(e?'':mhz(c.freq))+'" placeholder="leer" style="width:105px" class="num" aria-label="Frequenz Kanal '+(i+1)+'"></td><td><input data-c="offset" value="'+(e?'':mhz(c.offset))+'" style="width:75px" class="num"></td><td>'+sel('',SCH.dir,c.dir,'data-c="dir"')+'</td><td>'+sel('',SCH.ctcss,c.ctcss,'data-c="ctcss"')+'</td><td>'+sel('',SCH.power,c.power,'data-c="power"')+'</td><td>'+sel('',['breit','schmal'],c.bw,'data-c="bw"')+'</td><td>'+sel('',['FM','AM'],c.mod,'data-c="mod"')+'</td><td>'+(e?'':'<button class="btn quiet small" onclick="chDel('+i+')" aria-label="Kanal '+(i+1)+' löschen">Löschen</button>')+'</td></tr>'}
+function chDraw(){if(!CHL)return;const all=$('chall').checked;let h='<tr><th>Nr.</th><th>Typ</th><th>Name</th><th>Frequenz MHz</th><th>Shift</th><th>Richtung</th><th>CTCSS</th><th>Leistung</th><th>Breite</th><th>Mod.</th><th></th></tr>';
   CHL.forEach((c,i)=>{if(c||all||CHDIRTY[i]!==undefined)h+=chRow(i,c)});
   $('chtab').innerHTML=h;const n=Object.keys(CHDIRTY).length;$('chinfo').textContent=CHL.filter(Boolean).length+' von 200 belegt'+(n?', '+n+' geändert':'');$('chsave').disabled=!n}
 $('chtab').addEventListener('change',e=>{const r=e.target.closest('tr[data-ch]');if(!r)return;const i=+r.dataset.ch,g=k=>r.querySelector('[data-c="'+k+'"]').value;
   const f=g('freq').trim();if(!f){CHL[i]=null;CHDIRTY[i]=null;chDraw();return}
-  const c=Object.assign({},CHL[i]||{step:4,reverse:0},{name:g('name'),freq:Math.round(parseFloat(f.replace(',','.'))*100000),offset:Math.round(parseFloat((g('offset')||'0').replace(',','.'))*100000)||0,dir:+g('dir'),ctcss:+g('ctcss'),power:+g('power'),bw:+g('bw'),mod:+g('mod')});
+  const c=Object.assign({},CHL[i]||{step:4,reverse:0},{name:((+g('kind')?KINDS[+g('kind')]+' ':'')+g('name')).slice(0,10).trim(),freq:Math.round(parseFloat(f.replace(',','.'))*100000),offset:Math.round(parseFloat((g('offset')||'0').replace(',','.'))*100000)||0,dir:+g('dir'),ctcss:+g('ctcss'),power:+g('power'),bw:+g('bw'),mod:+g('mod')});
   if(!(c.freq>0))return toast('Frequenz prüfen');CHL[i]=c;CHDIRTY[i]=c;chDraw()});
 function chDel(i){CHL[i]=null;CHDIRTY[i]=null;chDraw()}
 async function chSave(){if(await post('/api/radio/channels',{changes:CHDIRTY})){toast('Kanäle geschrieben, Funkgerät startet neu');CHDIRTY={};chDraw()}}

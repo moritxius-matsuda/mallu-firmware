@@ -56,6 +56,14 @@ int  RADIO_NextChannel(int from, int dir);   // -1 = no channel stored
 bool RADIO_LoadChannel(int ch, Vfo_t *v);
 void RADIO_SaveChannel(int ch, const Vfo_t *v);   // with v->name; v NULL = delete the channel
 
+// 1.8: channel kinds by the start of the name: "GW DB0ABC" (gateway DB0ABC), "PKT ...", "APRS", "RPT ..."
+int  RADIO_FindKind(const char *kind, int after, char *call);   // next such channel after "after", -1 = none;
+                                                                // call = word after the kind (if there is one)
+bool RADIO_Visit(int ch, uint16_t hold);   // tune to a channel for a while (ticks), true = switched; ch -1 = only the time
+void RADIO_VisitTick(bool idle);           // main loop: back to the old frequency when the time is over and idle
+void RADIO_VisitEnd(bool restore);         // stop it now (false = stay where we are)
+void RADIO_VisitSwap(void);                // around saving: the user's own frequency is stored, not the visit
+
 uint16_t RADIO_BatteryVoltage(void);   // 10 mV units, 790 = 7.90 V
 uint8_t  RADIO_BatteryPercent(uint16_t voltage);
 

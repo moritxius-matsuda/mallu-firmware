@@ -8,7 +8,7 @@ Der Pi wird zur festen Station für ein UV-K5 mit mallu Firmware. Er hängt per 
 | **Gateway** | Internet-Gateway für Funkstationen (WX, NEWS, WIKI, BAHN …), alle Dienste ohne Funk testen, lange Texte in Teilen senden |
 | **SMS** | SMS an andere Geräte mit mallu Firmware senden und empfangen, mit Zustellbestätigung |
 | **Packet-Radio** | AX.25-Terminal: **Connect** zu FlexNet-/BPQ-Knoten, Mailboxen, DX-Cluster (auch über Digipeater), UI-Baken |
-| **Funkgerät** | Alle Einstellungen, VFO A–D und die 200 Speicherkanäle über das Kabel lesen und schreiben (Firmware 1.8) |
+| **Funkgerät** | Alle Einstellungen, VFO A–D und die 200 Speicherkanäle über das Kabel lesen und schreiben (Firmware 1.8), mit **Kanaltyp** (Gateway, Packet, APRS, Relais, Simplex) |
 | **Flashen** | Neue Firmware über dasselbe Kabel einspielen: die mitgelieferte oder eine eigene `.bin` |
 | **Monitor** | alle empfangenen und gesendeten Rahmen, AX.25 dekodiert |
 | **TNC** | Das Funkgerät als **KISS-TNC** für andere Programme: TCP-Port 8001 im ganzen Netz und `/run/mallu/kiss` für Linux (kissattach, linbpq) |
@@ -102,6 +102,17 @@ beiden (alle 120 ms), bleibt bei einem Signal auf der Frequenz und sendet immer 
 dem Gateway-VFO, alles von linbpq und dem Packet-Terminal auf dem Packet-VFO (AX.25). Gegenstationen brauchen mindestens
 300 ms TX Delay. Die Zuverlässigkeit ist etwas geringer als auf einer einzigen Frequenz. Für Sprache gibt es getrennt davon **Dual Watch**
 (Reiter Funkgerät, Gruppe Funk: VFO A + B oder C + D); ist beides an, gilt Gateway/Packet.
+
+## Kanaltypen: Gateway- und Packet-Kanal
+
+Im Reiter **Funkgerät** hat jeder Speicherkanal einen **Typ**. Er steht vorn im Namen und lässt sich deshalb auch mit CHIRP
+eintragen: `GW DB0ABC` = Gateway DB0ABC, `PKT DB0FHN` = Packet, `APRS`, `RPT` = Relais, `SX` = Simplex.
+- **Packet:** Gibt es einen PKT-Kanal, sendet das Funkgerät alles von linbpq und dem Packet-Terminal dort und bleibt nach dem
+  letzten Paket 60 s auf dem Kanal. Für einen Node, der dauerhaft auf einer Frequenz hören soll, stellt man das Funkgerät am
+  besten gleich auf den PKT-Kanal.
+- **Internet am Handgerät:** Gibt es GW-Kanäle, geht die Anfrage auf den ersten an das Rufzeichen dahinter. Ohne Antwort
+  probiert das Gerät die nächsten GW-Kanäle.
+- **CHIRP** braucht das Kabel für sich: vorher `sudo systemctl stop mallu-web`, danach `start`.
 
 ## Node umbenennen
 

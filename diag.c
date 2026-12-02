@@ -308,7 +308,7 @@ static void DrawItem(uint32_t now)
         }
         if (sel == D_SETTINGS) { Line(15, "ALL SETTINGS BACK TO DEFAULT."); Line(22, "CHANNELS AND SMS STAY."); }
         if (sel == D_SMS)      { Line(15, "DELETES ALL STORED SMS."); }
-        if (sel == D_FWDATA)   { Line(15, "EEPROM 1C00-1DFF TO FF:"); Line(22, "SETTINGS, SMS, HIGHSCORE."); Line(29, "CHANNELS + CALIBRATION STAY."); }
+        if (sel == D_FWDATA)   { Line(15, "EEPROM 1C00-1DFF TO FF:"); Line(22, "SETTINGS AND SMS."); Line(29, "CHANNELS + CALIBRATION STAY."); }
         if (sel == D_CHANNELS) { Line(15, "ALL 200 CHANNELS + NAMES"); Line(22, "ARE ERASED. NO UNDO!"); Line(29, "CALIBRATION STAYS."); }
         if (armed && (now / 25) & 1)
             GFX_Small((GFX_W - GFX_SmallWidth("SURE? MENU AGAIN")) / 2, 40, "SURE? MENU AGAIN");

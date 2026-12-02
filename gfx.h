@@ -19,7 +19,7 @@ void GFX_Fill(int x, int y, int w, int h, bool on);
 void GFX_Invert(int x, int y, int w, int h);
 
 void GFX_Frame(int x, int y, int w, int h);              // 1 px outline
-void GFX_Art(int x, int y, const char *const *rows, int h); // picture from text rows, '#' = pixel
+void GFX_Art(int x, int y, const uint32_t *rows, int h);   // picture: one word per row, bit i = pixel x + i
 void GFX_Header(const char *title, const char *left, const char *right);   // title bar, y 0..10
 
 // text: x/y = top left corner, return value = x after the last character

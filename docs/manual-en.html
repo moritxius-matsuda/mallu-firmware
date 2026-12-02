@@ -311,7 +311,7 @@ Settings → System → <b>Key Lock</b> sets an automatic lock after 15, 30 or 6
 <h1 class="page r" id="speicher">Memory Operation</h1>
 <p>The mallu firmware has <b>200 memory channels</b> with a name of up to 10 characters. Stored are frequency, offset and
 direction, CTCSS tone, TX power, bandwidth, modulation and reverse. The channels use the format of the original firmware
-and can be read and edited with CHIRP.</p>
+and can be read and written with CHIRP directly over the cable <span class="ref" data-to="chirp-kanaele"></span></p>
 
 <h2 id="speichern">Saving to a channel</h2>
 <div class="fl">
@@ -372,6 +372,36 @@ and can be read and edited with CHIRP.</p>
   <tr><td class="g">Delete</td><td>press <span class="key">MENU</span> twice: delete the channel</td></tr>
 </table>
 <div class="note"><!--I-INFO--><div class="tx"><p>If the radio is currently on the edited channel, the change applies immediately.</p></div></div>
+
+<h2 id="kanaltyp">Channel types: gateway, packet, APRS, repeater, simplex</h2>
+<p>The <b>start of the channel name</b> tells what a channel is for. It is entered like any name: on the radio, in the
+web interface (column <i>Type</i>) or in CHIRP.</p>
+<table>
+  <tr><th>Name</th><th>Meaning</th></tr>
+  <tr><td class="g">GW DB0ABC</td><td><b>Gateway</b> DB0ABC. Internet requests go to this channel and this callsign automatically <span class="ref" data-to="gw-suche"></span></td></tr>
+  <tr><td class="g">PKT DB0FHN</td><td><b>Packet radio.</b> Frames from the PC (packet terminal, linbpq, KISS) go out on this channel.</td></tr>
+  <tr><td class="g">APRS</td><td>APRS (for your overview)</td></tr>
+  <tr><td class="g">RPT DB0XY</td><td>Repeater (for your overview)</td></tr>
+  <tr><td class="g">SX S20</td><td>Simplex (for your overview)</td></tr>
+</table>
+<p>Write the type in capitals, followed by a space, “-” or “:”. If several channels have the same type, the lowest number
+comes first. Afterwards the radio returns to the previous frequency: 30 s after the Internet answer or 60 s after the last
+packet frame. A key pressed on the main screen during that time keeps it on the channel.</p>
+<div class="note"><!--I-INFO--><div class="tx"><p>With <b>Dual GW/PKT</b> the gateway VFO is retuned; packet stays on the packet VFO.</p></div></div>
+
+<h2 id="chirp-kanaele">Editing the channels with CHIRP</h2>
+<p>The mallu firmware understands the programming protocol of the original firmware. CHIRP reads and writes the channels
+directly, also with PC Link = OFF.</p>
+<ol>
+  <li>Connect the programming cable and switch the radio on normally.</li>
+  <li>In CHIRP <b>Radio → Download From Radio</b>, vendor <b>Quansheng</b>, model <b>UV-K5</b>. CHIRP reports the firmware “1o11 mallu 1.8”.</li>
+  <li>Edit the channels; put the type into the name, e.g. <code>GW DB0ABC</code>.</li>
+  <li><b>Radio → Upload To Radio.</b> The radio restarts afterwards.</li>
+</ol>
+<div class="note"><!--I-WARN--><div class="tx"><p>Only change <b>channels</b> in CHIRP. CHIRP's settings pages belong to the original firmware; the mallu firmware
+uses that memory differently. Change settings on the radio or in the web interface. The firmware never writes the
+calibration, even if CHIRP tries. On the Raspberry Pi the web interface holds the cable: edit channels in its <i>Radio</i> tab or
+run <code>sudo systemctl stop mallu-web</code> first.</p></div></div>
 
 <!-- ================================================================ Scan -->
 <h1 id="scan">Scanning Functions</h1>
@@ -563,6 +593,12 @@ and the gateway transmits it back.</p>
 (<code>http://raspberrypi.local:8080</code>): gateway, SMS, packet terminal, monitor, KISS TNC, all settings and memory channels of
 the radio, <b>flashing new firmware</b> over the same cable and renaming the node. <code>--node</code> and <code>--vpn</code> add a user access node (linbpq) with access to HAMNET. The radio sends frames from the PC together in one transmission; keep the squelch closed without a signal,
 otherwise it waits up to 3 s before each frame. Details: <code>raspi/README.md</code>.</p>
+<h2 id="gw-suche">Several gateways</h2>
+<p>If there are channels of type <code>GW</code> <span class="ref" data-to="kanaltyp"></span>, the radio tunes to the first of them for each
+request and sends it to the callsign after “GW” (if there is none: Settings → Internet → Gateway). The waiting screen shows
+where the request goes (<code>TO DB0ABC</code>). If the gateway does not respond or no answer comes within 90 s, the radio
+tries the next GW channel until none is left, then returns to the previous frequency. Without GW channels the frequency
+stays as set.</p>
 <h2>Using the services</h2>
 <div class="fl">
   <div>
@@ -759,7 +795,7 @@ k5gate.py runs, a KISS TCP server on <code>127.0.0.1:8001</code> is available fo
   <tr><td class="sub" colspan="2">General</td></tr>
   <tr><td class="g" style="width:32%">Radio</td><td>Quansheng UV-K5, hardware V1 (DP32G030, BK4819, 8 KB EEPROM)</td></tr>
   <tr><td class="g">Firmware</td><td>mallu firmware 1.8, 60,140 of 61,440 bytes flash</td></tr>
-  <tr><td class="g">Memory channels</td><td>200, names up to 10 characters, CHIRP compatible</td></tr>
+  <tr><td class="g">Memory channels</td><td>200, names up to 10 characters, programmable with CHIRP directly</td></tr>
   <tr><td class="g">VFOs</td><td>4 (A–D)</td></tr>
   <tr><td class="sub" colspan="2">Receiver</td></tr>
   <tr><td class="g">Frequency range</td><td>18–1300 MHz (depends on the radio), FM broadcast 87.5–108 MHz</td></tr>

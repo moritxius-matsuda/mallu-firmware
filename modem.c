@@ -120,7 +120,7 @@ uint16_t MODEM_Crc(const void *data, int len, uint16_t crc)
 }
 
 // scrambling, so long runs of the same bit never go on the air (word 0 stays readable)
-static const uint16_t WHITEN[8] = { 0x6C16, 0xE614, 0x912E, 0x400D, 0x3521, 0x40D5, 0x0313, 0x80E9 };
+const uint16_t WHITEN[8] = { 0x6C16, 0xE614, 0x912E, 0x400D, 0x3521, 0x40D5, 0x0313, 0x80E9 };
 
 static int Words(void)
 {

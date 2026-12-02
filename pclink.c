@@ -7,6 +7,8 @@
 #include "driver/system.h"
 #include "driver/uart.h"
 #include "ax25.h"
+#include "clock.h"
+#include "netui.h"
 #include "modem.h"
 #include "pclink.h"
 #include "radio.h"
@@ -161,6 +163,85 @@ static uint16_t Dequeue(uint8_t *p)
     return len;
 }
 
+// ------------------------------------------------------------------ CHIRP
+// 1.8: the Quansheng programming protocol, so CHIRP reads and writes the channels (with or without PC link).
+// Packet: AB CD len 00, payload + CRC-16/XMODEM (low byte first) XORed with the key, DC BA.
+#define CHIRP_VERSION "1o11 mallu " VERSION_TEXT   // "1o11": CHIRP takes its normal UV-K5 driver
+extern const uint16_t WHITEN[8];   // modem.c: the same 16 bytes as the Quansheng key
+#define CHIRP_XOR ((const uint8_t *)WHITEN)
+static void KissByte(uint8_t b);
+#define chirp kissIn   // CHIRP comes only between KISS frames: same buffer (4 + 140 + 4 bytes, answer from 160)
+static uint8_t chirpLen;
+
+static void ChirpXor(uint8_t *p, int n)
+{
+    for (int i = 0; i < n; i++) p[i] ^= CHIRP_XOR[i & 15];
+}
+
+static void ChirpReply(uint8_t *p, uint8_t n)   // p has room for the CRC
+{
+    const uint16_t c = MODEM_Crc(p, n, 0);
+    p[n] = c;
+    p[n + 1] = c >> 8;
+    ChirpXor(p, n + 2);
+    Put(0xAB); Put(0xCD); Put(n); Put(0);
+    for (int i = 0; i < n + 2; i++) Put(p[i]);
+    Put(0xDC); Put(0xBA);
+    while (utxUsed) Pump();   // also without PC link
+}
+
+static void ChirpPacket(void)
+{
+    uint8_t *p = chirp + 4;
+    const uint8_t n = chirp[2];
+    ChirpXor(p, n + 2);
+    if (n < 4 || p[1] != 0x05 || MODEM_Crc(p, n, 0) != (p[n] | p[n + 1] << 8))
+        return;
+    uint8_t *r = kissIn + 160;   // 8 + 128 + 2
+    const uint16_t addr = p[4] | p[5] << 8;
+    const uint8_t  len  = p[6];
+    memset(r, 0, 24);
+    r[0] = p[0] + 1;   // the answer: command + 1
+    r[1] = 0x05;
+    r[4] = p[4];
+    r[5] = p[5];
+    if (p[0] == 0x14) {          // hello: the version from byte 4
+        strcpy((char *)r + 4, CHIRP_VERSION);
+        ChirpReply(r, 20);
+    } else if (p[0] == 0x1B && n >= 8 && len <= 128) {   // read: data from byte 8
+        r[6] = len;
+        EEPROM_ReadBuffer(addr, r + 8, len);
+        ChirpReply(r, 8 + len);
+    } else if (p[0] == 0x1D && n == 12 + len) {          // write: channels and settings below 0x1D00 only
+        if (!((addr | len) & 7) && addr + len <= 0x1D00)
+            for (uint8_t i = 0; i < len; i += 8)
+                EEPROM_WriteBuffer(addr + i, p + 12 + i);
+        ChirpReply(r, 6);        // calibration: "ok" but not written
+    } else if (p[0] == 0xDD) {   // reset after the upload: load the new channels
+        rebootAt = CLOCK_Ticks() + 30;
+    }
+}
+
+static bool ChirpByte(uint8_t b)   // true = the byte belongs to a CHIRP packet
+{
+    if (chirpLen == 0 && (b != 0xAB || kissLen))   // only between KISS frames
+        return false;
+    if (chirpLen == 1 && b != 0xCD) {
+        chirpLen = 0;
+        if (gSettings.pcLink) KissByte(0xAB);
+        return false;
+    }
+    if (chirpLen == 3 && (b || chirp[2] > 140))
+        return (chirpLen = 0);
+    chirp[chirpLen++] = b;
+    if (chirpLen >= 8 && chirpLen == chirp[2] + 8) {
+        chirpLen = 0;
+        if (b == 0xBA && chirp[chirp[2] + 6] == 0xDC)
+            ChirpPacket();
+    }
+    return true;
+}
+
 // ------------------------------------------------------------------ UART in
 static void KissByte(uint8_t b)
 {
@@ -207,7 +288,7 @@ void PCLINK_Poll(void)
     while (dmaRead != dmaWrite) {
         const uint8_t b = UART_DMA_Buffer[dmaRead];
         dmaRead = (dmaRead + 1) % sizeof(UART_DMA_Buffer);
-        if (gSettings.pcLink)
+        if (!ChirpByte(b) && gSettings.pcLink)
             KissByte(b);   // PC link off: bytes are thrown away (headset noise ...)
     }
     if (gSettings.pcLink) Pump();
@@ -492,6 +573,16 @@ bool PCLINK_Tick(uint32_t now, bool busy)
 
     // wait until the channel is free, after 3 s send anyway
     if (!waiting) {
+        // 1.8: packet goes out on the channel named "PKT ..." (60 s, then back), not during an Internet request
+        static bool held;
+        if (held && NETUI_Waiting())
+            return false;
+        const int pkt = gSettings.dual ? -1 : RADIO_FindKind("PKT", -1, NULL);
+        held = pkt >= 0 && NETUI_Waiting();
+        if (held)
+            return false;
+        if (pkt >= 0)
+            RADIO_Visit(pkt, 6000);   // switched: the 80 ms below let the receiver settle
         waiting   = true;
         waitSince = now;
     }

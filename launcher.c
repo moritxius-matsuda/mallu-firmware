@@ -4,53 +4,20 @@
 
 static int sel = 1;   // Settings first, it is used most
 
-static const char *const ICON_SMS[14] = {
-    "##################",
-    "##..............##",
-    "#.#............#.#",
-    "#..#..........#..#",
-    "#...#........#...#",
-    "#....#......#....#",
-    "#.....#....#.....#",
-    "#......#..#......#",
-    "#.......##.......#",
-    "#................#",
-    "#................#",
-    "#................#",
-    "#................#",
-    "##################",
+static const uint32_t ICON_SMS[14] = {   // bit i = pixel i from the left
+    0x3FFFF, 0x30003, 0x28005, 0x24009, 0x22011,
+    0x21021, 0x20841, 0x20481, 0x20301, 0x20001,
+    0x20001, 0x20001, 0x20001, 0x3FFFF,
 };
-static const char *const ICON_SETTINGS[14] = {
-    "......##..........",
-    "......##..........",
-    "####################",
-    "......##..........",
-    "......##..........",
-    "............##....",
-    "............##....",
-    "####################",
-    "............##....",
-    "............##....",
-    "...##.............",
-    "...##.............",
-    "####################",
-    "...##.............",
+static const uint32_t ICON_SETTINGS[14] = {   // bit i = pixel i from the left
+    0x000C0, 0x000C0, 0xFFFFF, 0x000C0, 0x000C0,
+    0x03000, 0x03000, 0xFFFFF, 0x03000, 0x03000,
+    0x00018, 0x00018, 0xFFFFF, 0x00018,
 };
-static const char *const ICON_NET[14] = {
-    "......#####.......",
-    "....##..#..##.....",
-    "...#...#.#...#....",
-    "..#...#...#...#...",
-    "..#############...",
-    ".#....#...#....#..",
-    ".#....#...#....#..",
-    ".#....#...#....#..",
-    "..#############...",
-    "..#...#...#...#...",
-    "...#...#.#...#....",
-    "....##..#..##.....",
-    "......#####.......",
-    "..................",
+static const uint32_t ICON_NET[14] = {   // bit i = pixel i from the left
+    0x007C0, 0x01930, 0x02288, 0x04444, 0x07FFC,
+    0x08442, 0x08442, 0x08442, 0x07FFC, 0x04444,
+    0x02288, 0x01930, 0x007C0, 0x00000,
 };
 
 #define APPS 3
@@ -82,7 +49,7 @@ void LAUNCHER_Draw(int unread)
     const int first = sel == 0 ? 0 : sel == APPS - 1 ? APPS - SHOWN : sel - 1;
     GFX_Header("MENU", first > 0 ? "<" : NULL, first + SHOWN < APPS ? ">" : NULL);
 
-    static const char *const *const ICONS[APPS] = { ICON_SMS, ICON_SETTINGS, ICON_NET };
+    static const uint32_t *const ICONS[APPS] = { ICON_SMS, ICON_SETTINGS, ICON_NET };
     for (int k = 0; k < SHOWN; k++) {
         const int i = first + k;
         const int x = 2 + k * 42;

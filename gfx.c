@@ -109,11 +109,11 @@ void GFX_Frame(int x, int y, int w, int h)
     GFX_Fill(x + w - 1, y, 1, h, true);
 }
 
-void GFX_Art(int x, int y, const char *const *rows, int h)
+void GFX_Art(int x, int y, const uint32_t *rows, int h)
 {
     for (int j = 0; j < h; j++)
-        for (int i = 0; rows[j][i]; i++)
-            if (rows[j][i] == '#')
+        for (int i = 0; i < 32; i++)
+            if (rows[j] >> i & 1)
                 GFX_Pixel(x + i, y + j, true);
 }
 
