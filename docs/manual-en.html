@@ -414,7 +414,7 @@ run <code>sudo systemctl stop mallu-web</code> first.</p></div></div>
 </ol>
 <h2 id="quad">Quad scan</h2>
 <p>Press and hold <span class="key">*</span> longer: the radio listens to VFO A, B, C and D in turn, e.g. two 2 m and two 70 cm frequencies.
-On a signal it stays for 3 seconds.</p>
+On a signal it stays for 3 seconds. The display shows all four frequencies, an arrow marks the VFO being listened to.</p>
 <ul>
   <li><span class="key">▲</span>/<span class="key">▼</span>: stay on the VFO where something was <b>received last</b>.</li>
   <li>Any other key: stop scanning, back to the VFO you started from.</li>
@@ -462,7 +462,7 @@ On a signal it stays for 3 seconds.</p>
   <tr><td class="g" id="taschenlampe">Flashlight</td><td>Press and hold side key 2 (in menus: short press)</td></tr>
   <tr><td class="g">1750 Hz tone</td><td>Side key 1; length in Repeater → <b>1750 Burst</b></td></tr>
   <tr><td class="g">Roger beep</td><td>Radio → <b>Roger Beep</b>: tone at the end of each transmission</td></tr>
-  <tr><td class="g">Dual watch</td><td>Radio → <b>Dual Watch</b> = A + B or C + D: listen to two VFOs in turn. After voice the radio stays 3 s on that VFO and PTT transmits there. The display shows <b>DW</b></td></tr>
+  <tr><td class="g">Dual watch</td><td>Radio → <b>Dual Watch</b> = A + B or C + D: listen to two VFOs in turn; the display stays on your VFO with <b>DW</b> at the bottom. After voice the radio stays 3 s there and PTT transmits there</td></tr>
   <tr><td class="g">Gateway and packet</td><td>Internet → <b>Dual GW/PKT</b>: SMS/gateway on one VFO, packet radio (AX.25) on the other, heard in turn; it transmits on one frequency at a time. Other stations need at least 300 ms TX delay</td></tr>
   <tr><td class="g">Backlight</td><td>Display → <b>Brightness</b>, <b>Light Off</b>, <b>Light on RX</b></td></tr>
 </table>
@@ -697,7 +697,7 @@ k5gate.py runs, a KISS TCP server on <code>127.0.0.1:8001</code> is available fo
   <tr><td class="g">TX Lock</td><td>Disable transmit</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">Busy Lock</td><td>No TX on busy channel</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">Roger Beep</td><td>End-of-TX tone</td><td><u>OFF</u> / BEEP / 2 TONES</td></tr>
-  <tr><td class="g">Dual Watch</td><td>(Radio) Listen to two VFOs in turn; after voice the radio stays 3 s on that VFO and PTT transmits there. The display shows DW</td><td><u>OFF</u>, A + B, C + D</td></tr>
+  <tr><td class="g">Dual Watch</td><td>(Radio) Listen to two VFOs in turn; after voice the radio stays 3 s on that VFO and PTT transmits there. The display does not switch along, DW is shown at the bottom</td><td><u>OFF</u>, A + B, C + D</td></tr>
   <tr><td class="sub" rowspan="5">Audio</td><td class="g">Squelch</td><td>Squelch</td><td>OPEN, 1–9 (<u>3</u>)</td></tr>
   <tr><td class="g">Volume</td><td>Base volume</td><td>1–10</td></tr>
   <tr><td class="g">Mic Gain</td><td>Microphone gain</td><td>1–5</td></tr>

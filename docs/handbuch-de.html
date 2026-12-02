@@ -416,7 +416,7 @@ Firmware nie, auch wenn CHIRP es versucht. Am Raspberry Pi belegt die Weboberfl�
 </ol>
 <h2 id="quad">Quad-Suchlauf</h2>
 <p><span class="key">*</span> lange gedrückt halten: Das Funkgerät hört nacheinander VFO A, B, C und D ab, z. B. zwei 2-m- und zwei 70-cm-Frequenzen.
-Bei einem Signal bleibt es 3 Sekunden stehen.</p>
+Bei einem Signal bleibt es 3 Sekunden stehen. Das Display zeigt alle vier Frequenzen, ein Pfeil markiert den VFO, der gerade abgehört wird.</p>
 <ul>
   <li><span class="key">▲</span>/<span class="key">▼</span>: auf dem VFO bleiben, auf dem <b>zuletzt etwas empfangen</b> wurde.</li>
   <li>Jede andere Taste: Suchlauf beenden, zurück zum VFO vom Start.</li>
@@ -464,8 +464,8 @@ Bei einem Signal bleibt es 3 Sekunden stehen.</p>
   <tr><td class="g" id="taschenlampe">Taschenlampe</td><td>Seitentaste 2 gedrückt halten (in Menüs: kurz drücken)</td></tr>
   <tr><td class="g">1750-Hz-Ton</td><td>Seitentaste 1; Dauer unter Repeater → <b>1750 Burst</b></td></tr>
   <tr><td class="g">Roger-Beep</td><td>Radio → <b>Roger Beep</b>: Ton am Ende jeder Aussendung</td></tr>
-  <tr><td class="g">Dual Watch</td><td>Radio → <b>Dual Watch</b> = A + B oder C + D: zwei VFOs abwechselnd abhören. Bei Sprache bleibt das Gerät 3 s auf diesem VFO, PTT sendet dort. Im Display steht <b>DW</b></td></tr>
-  <tr><td class="g">Gateway und Packet</td><td>Internet → <b>Dual GW/PKT</b>: SMS/Gateway auf dem einen, Packet-Radio (AX.25) auf dem anderen VFO abwechselnd hören; gesendet wird immer nur auf einer Frequenz. Gegenstationen brauchen mindestens 300 ms TX Delay</td></tr>
+  <tr><td class="g">Dual Watch</td><td>Radio → <b>Dual Watch</b> = A + B oder C + D: zwei VFOs abwechselnd abhören, die Anzeige bleibt auf Ihrem VFO (unten <b>DW</b>). Bei Sprache 3 s Halt, PTT sendet dort</td></tr>
+  <tr><td class="g">Gateway und Packet</td><td>Internet → <b>Dual GW/PKT</b>: Gateway und Packet-Radio (AX.25) auf zwei VFOs abwechselnd hören, gesendet wird auf einem. Gegenstationen: TX Delay ab 300 ms</td></tr>
   <tr><td class="g">Beleuchtung</td><td>Display → <b>Brightness</b>, <b>Light Off</b>, <b>Light on RX</b></td></tr>
 </table>
 
@@ -701,7 +701,7 @@ k5gate.py läuft, steht dafür ein KISS-TCP-Server auf <code>127.0.0.1:8001</cod
   <tr><td class="g">TX Lock</td><td>Senden sperren</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">Busy Lock</td><td>nicht senden bei belegtem Kanal</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">Roger Beep</td><td>Ton am Ende</td><td><u>OFF</u> / BEEP / 2 TONES</td></tr>
-  <tr><td class="g">Dual Watch</td><td>(Radio) Zwei VFOs abwechselnd abhören, bei Sprache bleibt das Gerät 3 s auf dem VFO, auf dem gesprochen wurde; PTT sendet dort. Im Display steht DW</td><td><u>OFF</u>, A + B, C + D</td></tr>
+  <tr><td class="g">Dual Watch</td><td>(Radio) Zwei VFOs abwechselnd abhören, bei Sprache bleibt das Gerät 3 s auf dem VFO, auf dem gesprochen wurde; PTT sendet dort. Die Anzeige wechselt nicht mit, unten steht DW</td><td><u>OFF</u>, A + B, C + D</td></tr>
   <tr><td class="sub" rowspan="5">Audio</td><td class="g">Squelch</td><td>Rauschsperre</td><td>OPEN, 1–9 (<u>3</u>)</td></tr>
   <tr><td class="g">Volume</td><td>Grundlautstärke</td><td>1–10</td></tr>
   <tr><td class="g">Mic Gain</td><td>Mikrofonverstärkung</td><td>1–5</td></tr>

@@ -24,6 +24,7 @@ typedef struct {
     bool        quad;          // 4-VFO scan (A..D)
     bool        vox;
     bool        dw;            // dual watch on (voice or gateway/packet)
+    uint8_t     home;          // VFO shown as selected (dual watch: the user's, while the receiver takes turns)
     int16_t     saveCh;        // saving the VFO: target channel 0..199, -1 = not saving
     const char *saveName;      // name being typed, NULL = still choosing the channel
 } MainView_t;

@@ -39,7 +39,9 @@ Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgeb
   dunkler Modus.
 - **Dual Watch für Sprache:** Settings → Radio → **Dual Watch** = A + B oder C + D. Die zwei VFOs werden alle 120 ms
   gewechselt; öffnet der Squelch, bleibt das Gerät dort, bis 3 s Ruhe ist (Zeit zum Antworten, PTT sendet auf diesem VFO).
-  Im Display steht **DW**. Ist zusätzlich Dual GW/PKT an, gilt Dual GW/PKT.
+  Die Anzeige springt dabei **nicht** hin und her: Sie bleibt auf deinem VFO, unten steht **DW**, und „RX“ erscheint bei dem
+  VFO, auf dem gerade empfangen wird. Tasten holen das Gerät zuerst auf deinen VFO zurück (3 s Pause). Gilt auch für
+  Dual GW/PKT. Ist zusätzlich Dual GW/PKT an, gilt Dual GW/PKT.
 - **Gateway und Packet gleichzeitig (Dual Watch):** Settings → Internet → **Dual GW/PKT** oder im Web. Das K5 hat nur
   einen Empfänger, deshalb wechselt es alle 120 ms zwischen Gateway-VFO (SMS, K5 FSK) und Packet-VFO (AX.25, unabhängig
   von TNC Mode). Ein Signal hält es 1,5 s auf der Frequenz, eine SMS im Versand oder ein Paket vom PC 3 s (die Antwort
@@ -84,7 +86,9 @@ vom Funkchip). Achtung: FSK geht **nicht über normale FM-Sprachrelais**, nur si
   **EXIT** wechselt innerhalb des Paars. Standard: C = 144,800, D = 439,9875 MHz.
 - **Quad-Scan:** **\* halten** = Scan über A, B, C, D (z. B. 2× VHF, 2× UHF). Bei Signal bleibt er 3 s stehen.
   **▲/▼** = auf dem VFO stehen bleiben, auf dem **zuletzt etwas gehört** wurde. Jede andere Taste = Stopp,
-  zurück zum VFO vom Start. (* kurz = normaler Scan wie bisher.)
+  zurück zum VFO vom Start. (* kurz = normaler Scan wie bisher.) Ab 1.8 zeigt das Display dabei **alle vier Frequenzen**
+  untereinander, ein **Pfeil** steht vor dem VFO, der gerade abgehört wird; bei Signal ist der Buchstabe invertiert.
+- **Große Schrift** (Namen im Hauptbildschirm) zeigt Kleinbuchstaben ab 1.8 als Großbuchstaben (420 Bytes gespart).
 - **FSK-Digipeater (VIA):** Settings → SMS → **Digi = ON**: gibt SMS mit diesem Gerät als VIA1/VIA2 weiter
   **und** AX.25-Pakete aus dem KISS-Netz, die dein Rufzeichen (auch mit SSID, z. B. `DO5LC-1`) als
   nächsten Digipeater im Pfad haben.

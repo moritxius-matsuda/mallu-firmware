@@ -576,10 +576,11 @@ static void ScanTick(void)
 // or two VFOs for voice. A signal, own TX, an SMS being sent or a frame waiting for the air keeps
 // the radio on its frequency.
 static uint32_t dualNext, dualHold;
+static uint8_t  dualAt = 0xFF, dualHome;   // VFO dual watch put us on / the user's VFO (stays on the screen)
 
 static void DualGo(uint8_t vfo)
 {
-    gSettings.active = vfo;
+    dualAt = gSettings.active = vfo;
     RADIO_SetupRx(Active());
     view.rxOpen = false;
     dualNext = ticks + 12;
@@ -600,6 +601,8 @@ static void DualTick(void)
     } else {
         return;
     }
+    if (gSettings.active != dualAt) dualHome = gSettings.active;   // the user chose a VFO
+    if (dualHome != a && dualHome != b) dualHome = a;
     if (want != 0xFF) {
         if (gSettings.active != want) DualGo(want);
         dualHold = ticks + 300;   // the answer comes on the same frequency
@@ -691,6 +694,9 @@ static void HandleKeys(void)
     lastKeyAt = ticks;
     LightOn();
 
+    if (screen == SCR_MAIN && view.dw && gSettings.active != dualHome)
+        DualGo(dualHome);       // dual watch: keys act on the user's VFO
+    dualHold = ticks + 300;
     if (screen == SCR_MAIN && ev == EV_PRESS)
         RADIO_VisitEnd(false);   // a key pressed on the main screen: stay on the GW/PKT channel
     if (key == KEY_SIDE2 && screen == SCR_MAIN) {   // short = save channel, hold = flashlight
@@ -1010,6 +1016,7 @@ static void Draw(void)
     view.pcLink  = gSettings.pcLink;
     view.vox     = gSettings.vox;
     view.dw      = gSettings.dual || gSettings.dualVoice;
+    view.home    = view.dw ? dualHome : gSettings.active;
 
     switch (screen) {
     case SCR_MAIN:

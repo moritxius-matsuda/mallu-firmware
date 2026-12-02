@@ -90,8 +90,9 @@ int GFX_Small(int x, int y, const char *s)
 int GFX_Big(int x, int y, const char *s)
 {
     for (; *s; s++, x += 8) {
-        const unsigned c = (unsigned char)*s;
+        unsigned c = (unsigned char)*s;
         if (c <= ' ' || c > '~') continue;
+        if (c >= 'a') c -= 32;   // the big font has capitals only
         const uint8_t *g = gFontBig[c - ' ' - 1];
         for (int i = 0; i < 7; i++) {
             Column(x + i, y,     g[i],     8);

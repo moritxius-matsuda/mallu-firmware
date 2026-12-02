@@ -48,7 +48,7 @@ def small(x, y, s):
 def big(x, y, s):
     for c in s:
         if ' ' < c <= '~':
-            g = BIG[ord(c) - 33]
+            g = BIG[(ord(c) - 32 if c >= 'a' else ord(c)) - 33]
             for i in range(7):
                 column(x + i, y, g[i], 8); column(x + i, y + 8, g[i + 7], 8)
         x += 8
@@ -164,6 +164,19 @@ def draw_main(a, b, view):
     if a['dir']: t += '  TX ' + fmt_freq(a['freq'] + (a['offset'] if a['dir'] == 1 else -a['offset']))
     if a['ctcss']: t += f"  T {a['ctcss'] // 10}.{a['ctcss'] % 10}"
     tiny(1, 58, t)
+
+def draw_quad(vfos, cur, rx):
+    """DrawQuad() in mainscreen.c: quad scan, all four VFOs, arrow = the one listening now"""
+    fill(0, 0, W, 38, False)
+    for i, v in enumerate(vfos):
+        y = 1 + i * 9
+        x = small(9, y, 'ABCD'[i] + ' ' + fmt_freq(v['freq']))
+        tiny(x + 3, y + 2, v['name'])
+        if i == cur:
+            small(1, y, '>')
+            if rx: invert(8, y - 1, 8, 9)
+    fill(0, 57, W, 7, False)
+    tiny(1, 58, 'QUAD A-D  UP/DN = STAY  * = STOP')
 
 # ---------------------------------------------------------------- settings (menu.c)
 def draw_settings(column, group, item, groups, values):
@@ -382,6 +395,9 @@ if __name__ == '__main__':
     B = dict(freq=43937500, offset=760000, dir=2, power=2, bw=0, ctcss=0, isChannel=1, channel=12, name='DB0DTR')
     draw_main(A, B, dict(rssi=-87, rxOpen=True, txOn=False, battery=792, squelch=3, unread=2, locked=True))
     save('vorschau_main.png')
+    C = dict(A, freq=14480000, name='APRS'); D = dict(A, freq=43998750, name='PAGER')
+    draw_main(A, B, dict(rssi=-121, rxOpen=False, txOn=False, battery=792, squelch=3))
+    draw_quad([A, B, C, D], 2, False); save('vorschau_quad.png')
     V = dict(freq=14550000, offset=0, dir=0, power=0, bw=0, ctcss=0, isChannel=0, channel=0, name='')
     draw_main(V, B, dict(rssi=-121, rxOpen=False, txOn=False, battery=792, squelch=3))
     draw_save(5); save('vorschau_kanal_speichern.png')

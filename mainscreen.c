@@ -51,7 +51,7 @@ static void Centered(int x, int w, int y, const char *s, bool big)
 static void DrawVfo(int slot, int idx, const MainView_t *mv)   // left / right half
 {
     const Vfo_t *v      = SETTINGS_Vfo(idx);
-    const bool   active = idx == gSettings.active;
+    const bool   active = idx == mv->home;
     const int    x0     = slot ? GFX_W - HALF_W : 0;
     char text[24], freq[16];
 
@@ -65,7 +65,7 @@ static void DrawVfo(int slot, int idx, const MainView_t *mv)   // left / right h
     else              strcpy(text, "VFO");
     GFX_Tiny(x0 + 10, 1, text);
 
-    if (active && (mv->txOn || mv->rxOpen)) {
+    if (idx == gSettings.active && (mv->txOn || mv->rxOpen)) {   // where the receiver really is
         GFX_Tiny(x0 + HALF_W - 9, 1, mv->txOn ? "TX" : "RX");
         GFX_Invert(x0 + HALF_W - 11, 0, 11, 7);
     }
@@ -128,12 +128,12 @@ static void DrawSMeter(const MainView_t *mv)
 
 static void DrawInfo(const MainView_t *mv)
 {
-    const Vfo_t *v = ACTIVE_VFO();
+    const Vfo_t *v = SETTINGS_Vfo(mv->home);
     char text[32], freq[16];
 
     // line 1: signal or TX frequency, battery on the right
     if (mv->txOn) {
-        MAIN_FormatFreq(freq, RADIO_TxFreq(v));
+        MAIN_FormatFreq(freq, RADIO_TxFreq(ACTIVE_VFO()));
         sprintf(text, "TX %s  %u S", freq, mv->txSeconds);
     } else {
         const int s = (mv->rssi + 147) / 6;
@@ -265,17 +265,39 @@ static void DrawSave(const MainView_t *mv)
     }
 }
 
+// quad scan: all four VFOs, the arrow shows the one listening now
+static void DrawQuad(const MainView_t *mv)
+{
+    char text[16];
+    for (int i = 0; i < 4; i++) {
+        const Vfo_t *v = SETTINGS_Vfo(i);
+        const int y = 1 + i * 9;
+        text[0] = 'A' + i;
+        text[1] = ' ';
+        MAIN_FormatFreq(text + 2, RADIO_RxFreq(v));
+        GFX_Tiny(GFX_Small(9, y, text) + 3, y + 2, v->name);
+        if (i == gSettings.active) {
+            GFX_Small(1, y, ">");
+            if (mv->rxOpen) GFX_Invert(8, y - 1, 8, 9);
+        }
+    }
+}
+
 void MAIN_Draw(const MainView_t *mv)
 {
     GFX_Clear();
-    if (mv->saveCh >= 0) {
-        DrawVfo(0, gSettings.active, mv);
-        DrawSave(mv);
+    if (mv->quad) {
+        DrawQuad(mv);
     } else {
-        DrawVfo(0, (gSettings.active & 2) | 0, mv);
-        DrawVfo(1, (gSettings.active & 2) | 1, mv);
+        if (mv->saveCh >= 0) {
+            DrawVfo(0, gSettings.active, mv);
+            DrawSave(mv);
+        } else {
+            DrawVfo(0, (mv->home & 2) | 0, mv);
+            DrawVfo(1, (mv->home & 2) | 1, mv);
+        }
+        GFX_Fill(63, 0, 2, 38, true);      // line between A and B
     }
-    GFX_Fill(63, 0, 2, 38, true);          // line between A and B
     GFX_Fill(0, 38, GFX_W, 2, true);       // line above the info part
     DrawSMeter(mv);
     DrawInfo(mv);
