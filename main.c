@@ -572,8 +572,9 @@ static void ScanTick(void)
 }
 
 // ------------------------------------------------------------------ dual watch
-// One receiver, two frequencies: gateway (SMS) and packet (AX.25) take turns every 120 ms.
-// A signal, an SMS being sent or a frame waiting for the air keeps the radio on its frequency.
+// One receiver, two frequencies that take turns every 120 ms: gateway (SMS) and packet (AX.25),
+// or two VFOs for voice. A signal, own TX, an SMS being sent or a frame waiting for the air keeps
+// the radio on its frequency.
 static uint32_t dualNext, dualHold;
 
 static void DualGo(uint8_t vfo)
@@ -586,21 +587,31 @@ static void DualGo(uint8_t vfo)
 
 static void DualTick(void)
 {
-    if (!gSettings.dual || scanDir || FM_On() || screen == SCR_SETTINGS)   // menu edits the active VFO
+    if (scanDir || FM_On() || screen == SCR_SETTINGS)   // menu edits the active VFO
         return;
-    const uint8_t want = SMS_Sending() ? DUAL_GW() : PCLINK_TxPending() ? DUAL_PKT() : 0xFF;
+    uint8_t a, b, want = 0xFF;
+    if (gSettings.dual) {
+        a = DUAL_GW();
+        b = DUAL_PKT();
+        want = SMS_Sending() ? a : PCLINK_TxPending() ? b : 0xFF;
+    } else if (gSettings.dualVoice) {
+        a = (gSettings.dualVoice - 1) * 2;
+        b = a + 1;
+    } else {
+        return;
+    }
     if (want != 0xFF) {
         if (gSettings.active != want) DualGo(want);
         dualHold = ticks + 300;   // the answer comes on the same frequency
         return;
     }
     if (channelBusy || view.rxOpen) {
-        dualHold = ticks + 150;
+        dualHold = ticks + (gSettings.dual ? 150 : 300);   // voice: time to answer
         return;
     }
     if (!Passed(dualHold) || !Passed(dualNext))
         return;
-    DualGo(gSettings.active == DUAL_GW() ? DUAL_PKT() : DUAL_GW());
+    DualGo(gSettings.active == a ? b : a);
 }
 
 // ------------------------------------------------------------------ VOX
@@ -996,6 +1007,7 @@ static void Draw(void)
     view.smsBusy = SMS_Sending();
     view.pcLink  = gSettings.pcLink;
     view.vox     = gSettings.vox;
+    view.dw      = gSettings.dual || gSettings.dualVoice;
 
     switch (screen) {
     case SCR_MAIN:
@@ -1057,7 +1069,7 @@ void Main(void)
             PcOnlyCheck();
         }
 
-        if (view.txOn) MODEM_PollIrq();
+        if (view.txOn) { MODEM_PollIrq(); dualHold = ticks + 300; }   // dual watch: stay for the answer
         VoxIrq(MODEM_TakeIrq());
         ScanTick();
         if (screen == SCR_FM) FM_Tick(ticks);

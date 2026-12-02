@@ -273,10 +273,13 @@ static void ExtLoad(void)
     if (gExt.afskTrim > 20) gExt.afskTrim = 10;
     if (gExt.dtmfSpeed > 2) gExt.dtmfSpeed = 1;
     if (gExt.tncMode > 2) gExt.tncMode = 0;
-    if (gSettings.dualMark != DUAL_MARK || gSettings.dual > 4) {   // first start with dual watch
-        gSettings.dual     = 0;
-        gSettings.dualMark = DUAL_MARK;
+    if (gSettings.dualMark != DUAL_MARK) {   // first start with dual watch: Snake values in these bytes
+        if (gSettings.dualMark != 0xD7) gSettings.dual = 0;
+        gSettings.dualVoice = 0;
+        gSettings.dualMark  = DUAL_MARK;
     }
+    if (gSettings.dual > 4)      gSettings.dual = 0;
+    if (gSettings.dualVoice > 2) gSettings.dualVoice = 0;
 }
 
 uint32_t SETTINGS_Ric(int i)

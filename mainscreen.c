@@ -158,6 +158,11 @@ static void DrawInfo(const MainView_t *mv)
         GFX_Pixel(x + 3, 53, true);
         x -= 3;
     }
+    if (mv->dw) {
+        x -= 7;
+        GFX_Tiny(x, 52, "DW");
+        x -= 3;
+    }
     if (mv->vox) {
         x -= 11;
         GFX_Tiny(x, 52, "VOX");

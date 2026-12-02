@@ -35,7 +35,7 @@
 
 enum {
     I_OFFSET, I_DIR, I_REVERSE, I_CTCSS, I_BURST,                  // Repeater
-    I_POWER, I_BW, I_STEP, I_MOD, I_TXLOCK, I_BUSYLOCK, I_ROGER,   // Radio
+    I_POWER, I_BW, I_STEP, I_MOD, I_TXLOCK, I_BUSYLOCK, I_ROGER, I_DW,   // Radio
     I_SQUELCH, I_VOLUME, I_MIC, I_VOX, I_KEYBEEP,                         // Audio
     I_BRIGHT, I_LIGHTOFF, I_LIGHTRX, I_CONTRAST, I_INVERT, I_BATSHOW,   // Display
     I_CALL, I_SMSACK, I_SMSRETRY, I_SMSDELAY, I_RPTDELAY, I_SMSALL, I_SMSBEEP, I_DIGI, I_RPTDATA, I_DTMFSPD, // SMS
@@ -59,6 +59,7 @@ static const char *const NAMES[] = {
     [I_TXLOCK]   = "TX Lock",
     [I_BUSYLOCK] = "Busy Lock",
     [I_ROGER]    = "Roger Beep",
+    [I_DW]       = "Dual Watch",
     [I_SQUELCH]  = "Squelch",
     [I_VOLUME]   = "Volume",
     [I_MIC]      = "Mic Gain",
@@ -116,7 +117,7 @@ typedef struct {
 static const Group_t GROUPS[] = {
     { "Repeater", 5, { I_OFFSET, I_DIR, I_REVERSE, I_CTCSS, I_BURST } },
     { "Channel", 10, { I_CHNUM, I_CHNAME, I_CHFREQ, I_OFFSET, I_DIR, I_CTCSS, I_POWER, I_BW, I_MOD, I_CHDEL } },
-    { "Radio",    7, { I_POWER, I_BW, I_STEP, I_MOD, I_TXLOCK, I_BUSYLOCK, I_ROGER } },
+    { "Radio",    8, { I_POWER, I_BW, I_STEP, I_MOD, I_TXLOCK, I_BUSYLOCK, I_ROGER, I_DW } },
     { "Audio",    5, { I_SQUELCH, I_VOLUME, I_MIC, I_VOX, I_KEYBEEP } },
     { "Display",  6, { I_BRIGHT, I_LIGHTOFF, I_LIGHTRX, I_CONTRAST, I_INVERT, I_BATSHOW } },
     { "SMS",     10, { I_CALL, I_SMSACK, I_SMSRETRY, I_SMSDELAY, I_RPTDELAY, I_SMSALL, I_SMSBEEP, I_DIGI, I_RPTDATA, I_DTMFSPD } },
@@ -198,6 +199,7 @@ static void Value(uint8_t id, char *out)
     case I_TXLOCK:   strcpy(out, OnOff(gSettings.txLock)); break;
     case I_BUSYLOCK: strcpy(out, OnOff(gSettings.busyLock)); break;
     case I_ROGER:    strcpy(out, ROGER_TEXT[gSettings.roger]); break;
+    case I_DW:       strcpy(out, gSettings.dualVoice ? (gSettings.dualVoice == 1 ? "A + B" : "C + D") : "OFF"); break;
     case I_SQUELCH:
         if (gSettings.squelch) sprintf(out, "%u", gSettings.squelch);
         else                   strcpy(out, "OPEN");
@@ -350,6 +352,7 @@ static bool Change(uint8_t id, int dir)
     case I_TXLOCK:   gSettings.txLock   ^= 1;                                     return false;
     case I_BUSYLOCK: gSettings.busyLock ^= 1;                                     return false;
     case I_ROGER:    gSettings.roger     = Cycle(gSettings.roger, dir, 0, 2);     return false;
+    case I_DW:       gSettings.dualVoice = Cycle(gSettings.dualVoice, dir, 0, 2); return false;
     case I_VOX: {    // OFF, 1..10
         const uint8_t n = Cycle(gSettings.vox ? gSettings.voxLevel : 0, dir, 0, 10);
         gSettings.vox = n != 0;

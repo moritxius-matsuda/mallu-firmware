@@ -27,6 +27,9 @@ Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgeb
 - **Node im Web umbenennen:** Rufzeichen mit SSID und Alias des linbpq-Nodes in der Übersicht (Helfer `/opt/mallu/node-set`).
 - **Weboberfläche neu gestaltet:** Seitenleiste nach Aufgaben, Statusanzeige im Stil des K5-Displays, Handy-Ansicht,
   dunkler Modus.
+- **Dual Watch für Sprache:** Settings → Radio → **Dual Watch** = A + B oder C + D. Die zwei VFOs werden alle 120 ms
+  gewechselt; öffnet der Squelch, bleibt das Gerät dort, bis 3 s Ruhe ist (Zeit zum Antworten, PTT sendet auf diesem VFO).
+  Im Display steht **DW**. Ist zusätzlich Dual GW/PKT an, gilt Dual GW/PKT.
 - **Gateway und Packet gleichzeitig (Dual Watch):** Settings → Internet → **Dual GW/PKT** oder im Web. Das K5 hat nur
   einen Empfänger, deshalb wechselt es alle 120 ms zwischen Gateway-VFO (SMS, K5 FSK) und Packet-VFO (AX.25, unabhängig
   von TNC Mode). Ein Signal hält es 1,5 s auf der Frequenz, eine SMS im Versand oder ein Paket vom PC 3 s (die Antwort
@@ -316,6 +319,7 @@ In „Config“ ändert ▲/▼ den Wert sofort. Sind mehr als 6 Einträge da, w
 | | PC Link | OFF / ON – nur am Gateway-Gerät einschalten |
 | | Max Parts | 1–20 (Standard 8): so viele Teile à 49 Zeichen darf eine Internet-Antwort höchstens haben |
 | | AFSK Baud | 1080–1320 (Standard 1200): Sendetempo bei AX.25. Data Test sendet bei AX.25 ein UI-Testpaket an TEST |
+| | Dual Watch | (Gruppe Radio) OFF / A + B / C + D: zwei VFOs abwechselnd hören (Sprache), bei Signal 3 s Halt, PTT sendet auf dem gerade gehörten VFO, Anzeige **DW** |
 | | Dual GW/PKT | OFF / A / B / B / A / C / D / D / C: Gateway (SMS, K5 FSK) auf dem ersten, Packet (AX.25) auf dem zweiten VFO, abwechselnd gehört (siehe „Gateway und Packet gleichzeitig“) |
 | **Pager** | Pager | OFF / ON (POCSAG-Empfang auf 439,9875 MHz) |
 | | RIC 1 / RIC 2 | Pager-Adresse, Ziffern tippen, `*` löscht |

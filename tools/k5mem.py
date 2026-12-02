@@ -44,6 +44,7 @@ FIELDS = [
     ("txLock",     "s", 68, "u8", "TX-Sperre", "Funk", ONOFF),
     ("busyLock",   "s", 69, "u8", "Busy Lock", "Funk", ONOFF),
     ("roger",      "s", 70, "u8", "Roger-Beep", "Funk", ["aus", "Piep", "2 Töne"]),
+    ("dualVoice",  "s", 89, "u8", "Dual Watch (Sprache)", "Funk", ["aus", "VFO A + B", "VFO C + D"]),
     ("burst",      "s", 67, "u8", "1750-Hz-Ruf", "Funk", ["solange gedrückt", "0,5 s", "1 s", "2 s"]),
     ("txTimeout",  "s", 84, "u8", "TX-Timeout", "Funk", ["30 s", "60 s", "120 s", "180 s", "300 s"]),
     ("squelch",    "s", 57, "u8", "Squelch", "Audio", (0, 9)),

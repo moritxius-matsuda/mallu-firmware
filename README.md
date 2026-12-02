@@ -148,7 +148,7 @@ make clean
 python tools/preview.py   # Vorschaubilder
 ```
 
-Der Flash des K5 hat 60 KB, die Firmware nutzt **59 920 von 61 440 Bytes** (LTO, eigenes printf,
+Der Flash des K5 hat 60 KB, die Firmware nutzt **60 140 von 61 440 Bytes** (LTO, eigenes printf,
 `-Os`); seit 1.8 (Snake entfernt) sind gut 2 KB frei.
 
 ## Projektaufbau
@@ -181,7 +181,7 @@ docs/           Handbücher (PDF/HTML) und Referenz
 
 | Version | Neu |
 |---|---|
-| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet; **Flashen über die Weboberfläche**, Node-Rufzeichen und Alias im Web änderbar, Weboberfläche neu gestaltet; **Gateway und Packet gleichzeitig** auf zwei Frequenzen (Dual Watch, Settings → Internet → Dual GW/PKT) |
+| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet; **Flashen über die Weboberfläche**, Node-Rufzeichen und Alias im Web änderbar, Weboberfläche neu gestaltet; **Gateway und Packet gleichzeitig** auf zwei Frequenzen (Settings → Internet → Dual GW/PKT); **Dual Watch** für Sprache (VFO A + B oder C + D) |
 | 1.7 | AX.25: Einstellung **AFSK Baud** (1080–1320, Standard 1200), Testpaket mit Data Test, Bits werden nie verkürzt; Handbücher im Stil klassischer Gerätehandbücher; **Raspberry-Pi-Station mit Weboberfläche** (Packet-Terminal, KISS-TNC im Netz) |
 | 1.6 | Kanäle speichern (Seitentaste 2) und bearbeiten (Settings → Channel); Name **mallu Firmware** |
 | 1.5 | AX.25 AFSK 1200 senden und empfangen (experimentell), AX25 Heard |

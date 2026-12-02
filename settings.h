@@ -48,7 +48,8 @@ typedef struct {
     // Snake until 1.7; since 1.8 dual watch gateway + packet (dualMark: the byte was set up by 1.8)
     uint8_t  dual;         // 0 = off, 1..4: gateway VFO A/B/C/D, packet on its partner (A<->B, C<->D)
     uint8_t  dualMark;     // DUAL_MARK, else the bytes still hold Snake values
-    uint8_t  unused18[2];
+    uint8_t  dualVoice;    // dual watch for voice: 0 = off, 1 = VFO A + B, 2 = VFO C + D
+    uint8_t  unused18;
 
     // Internet (added in 0.4, the fields above keep their place)
     char     gateway[CALL_LEN + 1];   // callsign of the radio at the PC
@@ -70,7 +71,7 @@ extern Settings_t gSettings;
 extern Vfo_t gVfoCD[2];
 Vfo_t *SETTINGS_Vfo(int i);    // 0..3 = A..D
 #define ACTIVE_VFO() SETTINGS_Vfo(gSettings.active)
-#define DUAL_MARK  0xD7
+#define DUAL_MARK  0xD8   // 0xD7: first 1.8 build, only "dual" was set up
 #define DUAL_GW()  (gSettings.dual - 1)          // VFO for SMS / Internet gateway (K5 FSK)
 #define DUAL_PKT() ((gSettings.dual - 1) ^ 1)    // VFO for packet radio (AX.25)
 
