@@ -202,6 +202,9 @@ or step with <span class="key">▲</span>/<span class="key">▼</span>. <span cl
   <li>Select <code>firmware.packed.bin</code>, click <b>Flash</b> and choose the COM port.</li>
   <li>After flashing, the radio restarts and shows the boot screen.</li>
 </ol>
+<p><b>Without the browser flasher:</b> in the <b>Flashen</b> section of the Raspberry Pi web interface (the matching firmware is
+included) or on a PC with <code>python tools/k5flash.py --port COM5 firmware.packed.bin</code>. Start flashing first, then switch
+the radio on with PTT held.</p>
 <div class="fl">
   <figure><img class="lcd s" src="../vorschau_start.png"><figcaption>Boot screen</figcaption></figure>
   <div class="note" style="margin:0"><!--I-WARN--><div class="tx">
@@ -429,6 +432,8 @@ On a signal it stays for 3 seconds.</p>
   <tr><td class="g" id="taschenlampe">Flashlight</td><td>Press and hold side key 2 (in menus: short press)</td></tr>
   <tr><td class="g">1750 Hz tone</td><td>Side key 1; length in Repeater → <b>1750 Burst</b></td></tr>
   <tr><td class="g">Roger beep</td><td>Radio → <b>Roger Beep</b>: tone at the end of each transmission</td></tr>
+  <tr><td class="g">Dual watch</td><td>Radio → <b>Dual Watch</b> = A + B or C + D: listen to two VFOs in turn. After voice the radio stays 3 s on that VFO and PTT transmits there. The display shows <b>DW</b></td></tr>
+  <tr><td class="g">Gateway and packet</td><td>Internet → <b>Dual GW/PKT</b>: SMS/gateway on one VFO, packet radio (AX.25) on the other, heard in turn; it transmits on one frequency at a time. Other stations need at least 300 ms TX delay</td></tr>
   <tr><td class="g">Backlight</td><td>Display → <b>Brightness</b>, <b>Light Off</b>, <b>Light on RX</b></td></tr>
 </table>
 
@@ -656,6 +661,7 @@ k5gate.py runs, a KISS TCP server on <code>127.0.0.1:8001</code> is available fo
   <tr><td class="g">TX Lock</td><td>Disable transmit</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">Busy Lock</td><td>No TX on busy channel</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">Roger Beep</td><td>End-of-TX tone</td><td><u>OFF</u> / BEEP / 2 TONES</td></tr>
+  <tr><td class="g">Dual Watch</td><td>(Radio) Listen to two VFOs in turn; after voice the radio stays 3 s on that VFO and PTT transmits there. The display shows DW</td><td><u>OFF</u>, A + B, C + D</td></tr>
   <tr><td class="sub" rowspan="5">Audio</td><td class="g">Squelch</td><td>Squelch</td><td>OPEN, 1–9 (<u>3</u>)</td></tr>
   <tr><td class="g">Volume</td><td>Base volume</td><td>1–10</td></tr>
   <tr><td class="g">Mic Gain</td><td>Microphone gain</td><td>1–5</td></tr>
@@ -682,7 +688,6 @@ k5gate.py runs, a KISS TCP server on <code>127.0.0.1:8001</code> is available fo
   <tr><td class="g">Max Parts</td><td>Answer length</td><td>1–20 (<u>8</u>)</td></tr>
   <tr><td class="g">TNC Mode</td><td>Packet mode</td><td><u>K5 FSK</u> / AX.25 V1 / V2</td></tr>
   <tr><td class="g">AFSK Baud</td><td>AX.25 TX speed</td><td>1080–1320 (<u>1200</u>)</td></tr>
-  <tr><td class="g">Dual Watch</td><td>(Radio) Listen to two VFOs in turn; after voice the radio stays 3 s on that VFO and PTT transmits there. The display shows DW</td><td><u>OFF</u>, A + B, C + D</td></tr>
   <tr><td class="g">Dual GW/PKT</td><td>Listen to gateway (SMS) and packet (AX.25) on two VFOs in turn, e.g. A / B = gateway on VFO A, packet on VFO B. A signal keeps the radio on its frequency; it transmits on one at a time</td><td><u>OFF</u>, A / B, B / A, C / D, D / C</td></tr>
   <tr><td class="sub" rowspan="4">Pager</td><td class="g">Pager</td><td>POCSAG reception</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">RIC 1</td><td>Pager address 1</td><td>digits</td></tr>

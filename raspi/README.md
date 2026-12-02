@@ -100,7 +100,8 @@ Im Reiter **Funkgerät** bei *Gateway und Packet gleichzeitig* z. B. „Gateway 
 die beiden Frequenzen eintragen (am Gerät: Settings → Internet → **Dual GW/PKT**). Das Funkgerät hört dann abwechselnd auf
 beiden (alle 120 ms), bleibt bei einem Signal auf der Frequenz und sendet immer nur auf einer: SMS und Gateway-Antworten auf
 dem Gateway-VFO, alles von linbpq und dem Packet-Terminal auf dem Packet-VFO (AX.25). Gegenstationen brauchen mindestens
-300 ms TX Delay. Die Zuverlässigkeit ist etwas geringer als auf einer einzigen Frequenz.
+300 ms TX Delay. Die Zuverlässigkeit ist etwas geringer als auf einer einzigen Frequenz. Für Sprache gibt es getrennt davon **Dual Watch**
+(Reiter Funkgerät, Gruppe Funk: VFO A + B oder C + D); ist beides an, gilt Gateway/Packet.
 
 ## Node umbenennen
 

@@ -230,6 +230,10 @@ operation with 4 VFOs, 200 memory channels, scan, quad scan, FM broadcast radio 
 - **Save a channel:** side key 2 (short) → pick a channel with ▲/▼ → MENU → type a name → MENU.
 - **Raspberry Pi:** `sudo bash raspi/install-raspi.sh` turns a Pi 3 with the gateway K5 into a station with a
   web interface (gateway, SMS, AX.25 terminal, monitor, KISS TNC on TCP 8001, all radio settings and memory
-  channels over the cable). Optional: linbpq user access node (`--node`) and HAMNET VPN (`--vpn`).
+  channels over the cable, flashing new firmware, renaming the node). Optional: linbpq user access node (`--node`)
+  and HAMNET VPN (`--vpn`). Without a Pi: `python tools/k5flash.py --port COM5 firmware.packed.bin`.
+- **New in 1.8:** everything adjustable over the cable and in the web UI, redesigned web UI, frames from the PC
+  sent together in one transmission, **dual watch** for voice (VFO A + B or C + D) and **gateway + packet on two
+  frequencies** (Settings → Internet → Dual GW/PKT, heard in turn, one transmits at a time). Snake was removed.
 - **Status:** many features are not yet tested on real hardware. Use at your own risk.
   Transmit only where your licence allows it.

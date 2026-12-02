@@ -390,23 +390,23 @@ if __name__ == '__main__':
 
     GROUPS = [('Repeater', ['TX Offset', 'Offset Dir', 'Reverse', 'CTCSS TX', '1750 Burst']),
               ('Channel', ['Channel', 'Name', 'Frequency', 'TX Offset', 'Offset Dir', 'CTCSS TX', 'TX Power', 'Bandwidth', 'Modulation', 'Delete']),
-              ('Radio', ['TX Power', 'Bandwidth', 'Step', 'Modulation', 'TX Lock', 'Busy Lock', 'Roger Beep']),
+              ('Radio', ['TX Power', 'Bandwidth', 'Step', 'Modulation', 'TX Lock', 'Busy Lock', 'Roger Beep', 'Dual Watch']),
               ('Audio', ['Squelch', 'Volume', 'Mic Gain', 'Key Beep']),
               ('Display', ['Brightness', 'Light Off', 'Light on RX', 'Contrast', 'Invert', 'Battery In']),
               ('SMS', ['My Call', 'Auto ACK', 'Retries', 'TX Delay', 'Rptr Delay', 'Show All', 'SMS Beep', 'Digi', 'Rptr Data', 'DTMF Speed']),
-              ('Internet', ['Gateway', 'PC Link', 'Max Parts', 'TNC Mode', 'AFSK Baud']),
+              ('Internet', ['Gateway', 'PC Link', 'Max Parts', 'TNC Mode', 'AFSK Baud', 'Dual GW/PKT']),
               ('Pager', ['Pager', 'RIC 1', 'RIC 2', 'Pager Var']),
               ('System', ['TX Timeout', 'Key Lock', 'Boot Screen', 'Reset All', 'Battery', 'RX Signal', 'Data RX', 'Data Test', 'AX25 Heard', 'Firmware'])]
     draw_settings(2, 0, 0, GROUPS, ['-007.600', '-', 'OFF', 'OFF', 'HOLD'])
     save('vorschau_settings.png')
-    draw_settings(1, 2, 6, GROUPS, ['HIGH', 'WIDE 25K', '12.5K', 'FM', 'OFF', 'ON', '2 TONES'])
+    draw_settings(1, 2, 6, GROUPS, ['HIGH', 'WIDE 25K', '12.5K', 'FM', 'OFF', 'ON', '2 TONES', 'A + B'])
     save('vorschau_settings_radio.png')
     draw_settings(2, 5, 6, GROUPS, ['DO5LC_', 'ON', '2', '200 MS', '500 MS', 'OFF', 'ON', 'OFF', 'DTMF', 'NORMAL'])
     save('vorschau_settings_sms.png')
 
     draw_settings(2, 1, 1, GROUPS, ['CH006', 'DB0XYZ_', '145.500', '+000.000', 'OFF', 'OFF', 'LOW', 'WIDE 25K', 'FM', 'MENU = DEL'])
     save('vorschau_settings_kanal.png')
-    draw_settings(2, 6, 4, GROUPS, ['DB0GW', 'ON', '12 (588)', 'AX.25 V1', '1200 BD'])
+    draw_settings(2, 6, 4, GROUPS, ['DB0GW', 'ON', '12 (588)', 'AX.25 V1', '1200 BD', 'A / B'])
     save('vorschau_settings_internet.png')
     draw_settings(2, 8, 5, GROUPS, ['60 S', 'HOLD #', 'CALL', 'MENU = YES', '7.92V 85%', '-121/78/12', 'S2P2C2', '3:E0@0', 'DB0ABC-1 5/0', '1.8'])
     save('vorschau_settings_system.png')

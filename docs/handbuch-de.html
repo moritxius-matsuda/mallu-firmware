@@ -202,6 +202,9 @@ oder mit <span class="key">▲</span>/<span class="key">▼</span> in Schritten.
   <li>Die Datei <code>firmware.packed.bin</code> auswählen, <b>Flash</b> anklicken und den COM-Anschluss wählen.</li>
   <li>Nach dem Aufspielen startet das Funkgerät neu und zeigt das Startbild.</li>
 </ol>
+<p><b>Ohne Browser-Flasher:</b> An der Raspberry-Pi-Station im Bereich <b>Flashen</b> der Weboberfläche (die passende Firmware liegt
+bei) oder am PC mit <code>python tools/k5flash.py --port COM5 firmware.packed.bin</code>. Dabei zuerst das Flashen starten und
+danach das Gerät mit gedrückter PTT einschalten.</p>
 <div class="fl">
   <figure><img class="lcd s" src="../vorschau_start.png"><figcaption>Startbild</figcaption></figure>
   <div class="note" style="margin:0"><!--I-WARN--><div class="tx">
@@ -430,6 +433,8 @@ Bei einem Signal bleibt es 3 Sekunden stehen.</p>
   <tr><td class="g" id="taschenlampe">Taschenlampe</td><td>Seitentaste 2 gedrückt halten (in Menüs: kurz drücken)</td></tr>
   <tr><td class="g">1750-Hz-Ton</td><td>Seitentaste 1; Dauer unter Repeater → <b>1750 Burst</b></td></tr>
   <tr><td class="g">Roger-Beep</td><td>Radio → <b>Roger Beep</b>: Ton am Ende jeder Aussendung</td></tr>
+  <tr><td class="g">Dual Watch</td><td>Radio → <b>Dual Watch</b> = A + B oder C + D: zwei VFOs abwechselnd abhören. Bei Sprache bleibt das Gerät 3 s auf diesem VFO, PTT sendet dort. Im Display steht <b>DW</b></td></tr>
+  <tr><td class="g">Gateway und Packet</td><td>Internet → <b>Dual GW/PKT</b>: SMS/Gateway auf dem einen, Packet-Radio (AX.25) auf dem anderen VFO abwechselnd hören; gesendet wird immer nur auf einer Frequenz. Gegenstationen brauchen mindestens 300 ms TX Delay</td></tr>
   <tr><td class="g">Beleuchtung</td><td>Display → <b>Brightness</b>, <b>Light Off</b>, <b>Light on RX</b></td></tr>
 </table>
 
@@ -659,6 +664,7 @@ k5gate.py läuft, steht dafür ein KISS-TCP-Server auf <code>127.0.0.1:8001</cod
   <tr><td class="g">TX Lock</td><td>Senden sperren</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">Busy Lock</td><td>nicht senden bei belegtem Kanal</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">Roger Beep</td><td>Ton am Ende</td><td><u>OFF</u> / BEEP / 2 TONES</td></tr>
+  <tr><td class="g">Dual Watch</td><td>(Radio) Zwei VFOs abwechselnd abhören, bei Sprache bleibt das Gerät 3 s auf dem VFO, auf dem gesprochen wurde; PTT sendet dort. Im Display steht DW</td><td><u>OFF</u>, A + B, C + D</td></tr>
   <tr><td class="sub" rowspan="5">Audio</td><td class="g">Squelch</td><td>Rauschsperre</td><td>OPEN, 1–9 (<u>3</u>)</td></tr>
   <tr><td class="g">Volume</td><td>Grundlautstärke</td><td>1–10</td></tr>
   <tr><td class="g">Mic Gain</td><td>Mikrofonverstärkung</td><td>1–5</td></tr>
@@ -685,7 +691,6 @@ k5gate.py läuft, steht dafür ein KISS-TCP-Server auf <code>127.0.0.1:8001</cod
   <tr><td class="g">Max Parts</td><td>Länge der Antworten</td><td>1–20 (<u>8</u>)</td></tr>
   <tr><td class="g">TNC Mode</td><td>Paketverfahren</td><td><u>K5 FSK</u> / AX.25 V1 / V2</td></tr>
   <tr><td class="g">AFSK Baud</td><td>AX.25-Sendetempo</td><td>1080–1320 (<u>1200</u>)</td></tr>
-  <tr><td class="g">Dual Watch</td><td>(Radio) Zwei VFOs abwechselnd abhören, bei Sprache bleibt das Gerät 3 s auf dem VFO, auf dem gesprochen wurde; PTT sendet dort. Im Display steht DW</td><td><u>OFF</u>, A + B, C + D</td></tr>
   <tr><td class="g">Dual GW/PKT</td><td>Gateway (SMS) und Packet (AX.25) auf zwei VFOs abwechselnd hören, z. B. A / B = Gateway auf VFO A, Packet auf VFO B. Bei Signal bleibt das Gerät auf der Frequenz, gesendet wird nur auf einer</td><td><u>OFF</u>, A / B, B / A, C / D, D / C</td></tr>
   <tr><td class="sub" rowspan="4">Pager</td><td class="g">Pager</td><td>POCSAG-Empfang</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">RIC 1</td><td>Pageradresse 1</td><td>Ziffern</td></tr>
