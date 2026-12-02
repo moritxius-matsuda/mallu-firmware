@@ -556,7 +556,7 @@ and the gateway transmits it back.</p>
 15 s without the PC the radio works normally again. Test without radio: <code>python tools/k5gate.py --test "WX Berlin"</code></p></div></div>
 <p><b>Raspberry Pi:</b> <code>sudo bash raspi/install-raspi.sh</code> turns a Raspberry Pi into a fixed station with a web interface
 (<code>http://raspberrypi.local:8080</code>): gateway, SMS, packet terminal, monitor, KISS TNC, all settings and memory channels of
-the radio. <code>--node</code> and <code>--vpn</code> add a user access node (linbpq) with access to HAMNET. The radio sends frames from the PC together in one transmission; keep the squelch closed without a signal,
+the radio, <b>flashing new firmware</b> over the same cable and renaming the node. <code>--node</code> and <code>--vpn</code> add a user access node (linbpq) with access to HAMNET. The radio sends frames from the PC together in one transmission; keep the squelch closed without a signal,
 otherwise it waits up to 3 s before each frame. Details: <code>raspi/README.md</code>.</p>
 <h2>Using the services</h2>
 <div class="fl">

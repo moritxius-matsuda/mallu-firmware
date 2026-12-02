@@ -4,11 +4,12 @@ Der Pi wird zur festen Station für ein UV-K5 mit mallu Firmware. Er hängt per 
 
 | Reiter | Was geht |
 |---|---|
-| **Status** | Funkgerät, Rufzeichen, Firmware, gehörte Stationen, Protokoll; Gateway und PC-Link-Modus an/aus |
+| **Übersicht** | Statusanzeige im Stil des Funkgerät-Displays, gehörte Stationen, Protokoll; Gateway und PC-Link-Modus an/aus; **Rufzeichen mit SSID und Alias des Nodes ändern** |
 | **Gateway** | Internet-Gateway für Funkstationen (WX, NEWS, WIKI, BAHN …), alle Dienste ohne Funk testen, lange Texte in Teilen senden |
 | **SMS** | SMS an andere Geräte mit mallu Firmware senden und empfangen, mit Zustellbestätigung |
 | **Packet-Radio** | AX.25-Terminal: **Connect** zu FlexNet-/BPQ-Knoten, Mailboxen, DX-Cluster (auch über Digipeater), UI-Baken |
 | **Funkgerät** | Alle Einstellungen, VFO A–D und die 200 Speicherkanäle über das Kabel lesen und schreiben (Firmware 1.8) |
+| **Flashen** | Neue Firmware über dasselbe Kabel einspielen: die mitgelieferte oder eine eigene `.bin` |
 | **Monitor** | alle empfangenen und gesendeten Rahmen, AX.25 dekodiert |
 | **TNC** | Das Funkgerät als **KISS-TNC** für andere Programme: TCP-Port 8001 im ganzen Netz und `/run/mallu/kiss` für Linux (kissattach, linbpq) |
 | **Einstellungen** | `k5gate.ini` im Browser bearbeiten (Telegram, E-Mail, Passwort …) |
@@ -85,6 +86,20 @@ sudo bash install-raspi.sh --node DO5LC-7 --alias MALLU --locator JO62QM \
 - **Verwaltung:** BPQ-Weboberfläche `http://raspberrypi.local:8008`, Telnet Port 8010, Benutzer `sysop`, Passwort wie die
   Weboberfläche (oder das beim Installieren angezeigte). Konfiguration: `/etc/bpq32.cfg`, danach `sudo systemctl restart linbpq`.
 - Node (`DO5LC-7`) und das Packet-Terminal der Weboberfläche (`DO5LC`) nutzen verschiedene SSIDs und stören sich nicht.
+
+## Firmware flashen im Browser
+
+Im Bereich **Flashen** die mitgelieferte Firmware (aus diesem Paket) oder eine eigene Datei wählen und **Flashen starten**
+drücken. Dann das Funkgerät aus- und mit **gedrückter PTT** wieder einschalten. Die Station wartet bis zu 90 Sekunden,
+schreibt die Firmware (etwa 20 Sekunden, mit Fortschrittsbalken) und übernimmt danach das Kabel wieder. Vorher mit CHIRP
+sichern. Am PC geht dasselbe mit `python tools/k5flash.py --port COM5 firmware.packed.bin`.
+
+## Node umbenennen
+
+In der **Übersicht** unter *Node und HAMNET* lassen sich Rufzeichen mit SSID und Alias des Nodes ändern. Die Weboberfläche ruft
+dafür als einziges Recht `/opt/mallu/node-set` mit sudo auf (Regel in `/etc/sudoers.d/mallu`). Das Skript ändert
+`NODECALL`, `NODEALIAS`, Begrüßungstexte, das Mailbox-Rufzeichen (SSID 1) und den Sysop-Eintrag in `/etc/bpq32.cfg`, legt
+`/etc/bpq32.cfg.bak` an und startet linbpq neu. Die Node-SSID muss sich von der des Packet-Terminals unterscheiden.
 
 ## Node zuverlässig machen
 

@@ -74,6 +74,10 @@ Die HTML-Quellen liegen daneben (`docs/*.html`, `manual.css`, Zeichnungen `radio
 3. Im Browser (Chrome/Edge) den Web-Flasher öffnen: <https://egzumer.github.io/uvtools/>
 4. Datei **`firmware.packed.bin`** auswählen und flashen. Danach startet das Gerät neu.
 
+**Ohne Browser-Flasher:** über die Weboberfläche am Raspberry Pi (Bereich **Flashen**, die passende Firmware
+liegt schon bei) oder am PC mit `python tools/k5flash.py --port COM5 firmware.packed.bin`. In beiden Fällen
+erst starten, dann das Gerät mit gedrückter PTT einschalten.
+
 Zurück zur Originalfirmware geht genauso mit deren Datei. Kanäle bleiben erhalten; die mallu Firmware
 überschreibt nur die DTMF-Kontakte und Teile der FM-Senderliste der Originalfirmware.
 
@@ -167,6 +171,7 @@ driver/         BK4819, Display, Tasten, EEPROM, UART, ADC …
 tools/k5gate.py Gateway-Programm für den PC (Internet, KISS-TCP 127.0.0.1:8001)
 tools/k5web.py  Weboberfläche: Gateway, SMS, AX.25-Terminal, Monitor, KISS-TNC, Funkgerät (tools/web/)
 tools/k5mem.py  Einstellungen und Kanäle als Bytes (für die Kabel-Befehle G/E/R/X/B)
+tools/k5flash.py Firmware über das Kabel flashen (Bootloader-Protokoll, auch aus der Weboberfläche)
 raspi/          Install-Skript für den Raspberry Pi (Dienst mallu-web, linbpq-Node, HAMNET-VPN)
 tools/preview.py Vorschaubilder
 docs/           Handbücher (PDF/HTML) und Referenz
@@ -176,7 +181,7 @@ docs/           Handbücher (PDF/HTML) und Referenz
 
 | Version | Neu |
 |---|---|
-| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet |
+| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet; **Flashen über die Weboberfläche**, Node-Rufzeichen und Alias im Web änderbar, Weboberfläche neu gestaltet |
 | 1.7 | AX.25: Einstellung **AFSK Baud** (1080–1320, Standard 1200), Testpaket mit Data Test, Bits werden nie verkürzt; Handbücher im Stil klassischer Gerätehandbücher; **Raspberry-Pi-Station mit Weboberfläche** (Packet-Terminal, KISS-TNC im Netz) |
 | 1.6 | Kanäle speichern (Seitentaste 2) und bearbeiten (Settings → Channel); Name **mallu Firmware** |
 | 1.5 | AX.25 AFSK 1200 senden und empfangen (experimentell), AX25 Heard |

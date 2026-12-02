@@ -2,238 +2,459 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mallu Gateway</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>mallu Station</title>
 <style>
-:root{--bg:#f4f5f2;--panel:#fff;--ink:#1d2321;--mute:#6b7470;--line:#dde1dc;--acc:#0f6b4f;--acc2:#e7f2ed;--warn:#b4561a;--bad:#b02a2a;--term:#101614;--termfg:#c9f2d9;--mono:ui-monospace,"DejaVu Sans Mono",Consolas,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#121614;--panel:#1a201d;--ink:#e3e8e5;--mute:#8d9792;--line:#2b3430;--acc:#4cc398;--acc2:#1f3029;--warn:#e59a5c;--bad:#ef6a6a;--term:#0b0f0d}}
+:root{
+  --paper:#eef1f4;--surface:#fff;--ink:#1b2430;--mute:#5e6b7a;--line:#d5dce4;--soft:#e6ebf1;
+  --acc:#2b4c7e;--acc-ink:#fff;--acc-soft:#e3eaf4;
+  --rx:#2e8b57;--tx:#c8402f;--warn:#b7791f;
+  --lcd:#c5d3b3;--lcd-ink:#1f2b1c;--lcd-dim:#6f7f62;--lcd-edge:#a9b996;
+  --term:#16202b;--term-ink:#d6e4f0;--term-sys:#e7c26a;--term-own:#8fc1ff;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Noto Sans","DejaVu Sans",sans-serif;
+  --mono:"Cascadia Mono","SF Mono",ui-monospace,"DejaVu Sans Mono",Consolas,monospace;
+  --r-s:6px;--r-m:10px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#141a21;--surface:#1b232d;--ink:#e3e9ef;--mute:#93a1b0;--line:#2c3743;--soft:#222c37;
+  --acc:#7fa6dc;--acc-ink:#0e1620;--acc-soft:#22324a;--rx:#5cc28a;--tx:#ef7b68;--warn:#e0a84a;
+  --lcd:#a9b99a;--lcd-ink:#18221a;--lcd-dim:#56664d;--lcd-edge:#8b9b7c;--term:#0f161e}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-header b{font-size:17px;letter-spacing:.3px}
-header .sub{color:var(--mute);font-size:13px}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--acc2);color:var(--ink)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}.dot.ok{background:#2fa874}.dot.bad{background:var(--bad)}.dot.mid{background:#d9a21b}
-nav{display:flex;gap:2px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
-nav .badge{background:var(--warn);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;margin-left:4px}
-main{max-width:1100px;margin:0 auto;padding:16px}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- frame: sidebar + content ---------- */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;padding:20px 14px;border-right:1px solid var(--line);background:var(--surface)}
+.brand{padding:0 8px}
+.brand b{display:block;font-size:19px;letter-spacing:-.01em}
+.brand span{color:var(--mute);font-size:13px}
+.navgroup p{margin:0 8px 4px;color:var(--mute);font-size:12.5px}
+.navgroup button{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;font:inherit;color:var(--ink);padding:7px 10px;border-radius:var(--r-s);cursor:pointer;text-align:left}
+.navgroup button:hover{background:var(--soft)}
+.navgroup button.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.badge{min-width:20px;text-align:center;background:var(--tx);color:#fff;border-radius:99px;font-size:11.5px;font-weight:600;padding:0 6px}
+.conn{margin-top:auto;display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:var(--r-m);background:var(--soft);font-size:13px}
+.conn b{display:block;font-size:13.5px}
+.led{flex:0 0 10px;width:10px;height:10px;margin-top:4px;border-radius:50%;background:var(--mute)}
+.led.ok{background:var(--rx);box-shadow:0 0 0 3px color-mix(in srgb,var(--rx) 22%,transparent)}
+.led.mid{background:var(--warn)}.led.bad{background:var(--tx)}
+main{min-width:0;padding:28px clamp(16px,4vw,44px) 60px;max-width:1180px}
 section{display:none}section.on{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
-.card h3{margin:0 0 10px;font-size:15px}
-.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:14px}.kv span:nth-child(odd){color:var(--mute)}
-label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
-input,textarea,select{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
-textarea{font-family:var(--mono);font-size:13px}
-.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.row>*{flex:1}.row>.fix{flex:0 0 auto}
-button.b{font:inherit;padding:7px 14px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;white-space:nowrap}
-button.b.ghost{background:transparent;color:var(--acc)}button.b.red{background:var(--bad);border-color:var(--bad)}
-button.b:disabled{opacity:.45;cursor:default}
-.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.switch:first-of-type{border-top:0}
-.switch small{display:block;color:var(--mute)}
-.tog{position:relative;width:46px;height:26px;flex:0 0 46px}.tog input{opacity:0;width:0;height:0}
-.tog span{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:.15s}
-.tog span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
-.tog input:checked+span{background:var(--acc)}.tog input:checked+span:before{transform:translateX(20px)}
-.term{background:var(--term);color:var(--termfg);font:13px/1.4 var(--mono);height:52vh;min-height:260px;overflow:auto;padding:10px 12px;border-radius:8px;white-space:pre-wrap;word-break:break-word}
-.term .sys{color:#f2c96b}.term .own{color:#8fb8ff}
-.log{font:12.5px/1.45 var(--mono);max-height:60vh;overflow:auto;white-space:pre-wrap}
-.log div{padding:1px 0;border-bottom:1px dotted var(--line)}
-.mon .rx{color:var(--ink)}.mon .tx{color:var(--acc)}.mon .err{color:var(--bad)}.mon i{color:var(--mute);font-style:normal}
-.sms{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
-.msg{max-width:80%;padding:6px 10px;border-radius:10px;background:var(--acc2)}.msg.out{align-self:flex-end;background:var(--acc);color:#fff}
-.msg small{display:block;opacity:.7;font-size:11.5px}.msg.other{opacity:.6}
-.muted{color:var(--mute);font-size:13px}code{font-family:var(--mono);background:var(--acc2);padding:1px 5px;border-radius:4px;font-size:12.5px}
-table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{font:12.5px var(--mono);padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}
-#toast.on{opacity:.95}
+h1{font-size:26px;line-height:1.2;letter-spacing:-.015em;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:68ch}
+h2{font-size:16px;margin:0 0 4px}
+h2+.hint{margin-top:0}
+.hint{color:var(--mute);font-size:13.5px;margin:4px 0 12px;max-width:72ch}
+
+/* ---------- panels ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:18px 20px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.cols>.panel{margin-bottom:0}
+.stack>*+*{margin-top:16px}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;font-size:14px}
+dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+
+/* ---------- the one loud thing: the LCD ---------- */
+.lcd{position:relative;display:grid;grid-template-columns:1fr auto;gap:6px 24px;padding:20px 24px 18px;border-radius:14px;
+  background:var(--lcd);color:var(--lcd-ink);font-family:var(--mono);
+  box-shadow:inset 0 0 0 1px var(--lcd-edge),inset 0 2px 10px rgba(31,43,28,.18),0 1px 0 rgba(255,255,255,.4);margin-bottom:16px}
+.lcd .call{font-size:clamp(34px,7vw,58px);line-height:1;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.lcd .call.none{color:var(--lcd-dim)}
+.lcd .meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--lcd-dim)}
+.lcd .meta b{color:var(--lcd-ink);font-weight:600}
+.lcd .side-r{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:10px;font-size:13px}
+.lcd .ind{display:flex;gap:6px}
+.lcd .ind span{padding:1px 7px;border:1.5px solid var(--lcd-dim);border-radius:4px;color:var(--lcd-dim);font-weight:700;font-size:12px}
+.lcd .ind span.lit{background:var(--lcd-ink);border-color:var(--lcd-ink);color:var(--lcd)}
+.lcd .count{text-align:right;font-variant-numeric:tabular-nums;line-height:1.35}
+.lcd .status{grid-column:1/3;border-top:1.5px dashed var(--lcd-edge);padding-top:10px;margin-top:6px;font-size:14px}
+
+/* ---------- controls ---------- */
+label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink)}
+input:focus,textarea:focus,select:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+input[type=checkbox]{width:auto;accent-color:var(--acc)}
+textarea{font-family:var(--mono);font-size:13px;line-height:1.5}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.row>*{flex:1 1 160px}.row>.fix{flex:0 0 auto}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:var(--r-s);border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.quiet{background:transparent;color:var(--acc);border-color:var(--line)}
+.btn.quiet:hover{background:var(--soft);filter:none}
+.btn.stop{background:var(--tx);border-color:var(--tx);color:#fff}
+.btn.small{padding:3px 9px;font-size:13px;font-weight:500}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.check{display:inline-flex;gap:7px;align-items:center;font-size:14px;color:var(--ink);cursor:pointer}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.switch:first-of-type{border-top:0;padding-top:4px}
+.switch small{display:block;color:var(--mute);font-size:13px}
+.tog{position:relative;flex:0 0 44px;height:24px}
+.tog input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.tog span{position:absolute;inset:0;background:var(--line);border-radius:99px;pointer-events:none;transition:background .15s}
+.tog span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tog input:checked+span{background:var(--rx)}.tog input:checked+span:before{transform:translateX(20px)}
+.tog input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips button{font:13px var(--mono);padding:4px 10px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chips button:hover{border-color:var(--acc);color:var(--acc)}
+code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px}
+.note{border-left:3px solid var(--acc);background:var(--acc-soft);padding:10px 14px;border-radius:0 var(--r-s) var(--r-s) 0;font-size:14px;margin:12px 0}
+.note.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--surface))}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:var(--r-s)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{position:sticky;top:0;background:var(--soft);font-weight:600;color:var(--mute);font-size:12.5px}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td input,td select{padding:4px 6px;font-size:13px}
+tr.dirty td{background:var(--acc-soft)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- terminal, logs, monitor ---------- */
+.term{background:var(--term);color:var(--term-ink);font:13.5px/1.45 var(--mono);height:54vh;min-height:280px;overflow:auto;padding:14px 16px;border-radius:var(--r-m) var(--r-m) 0 0;white-space:pre-wrap;word-break:break-word}
+.term .sys{color:var(--term-sys)}.term .own{color:var(--term-own)}
+.termbar{display:flex;gap:8px;padding:8px;background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r-m) var(--r-m)}
+.termbar input{font-family:var(--mono)}
+.termbar>*{flex:0 0 auto}.termbar>input{flex:1 1 auto}
+.log{font:12.5px/1.5 var(--mono);max-height:42vh;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.log div{padding:3px 0;border-bottom:1px solid var(--soft)}
+.log i{color:var(--mute);font-style:normal}
+.mon{max-height:72vh}
+.mon .rx{color:var(--ink)}.mon .tx{color:var(--acc)}.mon .err{color:var(--tx)}
+.dir{display:inline-block;width:1.4em;font-weight:700}
+.mon .rx .dir{color:var(--rx)}.mon .tx .dir{color:var(--acc)}
+.mon .info{display:block;color:var(--mute);padding-left:1.4em}
+
+/* ---------- SMS ---------- */
+.thread{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto;padding:4px}
+.msg{max-width:82%;padding:8px 12px;border-radius:12px 12px 12px 4px;background:var(--soft)}
+.msg.out{align-self:flex-end;border-radius:12px 12px 4px 12px;background:var(--acc);color:var(--acc-ink)}
+.msg small{display:block;font-size:12px;opacity:.75;margin-bottom:2px}
+.msg.other{opacity:.55}
+
+/* ---------- flash ---------- */
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;padding:8px 0}
+.steps li:before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);font-weight:700;font-size:13px}
+.source{display:grid;gap:10px;margin:6px 0 4px}
+.source label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-s);cursor:pointer}
+.source label:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}
+.source input[type=radio]{width:auto;margin-top:3px;accent-color:var(--acc)}
+.source small{display:block;color:var(--mute)}
+.meter{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:14px 0 8px}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.meter.done i{background:var(--rx)}.meter.error i{background:var(--tx)}
+
+#toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,8px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:var(--r-s);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;max-width:90vw;font-size:14px}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- small screens ---------- */
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:8px;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .brand{display:none}
+  .navgroup{display:flex;gap:2px}
+  .navgroup p{display:none}
+  .navgroup button{width:auto;white-space:nowrap;gap:6px;padding:7px 11px}
+  .conn{order:-1;margin:0;padding:6px 8px;background:none}
+  .conn div{display:none}
+  main{padding:20px 14px 60px}
+  .lcd{grid-template-columns:1fr;padding:16px 18px}
+  .lcd .side-r{grid-row:auto;grid-column:1;flex-direction:row;align-items:center;justify-content:space-between}
+  .lcd .status{grid-column:1}
+  .panel{padding:16px}
+}
 </style>
 </head>
 <body>
-<header>
-  <b>mallu Gateway</b><span class="sub" id="hsub">DF5LC · OK8LC</span>
-  <span class="pill"><span class="dot" id="hdot"></span><span id="hstat">…</span></span>
-  <span class="pill" id="hlink" style="display:none"></span>
-</header>
-<nav id="nav">
-  <button data-t="status" class="on">Status</button>
-  <button data-t="gateway">Gateway</button>
-  <button data-t="sms">SMS<span class="badge" id="smsbadge" style="display:none"></span></button>
-  <button data-t="packet">Packet-Radio</button>
-  <button data-t="radio">Funkgerät</button>
-  <button data-t="monitor">Monitor</button>
-  <button data-t="tnc">TNC</button>
-  <button data-t="settings">Einstellungen</button>
-</nav>
+<div class="app">
+<aside class="side">
+  <div class="brand"><b>mallu Station</b><span id="hsub">DF5LC, OK8LC</span></div>
+  <nav class="navgroup" id="nav" aria-label="Bereiche">
+    <p>Funkbetrieb</p>
+    <button data-t="status" class="on">Übersicht</button>
+    <button data-t="sms">SMS <span class="badge" id="smsbadge" hidden></span></button>
+    <button data-t="packet">Packet-Radio</button>
+    <button data-t="gateway">Gateway</button>
+  </nav>
+  <nav class="navgroup" aria-label="Gerät" id="nav2">
+    <p>Gerät</p>
+    <button data-t="radio">Funkgerät</button>
+    <button data-t="flash">Flashen</button>
+  </nav>
+  <nav class="navgroup" aria-label="Station" id="nav3">
+    <p>Station</p>
+    <button data-t="monitor">Monitor</button>
+    <button data-t="tnc">TNC</button>
+    <button data-t="settings">Einstellungen</button>
+  </nav>
+  <div class="conn" title="Verbindung zum Funkgerät"><span class="led" id="hdot"></span><div><b id="hstat">…</b><span id="hlink"></span></div></div>
+</aside>
+
 <main>
-
+<!-- ============================================================ Übersicht -->
 <section id="status" class="on">
-  <div class="grid">
-    <div class="card"><h3>Funkgerät</h3><div class="kv" id="radiokv"></div>
-      <div class="row" style="margin-top:12px"><button class="b ghost fix" onclick="post('/api/info')">Neu abfragen</button></div></div>
-    <div class="card"><h3>Betrieb</h3>
-      <div class="switch"><div>Internet-Gateway<small>Beantwortet Anfragen per SMS (WX, NEWS, WIKI …)</small></div><label class="tog"><input type="checkbox" id="swgw" onchange="post('/api/gateway',{on:this.checked})"><span></span></label></div>
-      <div class="switch"><div>PC-Link-Modus halten<small>Funkgerät nur Frequenz/Leistung, keine SMS im Gerät</small></div><label class="tog"><input type="checkbox" id="swpc" onchange="post('/api/pcmode',{on:this.checked})"><span></span></label></div>
-      <div class="kv" style="margin-top:10px" id="opkv"></div>
+  <div class="lcd" id="lcd" aria-live="polite">
+    <div class="call none" id="lcall">------</div>
+    <div class="meta" id="lmeta"></div>
+    <div class="side-r">
+      <div class="ind"><span id="lrx">RX</span><span id="ltx">TX</span><span id="lpc">PC</span><span id="lgw">GW</span></div>
+      <div class="count" id="lcount"></div>
+    </div>
+    <div class="status" id="lstatus">Verbinde mit dem Pi …</div>
+  </div>
+
+  <div class="cols">
+    <div class="panel">
+      <h2>Betrieb</h2>
+      <div class="switch"><div>Internet-Gateway<small>Beantwortet SMS-Anfragen wie WX, NEWS, WIKI</small></div><span class="tog"><input type="checkbox" id="swgw" aria-label="Internet-Gateway" onchange="post('/api/gateway',{on:this.checked})"><span></span></span></div>
+      <div class="switch"><div>PC-Link-Modus halten<small>Am Gerät nur Frequenz und Leistung, SMS nimmt der Pi an</small></div><span class="tog"><input type="checkbox" id="swpc" aria-label="PC-Link-Modus" onchange="post('/api/pcmode',{on:this.checked})"><span></span></span></div>
+      <dl class="kv" id="opkv" style="margin-top:12px"></dl>
+      <div class="actions"><button class="btn quiet" onclick="post('/api/info').then(r=>r&&toast('Funkgerät wird abgefragt'))">Funkgerät neu abfragen</button></div>
+    </div>
+
+    <div class="panel" id="netcard" hidden>
+      <h2>Node und HAMNET</h2>
+      <p class="hint">Funkamateure connecten per Packet-Radio auf deinen Node und kommen über das VPN zu HAMNET-Knoten, Mailbox und DX-Cluster.</p>
+      <dl class="kv" id="netkv"></dl>
+      <form id="nodeform" hidden onsubmit="nodeSave(event)">
+        <div class="row" style="margin-top:6px">
+          <div><label class="f" for="nodecall">Rufzeichen mit SSID</label><input id="nodecall" placeholder="DO5LC-7" autocomplete="off" autocapitalize="characters" pattern="[A-Za-z0-9]{3,6}(-([0-9]|1[0-5]))?" required></div>
+          <div><label class="f" for="nodealias">Alias</label><input id="nodealias" placeholder="MALLU" maxlength="6" autocomplete="off" autocapitalize="characters" pattern="[A-Za-z0-9]{1,6}" required></div>
+        </div>
+        <div class="actions"><button class="btn" type="submit" id="nodebtn">Node ändern</button><a id="bpqlink" target="_blank" rel="noopener">BPQ-Verwaltung öffnen</a></div>
+        <p class="hint" style="margin-bottom:0">linbpq startet danach neu, offene Verbindungen zum Node brechen ab. Die Mailbox bekommt das Rufzeichen mit SSID 1.</p>
+      </form>
     </div>
   </div>
-  <div class="card" id="netcard" style="display:none"><h3>Benutzereinstieg &amp; HAMNET</h3><div class="kv" id="netkv"></div>
-    <p class="muted" style="margin:8px 0 0">Funkamateure connecten per Packet-Radio auf den Node und kommen von dort über das VPN zu HAMNET-Knoten (AXUDP), Mailbox und DX-Cluster. Verwaltung des Nodes: <a id="bpqlink" target="_blank">BPQ-Weboberfläche</a> (Benutzer sysop).</p></div>
-  <div class="card"><h3>Gehört (AX.25)</h3><table id="heard"><tr><td class="muted">noch nichts</td></tr></table></div>
-  <div class="card"><h3>Protokoll</h3><div class="log" id="log"></div></div>
+
+  <div class="cols" style="margin-top:16px">
+    <div class="panel"><h2>Zuletzt gehört</h2><p class="hint">Stationen, deren AX.25-Rahmen hier ankamen.</p><div class="tablewrap" style="max-height:340px"><table id="heard"></table></div></div>
+    <div class="panel"><h2>Protokoll</h2><div class="log" id="log"></div></div>
+  </div>
 </section>
 
-<section id="gateway">
-  <div class="card"><h3>Internet-Dienste testen (ohne Funk)</h3>
-    <div class="row"><input id="gwcmd" placeholder="z. B. WX Berlin, NEWS, WIKI Amateurfunk, #12 WIKI Funk" onkeydown="if(event.key==='Enter')gwTest()"><button class="b fix" onclick="gwTest()">Abfragen</button></div>
-    <div class="chips" id="gwchips"></div>
-    <div id="gwout" class="log" style="margin-top:12px"></div>
-  </div>
-  <div class="card"><h3>Langen Text per Funk senden</h3>
-    <p class="muted">Geht wie eine Gateway-Antwort in Teilen à 49 Zeichen an ein Funkgerät mit mallu Firmware.</p>
-    <div class="row"><div><label>An</label><input id="ltto" placeholder="DL1ABC"></div><div class="fix" style="width:110px"><label>max. Teile</label><input id="ltparts" type="number" value="8" min="1" max="20"></div></div>
-    <label>Text</label><textarea id="lttext" rows="4"></textarea>
-    <div class="row" style="margin-top:8px"><button class="b fix" onclick="longText()">Senden</button></div>
-  </div>
-  <div class="card"><h3>Befehle für Funkstationen</h3><p class="muted">Eine SMS an das Rufzeichen dieses Gateways, z. B. <code>WX Hamburg</code>. <code>#12</code> davor erlaubt 12 Teile. <code>&gt;DL1ABC Hallo</code> leitet eine SMS weiter. Telegram und E-Mail richtest du unter <a href="#" onclick="tab('settings');return false">Einstellungen</a> ein.</p></div>
-</section>
-
+<!-- ============================================================ SMS -->
 <section id="sms">
-  <div class="grid">
-    <div class="card"><h3>SMS senden</h3>
-      <label>An (Rufzeichen)</label><input id="smsto" placeholder="DL1ABC">
-      <label>Text <span id="smscnt">0/49</span></label><input id="smstext" maxlength="49" oninput="smscnt.textContent=this.value.length+'/49'" onkeydown="if(event.key==='Enter')sendSms()">
-      <div class="row" style="margin-top:10px"><button class="b fix" onclick="sendSms()">Senden</button></div>
-      <p class="muted">Zustellung wird bestätigt (oder nach Wiederholungen gemeldet).</p>
+  <h1>SMS</h1>
+  <p class="lead">Kurznachrichten an Funkgeräte mit mallu Firmware, mit Zustellbestätigung.</p>
+  <div class="cols">
+    <div class="panel">
+      <h2>Neue SMS</h2>
+      <label class="f" for="smsto">An (Rufzeichen)</label><input id="smsto" placeholder="DL1ABC" autocapitalize="characters">
+      <label class="f" for="smstext">Text <span id="smscnt">0/49</span></label>
+      <input id="smstext" maxlength="49" oninput="smscnt.textContent=this.value.length+'/49'" onkeydown="if(event.key==='Enter')sendSms()">
+      <div class="actions"><button class="btn" onclick="sendSms()">SMS senden</button></div>
     </div>
-    <div class="card"><h3>Verlauf</h3><div class="sms" id="smslist"><span class="muted">Noch keine SMS. Grau = gehört, aber nicht für dieses Gerät.</span></div></div>
+    <div class="panel"><h2>Verlauf</h2><p class="hint">Gedimmt: gehört, aber für eine andere Station.</p><div class="thread" id="smslist"><div class="empty">Noch keine SMS seit dem Start.</div></div></div>
   </div>
 </section>
 
+<!-- ============================================================ Packet -->
 <section id="packet">
-  <div class="card">
+  <h1>Packet-Radio</h1>
+  <p class="lead">Verbindung zu FlexNet- und BPQ-Knoten, Mailboxen und DX-Clustern. Am Funkgerät TNC Mode und die Packet-Frequenz einstellen.</p>
+  <div class="panel">
     <div class="row">
-      <div><label>Mein Rufzeichen</label><input id="pkme" placeholder="aus dem Funkgerät"></div>
-      <div><label>Verbinden mit (Knoten / Mailbox)</label><input id="pkcall" placeholder="DB0XYZ" onkeydown="if(event.key==='Enter')pkConnect()"></div>
-      <div><label>über Digipeater (optional)</label><input id="pkvia" placeholder="DB0ABC DB0DEF"></div>
-      <button class="b fix" id="pkcon" onclick="pkConnect()">Connect</button>
-      <button class="b red fix" id="pkdis" onclick="post('/api/disconnect')" disabled>Disconnect</button>
+      <div><label class="f" for="pkme">Mein Rufzeichen</label><input id="pkme" placeholder="aus dem Funkgerät" autocapitalize="characters"></div>
+      <div><label class="f" for="pkcall">Verbinden mit</label><input id="pkcall" placeholder="DB0XYZ" autocapitalize="characters" onkeydown="if(event.key==='Enter')pkConnect()"></div>
+      <div><label class="f" for="pkvia">Über Digipeater (optional)</label><input id="pkvia" placeholder="DB0ABC DB0DEF" autocapitalize="characters"></div>
+      <button class="btn fix" id="pkcon" onclick="pkConnect()">Verbinden</button>
+      <button class="btn stop fix" id="pkdis" onclick="post('/api/disconnect')" disabled>Trennen</button>
     </div>
-    <p class="muted" style="margin:8px 0 0">Am Funkgerät: <b>Settings → Internet → TNC Mode = AX25</b> (V1 oder V2) und die Packet-Frequenz einstellen. Diese Station verbindet sich mit AX.25 (1200 Bd) – FlexNet, BPQ, Mailboxen, DX-Cluster.</p>
   </div>
-  <div class="card">
-    <div class="term" id="term"></div>
-    <div class="row" style="margin-top:8px">
-      <input id="pkin" placeholder="Eingabe, Enter = senden" autocomplete="off" onkeydown="pkKey(event)">
-      <select class="fix" id="pkeol" style="width:auto"><option value="cr">CR</option><option value="crlf">CR LF</option><option value="lf">LF</option></select>
-      <button class="b fix" onclick="pkSend()">Senden</button>
-      <button class="b ghost fix" onclick="term.innerHTML=''">Leeren</button>
-    </div>
-    <div class="chips"><button onclick="pkQuick('H')">H</button><button onclick="pkQuick('D')">D</button><button onclick="pkQuick('MH')">MH</button><button onclick="pkQuick('L')">L</button><button onclick="pkQuick('C ')">C …</button><button onclick="pkQuick('Q')">Q</button><button onclick="pkQuick('B')">B</button></div>
+  <div class="term" id="term" aria-live="polite"></div>
+  <div class="termbar">
+    <input id="pkin" placeholder="Befehl eingeben, Enter sendet" autocomplete="off" autocapitalize="characters" onkeydown="pkKey(event)" aria-label="Eingabe">
+    <select id="pkeol" style="width:auto" aria-label="Zeilenende"><option value="cr">CR</option><option value="crlf">CR LF</option><option value="lf">LF</option></select>
+    <button class="btn" onclick="pkSend()">Senden</button>
+    <button class="btn quiet" onclick="term.innerHTML=''" title="Fenster leeren">Leeren</button>
   </div>
-  <div class="card"><h3>UI-Rahmen / Bake senden (ohne Verbindung)</h3>
-    <div class="row"><div><label>An</label><input id="uito" value="BEACON"></div><div><label>über</label><input id="uivia" placeholder="WIDE1-1"></div></div>
-    <label>Text</label><input id="uitext" placeholder="mallu Gateway QRV">
-    <div class="row" style="margin-top:8px"><button class="b fix" onclick="post('/api/ui',{to:uito.value,via:uivia.value,text:uitext.value}).then(r=>r&&toast('gesendet'))">Senden</button></div>
+  <div class="chips" aria-label="Häufige Befehle"><button onclick="pkQuick('H')">H</button><button onclick="pkQuick('D')">D</button><button onclick="pkQuick('MH')">MH</button><button onclick="pkQuick('L')">L</button><button onclick="pkQuick('N')">N</button><button onclick="pkQuick('C ')">C …</button><button onclick="pkQuick('B')">B</button><button onclick="pkQuick('Q')">Q</button></div>
+  <div class="panel" style="margin-top:20px">
+    <h2>Bake senden</h2><p class="hint">Ein einzelner UI-Rahmen ohne Verbindung, z. B. als Bake oder für APRS.</p>
+    <div class="row"><div><label class="f" for="uito">An</label><input id="uito" value="BEACON"></div><div><label class="f" for="uivia">Über</label><input id="uivia" placeholder="WIDE1-1"></div></div>
+    <label class="f" for="uitext">Text</label><input id="uitext" placeholder="mallu Station QRV">
+    <div class="actions"><button class="btn" onclick="post('/api/ui',{to:uito.value,via:uivia.value,text:uitext.value}).then(r=>r&&toast('Bake gesendet'))">Bake senden</button></div>
   </div>
 </section>
 
+<!-- ============================================================ Gateway -->
+<section id="gateway">
+  <h1>Gateway</h1>
+  <p class="lead">Funkstationen schicken eine SMS an dieses Gateway, z. B. <code>WX Hamburg</code>, und bekommen die Antwort in Teilen zu 49 Zeichen. <code>#12</code> davor erlaubt 12 Teile, <code>&gt;DL1ABC Hallo</code> leitet weiter.</p>
+  <div class="panel">
+    <h2>Dienst ausprobieren</h2><p class="hint">Fragt ab, ohne zu senden. So siehst du, was per Funk ankäme.</p>
+    <div class="row"><input id="gwcmd" placeholder="WX Berlin, NEWS, WIKI Amateurfunk" onkeydown="if(event.key==='Enter')gwTest()" aria-label="Befehl"><button class="btn fix" onclick="gwTest()">Abfragen</button></div>
+    <div class="chips" id="gwchips"></div>
+    <div id="gwout" class="log" style="margin-top:14px"></div>
+  </div>
+  <div class="panel">
+    <h2>Langen Text senden</h2><p class="hint">Geht in Teilen an ein Funkgerät mit mallu Firmware, wie eine Gateway-Antwort.</p>
+    <div class="row"><div><label class="f" for="ltto">An</label><input id="ltto" placeholder="DL1ABC" autocapitalize="characters"></div><div class="fix" style="width:120px"><label class="f" for="ltparts">Höchstens Teile</label><input id="ltparts" type="number" value="8" min="1" max="20"></div></div>
+    <label class="f" for="lttext">Text</label><textarea id="lttext" rows="4"></textarea>
+    <div class="actions"><button class="btn" onclick="longText()">Text senden</button><span class="hint" style="margin:0">Telegram und E-Mail richtest du unter <a href="#" onclick="tab('settings');return false">Einstellungen</a> ein.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ Funkgerät -->
 <section id="radio">
-  <div class="card"><h3>Einstellungen des Funkgeräts</h3>
-    <p class="muted">Liest alle Einstellungen über das Kabel (Firmware 1.8, PC Link = ON). Nach dem Speichern startet das Funkgerät kurz neu und prüft jeden Wert.</p>
-    <div class="row"><button class="b fix" onclick="rsLoad()">Vom Funkgerät lesen</button><button class="b fix" id="rssave" onclick="rsSave()" disabled>Ins Funkgerät schreiben</button><button class="b ghost fix" onclick="post('/api/radio/reboot').then(r=>r&&toast('Neustart'))">Funkgerät neu starten</button><span></span></div>
-    <div id="rsform" style="margin-top:10px"></div>
+  <h1>Funkgerät</h1>
+  <p class="lead">Einstellungen, VFOs und Speicherkanäle über das Kabel lesen und schreiben. Am Gerät muss PC Link eingeschaltet sein. Nach dem Schreiben startet es kurz neu.</p>
+  <div class="panel">
+    <h2>Einstellungen</h2>
+    <div class="actions" style="margin-top:8px"><button class="btn" onclick="rsLoad()">Vom Funkgerät lesen</button><button class="btn" id="rssave" onclick="rsSave()" disabled>Ins Funkgerät schreiben</button><button class="btn quiet" onclick="post('/api/radio/reboot').then(r=>r&&toast('Funkgerät startet neu'))">Neu starten</button></div>
+    <div id="rsform" style="margin-top:14px"><div class="empty">Noch nicht gelesen.</div></div>
   </div>
-  <div class="card"><h3>Speicherkanäle</h3>
-    <div class="row"><button class="b fix" onclick="chLoad()">Kanäle lesen</button><button class="b fix" id="chsave" onclick="chSave()" disabled>Änderungen schreiben</button><label class="fix" style="margin:0"><input type="checkbox" id="chall" style="width:auto" onchange="chDraw()"> leere zeigen</label><span class="muted" id="chinfo"></span></div>
-    <div style="overflow:auto;max-height:60vh;margin-top:10px"><table id="chtab"></table></div>
+  <div class="panel">
+    <h2>Speicherkanäle</h2>
+    <div class="actions" style="margin-top:8px"><button class="btn" onclick="chLoad()">Kanäle lesen</button><button class="btn" id="chsave" onclick="chSave()" disabled>Änderungen schreiben</button><label class="check"><input type="checkbox" id="chall" onchange="chDraw()"> Leere Kanäle zeigen</label><span class="hint num" id="chinfo" style="margin:0"></span></div>
+    <div class="tablewrap" style="margin-top:14px"><table id="chtab"><tr><td class="empty">Noch nicht gelesen.</td></tr></table></div>
   </div>
 </section>
 
+<!-- ============================================================ Flashen -->
+<section id="flash">
+  <h1>Firmware flashen</h1>
+  <p class="lead">Spielt eine neue Firmware über dasselbe Programmierkabel ein. Die Weboberfläche gibt das Kabel dafür kurz frei.</p>
+  <div class="cols">
+    <div class="panel">
+      <h2>Firmware wählen</h2>
+      <div class="source">
+        <label><input type="radio" name="fwsrc" value="bundled" id="fwb" checked><span><b>Mitgelieferte Firmware</b><small id="fwbinfo">Aus dem installierten mallu-Paket</small></span></label>
+        <label><input type="radio" name="fwsrc" value="file" id="fwf"><span><b>Eigene Datei</b><small><code>firmware.packed.bin</code> oder <code>firmware.bin</code></small><input type="file" id="fwfile" accept=".bin" style="margin-top:8px" onchange="fwf.checked=true"></span></label>
+      </div>
+      <div class="note warn">Vorher die Kanäle und Einstellungen mit CHIRP sichern. Das Funkgerät nicht ausschalten, solange der Balken läuft.</div>
+      <div class="actions"><button class="btn" id="flbtn" onclick="flashStart()">Flashen starten</button><button class="btn quiet" id="flcancel" onclick="post('/api/flash/cancel')" hidden>Abbrechen</button></div>
+    </div>
+    <div class="panel">
+      <h2>Ablauf</h2>
+      <ol class="steps">
+        <li><span><b>Flashen starten</b> drücken. Die Station wartet dann bis zu 90 Sekunden.</span></li>
+        <li><span>Funkgerät ausschalten, das Kabel bleibt stecken.</span></li>
+        <li><span><b>PTT gedrückt halten</b> und einschalten. Das Display bleibt dunkel, der Balken hier beginnt zu laufen.</span></li>
+        <li><span>PTT loslassen. Nach etwa 20 Sekunden startet das Gerät mit der neuen Firmware.</span></li>
+      </ol>
+      <div id="flstate" hidden>
+        <div class="meter" id="flmeter"><i id="flbar"></i></div>
+        <div class="num" id="fltext"></div>
+        <div class="hint" id="flfile" style="margin:4px 0 0"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Monitor -->
 <section id="monitor">
-  <div class="card">
-    <div class="row" style="margin-bottom:8px"><label class="fix" style="margin:0"><input type="checkbox" id="monauto" checked style="width:auto"> mitlaufen</label><label class="fix" style="margin:0"><input type="checkbox" id="montx" checked style="width:auto"> eigene Sendungen</label><span></span><button class="b ghost fix" onclick="mon.innerHTML=''">Leeren</button></div>
-    <div class="log mon" id="mon" style="max-height:70vh"></div>
+  <h1>Monitor</h1>
+  <p class="lead">Alle empfangenen und gesendeten Rahmen. AX.25 und NET/ROM werden lesbar dargestellt.</p>
+  <div class="panel">
+    <div class="actions" style="margin:0 0 12px"><label class="check"><input type="checkbox" id="monauto" checked> Mitlaufen</label><label class="check"><input type="checkbox" id="montx" checked> Eigene Sendungen</label><button class="btn quiet small" onclick="mon.innerHTML=''">Leeren</button></div>
+    <div class="log mon" id="mon"></div>
   </div>
 </section>
 
+<!-- ============================================================ TNC -->
 <section id="tnc">
-  <div class="card"><h3>TNC-Modus für andere Programme</h3>
-    <p>Das Funkgerät ist ein KISS-TNC. Programme greifen über den Pi darauf zu – gleichzeitig mit der Weboberfläche:</p>
-    <div class="kv" id="tnckv"></div>
-  </div>
-  <div class="card"><h3>So verbindest du …</h3>
-    <table>
+  <h1>TNC für andere Programme</h1>
+  <p class="lead">Das Funkgerät arbeitet als KISS-TNC. Andere Programme nutzen es über den Pi, gleichzeitig mit dieser Oberfläche.</p>
+  <div class="panel"><h2>Zugänge</h2><dl class="kv" id="tnckv" style="margin-top:10px"></dl></div>
+  <div class="panel">
+    <h2>Programme einrichten</h2>
+    <div class="tablewrap" style="max-height:none;margin-top:10px"><table>
       <tr><th>Programm</th><th>Einstellung</th></tr>
-      <tr><td>Linux AX.25 (<code>ax25-tools</code>)</td><td><code id="ka1"></code><br><span class="muted">dazu in /etc/ax25/axports: <code>radio DO5LC-1 1200 255 2 mallu</code></span></td></tr>
-      <tr><td>linbpq / BPQ32</td><td>Richtet der Installer mit <code>--node</code> ein: <code>TYPE=ASYNC</code>, <code>PROTOCOL=KISS</code>, <code>IPADDR=127.0.0.1</code>, <code>TCPPORT=</code><code class="kport"></code></td></tr>
-      <tr><td>APRSIS32, Xastir, YAAC, PinPoint</td><td>KISS über TCP, Host <code class="host"></code>, Port <code class="kport"></code></td></tr>
-      <tr><td>PaxOn, FlexNet32 (Windows)</td><td>KISS-TCP über ein virtuelles COM-Kabel (z. B. com0com + hub4com) zu <code class="host"></code>:<code class="kport"></code></td></tr>
-      <tr><td>Direwolf-Clients (Pat, QtTermTCP)</td><td>„KISS TCP“ <code class="host"></code>:<code class="kport"></code></td></tr>
-    </table>
-    <p class="muted">AX.25 1200 Bd am Funkgerät: TNC Mode = AX25. Bei TNC Mode = FSK gehen die Rahmen als schnelle K5-Pakete – nur zwischen zwei Geräten mit mallu Firmware.</p>
+      <tr><td>Linux AX.25</td><td><code id="ka1"></code><br><span class="hint">In <code>/etc/ax25/axports</code>: <code>radio DO5LC-1 1200 255 2 mallu</code></span></td></tr>
+      <tr><td>linbpq / BPQ32</td><td>Richtet der Installer mit <code>--node</code> ein, KISS über TCP <code>127.0.0.1</code>:<code class="kport"></code></td></tr>
+      <tr><td>APRSIS32, Xastir, YAAC</td><td>KISS über TCP, Host <code class="host"></code>, Port <code class="kport"></code></td></tr>
+      <tr><td>PaxOn, FlexNet32</td><td>KISS-TCP über ein virtuelles COM-Kabel (com0com mit hub4com) zu <code class="host"></code>:<code class="kport"></code></td></tr>
+      <tr><td>Pat, QtTermTCP</td><td>KISS TCP <code class="host"></code>:<code class="kport"></code></td></tr>
+    </table></div>
+    <p class="hint" style="margin-top:12px">TNC Mode AX.25 spricht mit allen Packet-Stationen. TNC Mode K5 FSK ist schneller, geht aber nur zwischen Geräten mit mallu Firmware.</p>
   </div>
 </section>
 
+<!-- ============================================================ Einstellungen -->
 <section id="settings">
-  <div class="card"><h3>Einstellungen <span class="muted" id="cfgpath"></span></h3>
-    <textarea id="cfg" rows="26" spellcheck="false"></textarea>
-    <div class="row" style="margin-top:8px"><button class="b fix" onclick="saveCfg(false)">Speichern</button><button class="b fix" onclick="saveCfg(true)">Speichern + Neustart</button><button class="b ghost fix" onclick="loadCfg()">Neu laden</button><span></span></div>
-    <p class="muted">Wichtig: <code>[web] password</code> setzen, wenn der Pi im Netz erreichbar ist. Telegram: <code>[telegram]</code>, E-Mail: <code>[mail]</code>, Adressbuch: <code>[names]</code>.</p>
+  <h1>Einstellungen</h1>
+  <p class="lead">Die Datei <code id="cfgpath">k5gate.ini</code>. Setze <code>[web] password</code>, sobald der Pi im Netz erreichbar ist. Telegram steht unter <code>[telegram]</code>, E-Mail unter <code>[mail]</code>, das Adressbuch unter <code>[names]</code>.</p>
+  <div class="panel">
+    <textarea id="cfg" rows="26" spellcheck="false" aria-label="Einstellungsdatei"></textarea>
+    <div class="actions"><button class="btn" onclick="saveCfg(true)">Speichern und neu starten</button><button class="btn quiet" onclick="saveCfg(false)">Nur speichern</button><button class="btn quiet" onclick="loadCfg()">Neu laden</button></div>
   </div>
 </section>
 </main>
-<div id="toast"></div>
+</div>
+<div id="toast" role="status"></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S={}, last=0, unread=0, cur='status';
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+const kv=rows=>rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('');
+let S={}, last=0, unread=0, cur='status', flashSeen=null;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
 async function post(url,data){try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data||{})});const j=await r.json().catch(()=>({}));if(!r.ok){toast(j.error||('Fehler '+r.status));return null}refresh();return j}catch(e){toast('Keine Verbindung zum Pi');return null}}
-function tab(t){cur=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));if(t==='sms'){unread=0;$('smsbadge').style.display='none'}if(t==='settings'&&!$('cfg').value)loadCfg();if(t==='packet')$('pkin').focus()}
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
-function ago(s){s=Math.floor(Date.now()/1000-s);return s<60?s+' s':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h'}
-function dur(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+m+' min':m+' min'}
+function tab(t){cur=t;document.querySelectorAll('.navgroup button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));
+  if(t==='sms'){unread=0;$('smsbadge').hidden=true}if(t==='settings'&&!$('cfg').value)loadCfg();if(t==='packet')$('pkin').focus();
+  if(history.replaceState)history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
+document.querySelectorAll('.navgroup').forEach(n=>n.onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
+function ago(s){s=Math.max(0,Math.floor(Date.now()/1000-s));return s<60?s+' s':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h'}
+function dur(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' d '+h+' h':h?h+' h '+m+' min':m+' min'}
 
 async function refresh(){
-  try{S=await (await fetch('/api/state')).json()}catch(e){$('hstat').textContent='Pi nicht erreichbar';$('hdot').className='dot bad';return}
-  const ok=S.connected&&S.answering, dot=ok?'ok':S.connected?'mid':'bad';
-  $('hdot').className='dot '+dot;
-  $('hstat').textContent=ok?(S.call||'ohne Rufzeichen')+' · Firmware '+(S.firmware||'?'):S.connected?'Kabel offen, Funkgerät antwortet nicht':(S.error||'kein Kabel');
-  $('hsub').textContent=S.hostname+' · '+S.version;
-  const L=S.link;$('hlink').style.display=L.state==='getrennt'?'none':'';$('hlink').textContent='Packet: '+L.state+' '+L.remote;
-  $('radiokv').innerHTML=[['Kabel',S.port||'–'],['Verbindung',S.connected?(S.answering?'OK':'keine Antwort – PC Link = ON am Funkgerät?'):(S.error||'–')],['Rufzeichen',S.call||'–'],['Firmware',S.firmware||'–'],['Rahmen empfangen',S.rx],['Rahmen gesendet',S.tx],['Läuft seit',dur(S.uptime)]].map(([a,b])=>'<span>'+a+'</span><span>'+esc(b)+'</span>').join('');
+  try{S=await (await fetch('/api/state')).json()}catch(e){$('hstat').textContent='Pi nicht erreichbar';$('hdot').className='led bad';$('lstatus').textContent='Der Pi antwortet nicht. Läuft der Dienst mallu-web?';return}
+  const ok=S.connected&&S.answering, L=S.link, Y=S.sys||{};
+  $('hdot').className='led '+(S.flashing?'mid':ok?'ok':S.connected?'mid':'bad');
+  $('hstat').textContent=S.flashing?'Flash-Modus':ok?'Funkgerät verbunden':S.connected?'Funkgerät antwortet nicht':'Kein Funkgerät';
+  $('hlink').textContent=L.state!=='getrennt'?'Packet '+L.state+' '+L.remote:(S.port||'');
+  $('hsub').textContent=S.hostname+', Version '+S.version;
+  // LCD
+  $('lcall').textContent=S.call||'------';$('lcall').classList.toggle('none',!S.call);
+  $('lmeta').innerHTML=[['Firmware',S.firmware||'?'],['Kabel',S.port||'keins'],['Läuft',dur(S.uptime)]].concat(Y.node_call?[['Node',Y.node_call]]:[]).map(([a,b])=>'<span>'+a+' <b>'+esc(b)+'</b></span>').join('');
+  $('lrx').classList.toggle('lit',ok);$('ltx').classList.toggle('lit',L.state!=='getrennt');$('lpc').classList.toggle('lit',!!S.pc_mode);$('lgw').classList.toggle('lit',!!S.gateway);
+  $('lcount').innerHTML='RX '+String(S.rx).padStart(5,' ')+'<br>TX '+String(S.tx).padStart(5,' ');
+  $('lstatus').textContent=S.flashing?'Flash-Modus: das Kabel gehört gerade dem Flasher.':ok?(L.state!=='getrennt'?'Packet-Verbindung: '+L.state+' mit '+L.remote:'Bereit. Funkgerät antwortet über '+S.port+'.'):S.connected?'Kabel offen, aber keine Antwort. Am Funkgerät PC Link einschalten.':(S.error||'Kein Programmierkabel gefunden. USB-Kabel einstecken.');
   $('swgw').checked=S.gateway;$('swpc').checked=S.pc_mode;
-  $('opkv').innerHTML=[['Packet',L.state+(L.remote?' '+L.remote:'')],['KISS-Programme',S.kiss_clients.length?S.kiss_clients.join(', '):'keine'],['Telegram',S.telegram?'eingerichtet':'nein'],['E-Mail',S.mail?'eingerichtet':'nein']].map(([a,b])=>'<span>'+a+'</span><span>'+esc(b)+'</span>').join('');
-  $('heard').innerHTML=S.heard.length?'<tr><th>Rufzeichen</th><th>vor</th><th>zuletzt</th></tr>'+S.heard.map(h=>'<tr><td><b>'+esc(h[0])+'</b></td><td>'+ago(h[1])+'</td><td><code>'+esc(h[2])+'</code></td></tr>').join(''):'<tr><td class="muted">noch nichts</td></tr>';
+  $('opkv').innerHTML=kv([['Packet',esc(L.state+(L.remote?' mit '+L.remote:''))],['KISS-Programme',esc(S.kiss_clients.length?S.kiss_clients.join(', '):'keine')],['Telegram',S.telegram?'eingerichtet':'nicht eingerichtet'],['E-Mail',S.mail?'eingerichtet':'nicht eingerichtet']]);
+  $('heard').innerHTML=S.heard.length?'<tr><th>Rufzeichen</th><th>vor</th><th>Zuletzt</th></tr>'+S.heard.map(h=>'<tr><td><b>'+esc(h[0])+'</b></td><td class="num">'+ago(h[1])+'</td><td><code>'+esc(h[2])+'</code></td></tr>').join(''):'<tr><td class="empty">Noch keine Station gehört.</td></tr>';
   const con=L.state!=='getrennt';$('pkcon').disabled=con;$('pkdis').disabled=!con;
   if(!$('pkme').value&&S.mycall)$('pkme').placeholder=S.mycall;
   const host=location.hostname;document.querySelectorAll('.host').forEach(e=>e.textContent=host);document.querySelectorAll('.kport').forEach(e=>e.textContent=S.kiss_port);
-  $('tnckv').innerHTML=[['KISS über TCP',S.kiss_tcp?host+':'+S.kiss_port+' (gebunden an '+S.kiss_tcp+')':'aus'],['Serieller KISS-Port',S.kiss_pty||'aus (nur unter Linux)'],['Verbundene Programme',S.kiss_clients.length?S.kiss_clients.join(', '):'keine']].map(([a,b])=>'<span>'+a+'</span><span><code>'+esc(b)+'</code></span>').join('');
-  const Y=S.sys||{};if(Y.node||Y.vpn_if){$('netcard').style.display='';$('bpqlink').href='http://'+location.hostname+':8008/';
-    $('netkv').innerHTML=[['Node (linbpq)',Y.node?(Y.node==='active'?'läuft':Y.node)+(Y.node_call?' – '+Y.node_call:''):'nicht installiert'],['HAMNET-VPN',Y.vpn_if?Y.vpn_if+': '+(Y.vpn||'?'):'nicht eingerichtet'],['Einstieg per Funk',Y.node_call?'C '+Y.node_call:'–']].map(([a,b])=>'<span>'+a+'</span><span>'+esc(b)+'</span>').join('')}
+  $('tnckv').innerHTML=kv([['KISS über TCP','<code>'+esc(S.kiss_tcp?host+':'+S.kiss_port:'aus')+'</code>'],['Serieller KISS-Port','<code>'+esc(S.kiss_pty||'aus (nur unter Linux)')+'</code>'],['Verbunden',esc(S.kiss_clients.length?S.kiss_clients.join(', '):'keine Programme')]]);
   $('ka1').textContent='sudo kissattach '+(S.kiss_pty||'/run/mallu/kiss')+' radio';
+  if(Y.node||Y.vpn_if){$('netcard').hidden=false;$('bpqlink').href='http://'+host+':8008/';
+    $('netkv').innerHTML=kv([['Node',esc(Y.node?(Y.node==='active'?'läuft':Y.node)+(Y.node_call?', '+Y.node_call+(Y.node_alias?' ('+Y.node_alias+')':''):''):'nicht installiert')],['Einstieg per Funk',Y.node_call?'<code>C '+esc(Y.node_call)+'</code>':'–'],['HAMNET-VPN',esc(Y.vpn_if?Y.vpn_if+': '+(Y.vpn||'?'):'nicht eingerichtet')]]);
+    $('nodeform').hidden=!S.node_edit;
+    if(S.node_edit&&document.activeElement!==$('nodecall')&&document.activeElement!==$('nodealias')&&!$('nodeform').dataset.touched){$('nodecall').value=Y.node_call||'';$('nodealias').value=Y.node_alias||''}}
+  $('fwbinfo').textContent=S.fw_bundled?S.fw_bundled+' aus dem installierten mallu-Paket':'Nicht vorhanden, bitte eine Datei wählen';
+  $('fwb').disabled=!S.fw_bundled;if(!S.fw_bundled)$('fwf').checked=true;
+  flashShow(S.flash,S.flashing);
 }
 
 function add(el,html,cls,auto=true){const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=html;el.appendChild(d);while(el.children.length>1500)el.removeChild(el.firstChild);if(auto)el.scrollTop=el.scrollHeight}
 function termOut(text,cls){const t=$('term');const s=document.createElement('span');if(cls)s.className=cls;s.textContent=text.replace(/\r\n?/g,'\n');t.appendChild(s);while(t.childNodes.length>3000)t.removeChild(t.firstChild);t.scrollTop=t.scrollHeight}
-function smsAdd(e){const l=$('smslist');if(l.querySelector('.muted'))l.innerHTML='';const d=document.createElement('div');
+function smsAdd(e){const l=$('smslist');const em=l.querySelector('.empty');if(em)em.remove();const d=document.createElement('div');
   d.className='msg'+(e.out?' out':'')+(e.mine===false?' other':'');
-  d.innerHTML='<small>'+e.t+' · '+(e.out?'an '+esc(e.to):esc(e.frm)+(e.mine===false?' → '+esc(e.to):''))+'</small>'+esc(e.text);l.appendChild(d);l.scrollTop=l.scrollHeight;
-  if(!e.out&&cur!=='sms'&&e.mine!==false){unread++;$('smsbadge').textContent=unread;$('smsbadge').style.display=''}}
+  d.innerHTML='<small>'+e.t+', '+(e.out?'an '+esc(e.to):'von '+esc(e.frm)+(e.mine===false?' an '+esc(e.to):''))+'</small>'+esc(e.text);l.appendChild(d);l.scrollTop=l.scrollHeight;
+  if(!e.out&&cur!=='sms'&&e.mine!==false){unread++;$('smsbadge').textContent=unread;$('smsbadge').hidden=false}}
 
 function handle(e){
   switch(e.kind){
-    case 'log':add($('log'),'<i class="muted">'+e.t+'</i> '+esc(e.text));break;
+    case 'log':add($('log'),'<i>'+e.t+'</i> '+esc(e.text));break;
     case 'mon':if(e.dir==='tx'&&!$('montx').checked)break;
-      add($('mon'),'<i>'+e.t+'</i> '+(e.dir==='tx'?'▶ ':e.dir==='err'?'✕ ':'◀ ')+esc(e.text)+(e.src&&e.src!=='Web'?' <i>['+esc(e.src)+']</i>':'')+(e.info?'\n   '+esc(e.info):''),e.dir,$('monauto').checked);break;
+      add($('mon'),'<i>'+e.t+'</i> <span class="dir">'+(e.dir==='tx'?'▶':e.dir==='err'?'✕':'◀')+'</span>'+esc(e.text)+(e.src&&e.src!=='Web'?' <i>['+esc(e.src)+']</i>':'')+(e.info?'<span class="info">'+esc(e.info)+'</span>':''),e.dir,$('monauto').checked);break;
     case 'sms':smsAdd(e);break;
-    case 'smsres':toast('SMS an '+e.to+': '+e.result);{const l=$('smslist');const m=[...l.querySelectorAll('.msg.out')].pop();if(m)m.querySelector('small').textContent+=' · '+e.result}break;
+    case 'smsres':toast('SMS an '+e.to+': '+e.result);{const m=[...$('smslist').querySelectorAll('.msg.out')].pop();if(m)m.querySelector('small').textContent+=', '+e.result}break;
     case 'term':termOut(e.text,e.sys?'sys':e.own?'own':'');break;
+    case 'flash':flashShow(e,e.state!=='done'&&e.state!=='error');break;
     case 'link':case 'status':refresh();break;
   }
 }
@@ -242,62 +463,81 @@ async function poll(){
     try{const r=await fetch('/api/events?since='+last+(last?'':'&wait=0'));const j=await r.json();
       if(j.last<last){last=0;continue}
       j.events.forEach(handle);last=j.last;
-    }catch(e){$('hstat').textContent='Pi nicht erreichbar';$('hdot').className='dot bad';await new Promise(r=>setTimeout(r,3000))}
+    }catch(e){$('hstat').textContent='Pi nicht erreichbar';$('hdot').className='led bad';await new Promise(r=>setTimeout(r,3000))}
   }
 }
 
-// gateway
-const CH=['WX','NEWS','WIKI Amateurfunk','TIME','SUN','SOLAR','DXC','BAHN Berlin Hbf','PING 1.1.1.1','DNS darc.de','CALL DL1ABC','LOC JO62','CALC 2*(3+4)','FX USD','CRYPTO BTC','FEIERTAG','IP','HELP'];
-$('gwchips').innerHTML=CH.map(c=>'<button>'+c+'</button>').join('');
+// ---- gateway
+const GWCH=['WX','NEWS','WIKI Amateurfunk','TIME','SUN','SOLAR','DXC','BAHN Berlin Hbf','PING 1.1.1.1','DNS darc.de','CALL DL1ABC','LOC JO62','CALC 2*(3+4)','FX USD','CRYPTO BTC','FEIERTAG','IP','HELP'];
+$('gwchips').innerHTML=GWCH.map(c=>'<button>'+c+'</button>').join('');
 $('gwchips').onclick=e=>{if(e.target.tagName==='BUTTON'){$('gwcmd').value=e.target.textContent;gwTest()}};
-async function gwTest(){const c=$('gwcmd').value.trim();if(!c)return;$('gwout').innerHTML='<span class="muted">frage ab …</span>';
+async function gwTest(){const c=$('gwcmd').value.trim();if(!c)return;$('gwout').innerHTML='<div class="empty">Frage ab …</div>';
   const j=await post('/api/test',{cmd:c});if(!j){$('gwout').innerHTML='';return}
-  $('gwout').innerHTML='<div><b>'+esc(c)+'</b> – '+j.answer.length+' Zeichen, '+j.parts.length+' Teil(e) per Funk</div>'+j.parts.map((p,i)=>'<div><i class="muted">['+(i+1)+']</i> '+esc(p)+'</div>').join('')}
-async function longText(){if(await post('/api/longtext',{to:$('ltto').value,text:$('lttext').value,parts:+$('ltparts').value}))toast('eingereiht')}
-// sms
-async function sendSms(){const to=$('smsto').value.trim(),text=$('smstext').value.trim();if(!to||!text)return toast('Empfänger und Text');if(await post('/api/sms',{to,text})){$('smstext').value='';$('smscnt').textContent='0/49'}}
-// packet
+  $('gwout').innerHTML='<div><b>'+esc(c)+'</b>: '+j.answer.length+' Zeichen, '+j.parts.length+' Teil(e) per Funk</div>'+j.parts.map((p,i)=>'<div><i>'+(i+1)+'</i> '+esc(p)+'</div>').join('')}
+async function longText(){if(await post('/api/longtext',{to:$('ltto').value,text:$('lttext').value,parts:+$('ltparts').value}))toast('Text eingereiht')}
+// ---- sms
+async function sendSms(){const to=$('smsto').value.trim(),text=$('smstext').value.trim();if(!to||!text)return toast('Empfänger und Text eingeben');if(await post('/api/sms',{to,text})){$('smstext').value='';$('smscnt').textContent='0/49';toast('SMS wird gesendet')}}
+// ---- packet
 const hist=[];let hpos=0;
-async function pkConnect(){const call=$('pkcall').value.trim();if(!call)return toast('Rufzeichen des Knotens');await post('/api/connect',{call,via:$('pkvia').value,mycall:$('pkme').value.trim()});$('pkin').focus()}
+async function pkConnect(){const call=$('pkcall').value.trim();if(!call)return toast('Rufzeichen des Knotens eingeben');await post('/api/connect',{call,via:$('pkvia').value,mycall:$('pkme').value.trim()});$('pkin').focus()}
 async function pkSend(){const t=$('pkin').value;if(await post('/api/send',{text:t,eol:$('pkeol').value})){if(t)hist.push(t);hpos=hist.length;$('pkin').value=''}}
 function pkKey(e){if(e.key==='Enter')pkSend();else if(e.key==='ArrowUp'&&hpos>0){$('pkin').value=hist[--hpos];e.preventDefault()}else if(e.key==='ArrowDown'){hpos=Math.min(hist.length,hpos+1);$('pkin').value=hist[hpos]||''}}
 function pkQuick(t){const i=$('pkin');if(t.endsWith(' ')){i.value=t;i.focus()}else{i.value=t;pkSend()}}
-// radio settings (1.8)
+// ---- node
+$('nodeform').addEventListener('input',()=>$('nodeform').dataset.touched='1');
+async function nodeSave(e){e.preventDefault();const call=$('nodecall').value.trim().toUpperCase(),alias=$('nodealias').value.trim().toUpperCase();
+  $('nodebtn').disabled=true;$('nodebtn').textContent='linbpq startet neu …';
+  const r=await post('/api/node',{call,alias});$('nodebtn').disabled=false;$('nodebtn').textContent='Node ändern';
+  if(r){delete $('nodeform').dataset.touched;toast('Node heißt jetzt '+r.call+' ('+r.alias+')')}}
+// ---- flash
+function flashShow(f,busy){if(!f||f.state==='idle')return;$('flstate').hidden=false;
+  $('flbar').style.width=(f.pct||0)+'%';$('flmeter').className='meter'+(f.state==='done'?' done':f.state==='error'?' error':'');
+  $('fltext').textContent=(f.state==='error'?'Abgebrochen: ':f.state==='write'?(f.pct||0)+' %  ':'')+(f.text||'');
+  $('flfile').textContent=f.file||'';$('flbtn').disabled=!!busy;$('flcancel').hidden=!busy;
+  if(flashSeen!==f.state&&(f.state==='done'||f.state==='error'))toast(f.state==='done'?'Firmware geflasht':'Flashen abgebrochen');flashSeen=f.state}
+async function flashStart(){
+  if($('fwf').checked){const f=$('fwfile').files[0];if(!f)return toast('Datei wählen');if(f.size>200000)return toast('Datei ist zu groß für eine Firmware');
+    const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+    if(!confirm('Firmware „'+f.name+'“ ins Funkgerät flashen?'))return;
+    if(await post('/api/flash',{data:b64,name:f.name}))toast('Jetzt Funkgerät mit gedrückter PTT einschalten')}
+  else{if(!confirm('Mitgelieferte Firmware ins Funkgerät flashen?'))return;
+    if(await post('/api/flash',{bundled:true}))toast('Jetzt Funkgerät mit gedrückter PTT einschalten')}}
+// ---- radio settings (1.8)
 let RS=null, SCH=null, CHL=null, CHDIRTY={};
 const sel=(id,arr,v,attrs='')=>'<select '+attrs+' data-k="'+id+'">'+arr.map((t,i)=>'<option value="'+i+'"'+(i==v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
 const mhz=f=>(f/100000).toFixed(5).replace(/0{1,2}$/,'');
-async function getJ(u){const r=await fetch(u);const j=await r.json();if(!r.ok){toast(j.error||'Fehler');return null}return j}
-async function rsLoad(){$('rsform').innerHTML='<span class="muted">lese …</span>';const j=await getJ('/api/radio/settings');if(!j){$('rsform').innerHTML='';return}
+async function getJ(u){try{const r=await fetch(u);const j=await r.json();if(!r.ok){toast(j.error||'Fehler');return null}return j}catch(e){toast('Keine Verbindung zum Pi');return null}}
+async function rsLoad(){$('rsform').innerHTML='<div class="empty">Lese vom Funkgerät …</div>';const j=await getJ('/api/radio/settings');if(!j){$('rsform').innerHTML='<div class="empty">Lesen fehlgeschlagen. Ist PC Link am Gerät an?</div>';return}
   RS=j.values;SCH=j.schema;const groups={};SCH.fields.forEach(f=>(groups[f.group]=groups[f.group]||[]).push(f));
-  let h='<div class="grid">';
-  for(const g in groups){if(g==='VFO')continue;h+='<div><h3 style="margin:6px 0">'+g+'</h3>';
-    groups[g].forEach(f=>{const v=RS[f.key];h+='<label>'+esc(f.label)+'</label>'+(f.choices?sel(f.key,f.choices,v):f.min!=null?'<input type="number" data-k="'+f.key+'" min="'+f.min+'" max="'+f.max+'" value="'+v+'">':'<input data-k="'+f.key+'" maxlength="'+f.maxlen+'" value="'+esc(v)+'">')});h+='</div>'}
-  h+='</div><h3 style="margin:14px 0 6px">VFOs</h3><table><tr><th>VFO</th><th>Frequenz MHz</th><th>Shift MHz</th><th>Richtung</th><th>CTCSS TX</th><th>Leistung</th><th>Breite</th><th>Schritt</th><th>Mod.</th></tr>';
-  RS.vfo.forEach((v,i)=>{h+='<tr data-vfo="'+i+'"><td><b>'+'ABCD'[i]+'</b>'+(i==RS.active?' ●':'')+(v.isChannel?' <span class="muted">Kanal '+(v.channel+1)+'</span>':'')+'</td><td><input data-v="freq" value="'+mhz(v.freq)+'" style="width:110px"></td><td><input data-v="offset" value="'+mhz(v.offset)+'" style="width:80px"></td><td>'+sel('dir',SCH.dir,v.dir,'data-v="dir"')+'</td><td>'+sel('ctcss',SCH.ctcss,v.ctcss,'data-v="ctcss"')+'</td><td>'+sel('power',SCH.power,v.power,'data-v="power"')+'</td><td>'+sel('bw',['breit','schmal'],v.bw,'data-v="bw"')+'</td><td>'+sel('step',SCH.steps,v.step,'data-v="step"')+'</td><td>'+sel('mod',['FM','AM'],v.mod,'data-v="mod"')+'</td></tr>'});
-  h+='</table><label>Aktiver VFO</label>'+sel('active',['A','B','C','D'],RS.active);
+  let h='<div class="cols">';
+  for(const g in groups){if(g==='VFO')continue;h+='<div><h2 style="margin-top:6px">'+esc(g)+'</h2>';
+    groups[g].forEach(f=>{const v=RS[f.key],id='rs_'+f.key;h+='<label class="f" for="'+id+'">'+esc(f.label)+'</label>'+(f.choices?sel(f.key,f.choices,v,'id="'+id+'"'):f.min!=null?'<input id="'+id+'" type="number" data-k="'+f.key+'" min="'+f.min+'" max="'+f.max+'" value="'+v+'">':'<input id="'+id+'" data-k="'+f.key+'" maxlength="'+f.maxlen+'" value="'+esc(v)+'">')});h+='</div>'}
+  h+='</div><h2 style="margin:22px 0 8px">VFOs</h2><div class="tablewrap" style="max-height:none"><table><tr><th>VFO</th><th>Frequenz MHz</th><th>Shift MHz</th><th>Richtung</th><th>CTCSS TX</th><th>Leistung</th><th>Breite</th><th>Schritt</th><th>Mod.</th></tr>';
+  RS.vfo.forEach((v,i)=>{h+='<tr data-vfo="'+i+'"><td><b>'+'ABCD'[i]+'</b>'+(i==RS.active?' aktiv':'')+(v.isChannel?' <span class="hint">Kanal '+(v.channel+1)+'</span>':'')+'</td><td><input data-v="freq" value="'+mhz(v.freq)+'" style="width:110px" class="num"></td><td><input data-v="offset" value="'+mhz(v.offset)+'" style="width:80px" class="num"></td><td>'+sel('dir',SCH.dir,v.dir,'data-v="dir"')+'</td><td>'+sel('ctcss',SCH.ctcss,v.ctcss,'data-v="ctcss"')+'</td><td>'+sel('power',SCH.power,v.power,'data-v="power"')+'</td><td>'+sel('bw',['breit','schmal'],v.bw,'data-v="bw"')+'</td><td>'+sel('step',SCH.steps,v.step,'data-v="step"')+'</td><td>'+sel('mod',['FM','AM'],v.mod,'data-v="mod"')+'</td></tr>'});
+  h+='</table></div><label class="f" for="rs_active">Aktiver VFO</label><div style="max-width:200px">'+sel('active',['A','B','C','D'],RS.active,'id="rs_active"')+'</div>';
   $('rsform').innerHTML=h;$('rssave').disabled=false}
 async function rsSave(){const vals={};$('rsform').querySelectorAll('[data-k]').forEach(e=>{if(e.closest('tr[data-vfo]'))return;const f=SCH.fields.find(x=>x.key===e.dataset.k);vals[e.dataset.k]=f&&f.kind==='call'||f&&f.kind==='ric'?e.value:+e.value});
   vals.vfo=RS.vfo.map((v,i)=>{const r=$('rsform').querySelector('tr[data-vfo="'+i+'"]'),g=k=>r.querySelector('[data-v="'+k+'"]').value;
     return Object.assign({},v,{freq:Math.round(parseFloat(g('freq').replace(',','.'))*100000),offset:Math.round(parseFloat(g('offset').replace(',','.'))*100000),dir:+g('dir'),ctcss:+g('ctcss'),power:+g('power'),bw:+g('bw'),step:+g('step'),mod:+g('mod')})});
-  if(vals.vfo.some(v=>!(v.freq>0)))return toast('Frequenz prüfen');
-  if(await post('/api/radio/settings',{values:vals}))toast('gespeichert – Funkgerät startet neu')}
-async function chLoad(){$('chinfo').textContent='lese 200 Kanäle …';const j=await getJ('/api/radio/channels');$('chinfo').textContent='';if(!j)return;CHL=j.channels;SCH=j.schema;CHDIRTY={};chDraw()}
+  if(vals.vfo.some(v=>!(v.freq>0)))return toast('Eine VFO-Frequenz ist ungültig');
+  if(await post('/api/radio/settings',{values:vals}))toast('Geschrieben, Funkgerät startet neu')}
+async function chLoad(){$('chinfo').textContent='Lese 200 Kanäle …';const j=await getJ('/api/radio/channels');$('chinfo').textContent='';if(!j)return;CHL=j.channels;SCH=j.schema;CHDIRTY={};chDraw()}
 function chRow(i,c){const e=!c;c=c||{freq:0,offset:0,dir:0,ctcss:0,power:0,bw:0,mod:0,step:4,name:''};
-  return '<tr data-ch="'+i+'"'+(CHDIRTY[i]!==undefined?' style="background:var(--acc2)"':'')+'><td>'+(i+1)+'</td><td><input data-c="name" maxlength="10" value="'+esc(c.name)+'" style="width:110px"></td><td><input data-c="freq" value="'+(e?'':mhz(c.freq))+'" placeholder="leer" style="width:105px"></td><td><input data-c="offset" value="'+(e?'':mhz(c.offset))+'" style="width:75px"></td><td>'+sel('',SCH.dir,c.dir,'data-c="dir"')+'</td><td>'+sel('',SCH.ctcss,c.ctcss,'data-c="ctcss"')+'</td><td>'+sel('',SCH.power,c.power,'data-c="power"')+'</td><td>'+sel('',['breit','schmal'],c.bw,'data-c="bw"')+'</td><td>'+sel('',['FM','AM'],c.mod,'data-c="mod"')+'</td><td>'+(e?'':'<button class="b ghost" style="padding:2px 8px" onclick="chDel('+i+')">✕</button>')+'</td></tr>'}
-function chDraw(){if(!CHL)return;const all=$('chall').checked;let h='<tr><th>#</th><th>Name</th><th>Frequenz MHz</th><th>Shift</th><th>Richt.</th><th>CTCSS</th><th>Leistung</th><th>Breite</th><th>Mod.</th><th></th></tr>';
+  return '<tr data-ch="'+i+'"'+(CHDIRTY[i]!==undefined?' class="dirty"':'')+'><td class="num">'+(i+1)+'</td><td><input data-c="name" maxlength="10" value="'+esc(c.name)+'" style="width:110px" aria-label="Name Kanal '+(i+1)+'"></td><td><input data-c="freq" value="'+(e?'':mhz(c.freq))+'" placeholder="leer" style="width:105px" class="num" aria-label="Frequenz Kanal '+(i+1)+'"></td><td><input data-c="offset" value="'+(e?'':mhz(c.offset))+'" style="width:75px" class="num"></td><td>'+sel('',SCH.dir,c.dir,'data-c="dir"')+'</td><td>'+sel('',SCH.ctcss,c.ctcss,'data-c="ctcss"')+'</td><td>'+sel('',SCH.power,c.power,'data-c="power"')+'</td><td>'+sel('',['breit','schmal'],c.bw,'data-c="bw"')+'</td><td>'+sel('',['FM','AM'],c.mod,'data-c="mod"')+'</td><td>'+(e?'':'<button class="btn quiet small" onclick="chDel('+i+')" aria-label="Kanal '+(i+1)+' löschen">Löschen</button>')+'</td></tr>'}
+function chDraw(){if(!CHL)return;const all=$('chall').checked;let h='<tr><th>Nr.</th><th>Name</th><th>Frequenz MHz</th><th>Shift</th><th>Richtung</th><th>CTCSS</th><th>Leistung</th><th>Breite</th><th>Mod.</th><th></th></tr>';
   CHL.forEach((c,i)=>{if(c||all||CHDIRTY[i]!==undefined)h+=chRow(i,c)});
-  $('chtab').innerHTML=h;$('chinfo').textContent=CHL.filter(Boolean).length+' belegt'+(Object.keys(CHDIRTY).length?', '+Object.keys(CHDIRTY).length+' geändert':'');$('chsave').disabled=!Object.keys(CHDIRTY).length}
+  $('chtab').innerHTML=h;const n=Object.keys(CHDIRTY).length;$('chinfo').textContent=CHL.filter(Boolean).length+' von 200 belegt'+(n?', '+n+' geändert':'');$('chsave').disabled=!n}
 $('chtab').addEventListener('change',e=>{const r=e.target.closest('tr[data-ch]');if(!r)return;const i=+r.dataset.ch,g=k=>r.querySelector('[data-c="'+k+'"]').value;
   const f=g('freq').trim();if(!f){CHL[i]=null;CHDIRTY[i]=null;chDraw();return}
   const c=Object.assign({},CHL[i]||{step:4,reverse:0},{name:g('name'),freq:Math.round(parseFloat(f.replace(',','.'))*100000),offset:Math.round(parseFloat((g('offset')||'0').replace(',','.'))*100000)||0,dir:+g('dir'),ctcss:+g('ctcss'),power:+g('power'),bw:+g('bw'),mod:+g('mod')});
   if(!(c.freq>0))return toast('Frequenz prüfen');CHL[i]=c;CHDIRTY[i]=c;chDraw()});
 function chDel(i){CHL[i]=null;CHDIRTY[i]=null;chDraw()}
-async function chSave(){if(await post('/api/radio/channels',{changes:CHDIRTY})){toast('gespeichert – Funkgerät startet neu');CHDIRTY={};chDraw()}}
+async function chSave(){if(await post('/api/radio/channels',{changes:CHDIRTY})){toast('Kanäle geschrieben, Funkgerät startet neu');CHDIRTY={};chDraw()}}
+// ---- settings file
+async function loadCfg(){const j=await getJ('/api/config');if(!j)return;$('cfg').value=j.text;$('cfgpath').textContent=j.path}
+async function saveCfg(rs){if(await post('/api/config',{text:$('cfg').value})){toast('Gespeichert');if(rs){await post('/api/restart');toast('Startet neu …');setTimeout(()=>location.reload(),6000)}}}
 
-// settings
-async function loadCfg(){const j=await (await fetch('/api/config')).json();$('cfg').value=j.text;$('cfgpath').textContent=j.path}
-async function saveCfg(rs){if(await post('/api/config',{text:$('cfg').value})){toast('gespeichert');if(rs){await post('/api/restart');toast('Neustart …');setTimeout(()=>location.reload(),6000)}}}
-
+const start=location.hash.slice(1);if(start&&$(start)&&$(start).tagName==='SECTION')tab(start);
 refresh();setInterval(refresh,5000);poll();
 </script>
 </body>

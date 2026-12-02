@@ -21,6 +21,12 @@ Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgeb
   linbpq ans Gerät weiter. Der Installer stellt den Funk-Port von linbpq auf `FRACK=8000`, `RESPTIME=1000`,
   `MAXFRAME=3`, `PACLEN=120`. Wichtig: **Squelch geschlossen** halten, sonst gilt der Kanal als belegt und das
   Gerät wartet vor jedem Paket bis zu 3 s.
+- **Flashen über die Weboberfläche** (Bereich *Flashen*) und mit `tools/k5flash.py`: Bootloader-Protokoll des UV-K5
+  (38400 Bd, Blöcke zu 256 Byte), nimmt `firmware.packed.bin` oder eine rohe `firmware.bin`. Die Weboberfläche gibt das
+  Kabel dafür frei und übernimmt es danach wieder.
+- **Node im Web umbenennen:** Rufzeichen mit SSID und Alias des linbpq-Nodes in der Übersicht (Helfer `/opt/mallu/node-set`).
+- **Weboberfläche neu gestaltet:** Seitenleiste nach Aufgaben, Statusanzeige im Stil des K5-Displays, Handy-Ansicht,
+  dunkler Modus.
 - **FM-Repeater/Papagei:** nicht möglich. Das UV-K5 hat keinen Weg, Sprache abzutasten oder wieder
   einzuspeisen (siehe README).
 

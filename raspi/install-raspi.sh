@@ -67,7 +67,7 @@ if [ $UNINSTALL -eq 1 ]; then
         say "linbpq angehalten (Paket und /etc/bpq32.cfg bleiben; entfernen: sudo apt remove linbpq)"
     fi
     rm -f /etc/systemd/system/$SVC.service /etc/systemd/system/mallu-ax25.service
-    rm -f /etc/udev/rules.d/99-mallu-k5.rules
+    rm -f /etc/udev/rules.d/99-mallu-k5.rules /etc/sudoers.d/mallu
     systemctl daemon-reload
     udevadm control --reload-rules || true
     rm -rf "$APP"
@@ -121,6 +121,9 @@ fi
 say "Programm nach $APP kopieren"
 mkdir -p $APP/web $CONF_DIR
 install -m 0644 "$SRC/k5gate.py" "$SRC/k5web.py" "$SRC/k5mem.py" $APP/
+[ -f "$SRC/k5flash.py" ] && install -m 0644 "$SRC/k5flash.py" $APP/ || true
+# firmware for "Flashen" in the web interface (the one from this package)
+[ -f "$SRC/../firmware.packed.bin" ] && install -m 0644 "$SRC/../firmware.packed.bin" $APP/ || true
 install -m 0644 "$SRC/web/index.html" $APP/web/
 rm -rf $APP/__pycache__
 
@@ -358,6 +361,32 @@ if [ -n "$NODE" ]; then
     } > /etc/bpq32.cfg
     chown root:linbpq /etc/bpq32.cfg 2>/dev/null || true
     chmod 0640 /etc/bpq32.cfg
+    # the web interface may change call and alias of the node (only that, via this helper)
+    cat > $APP/node-set <<'NSEOF'
+#!/bin/bash
+# mallu: Rufzeichen und Alias des linbpq-Nodes aendern (von der Weboberflaeche per sudo)
+CFG=/etc/bpq32.cfg
+NEW="$1"; NALIAS="$2"
+echo "$NEW" | grep -Eq '^[A-Z0-9]{3,6}(-([0-9]|1[0-5]))?$' || { echo "Rufzeichen ungueltig: $NEW" >&2; exit 2; }
+echo "$NALIAS" | grep -Eq '^[A-Z0-9]{1,6}$' || { echo "Alias ungueltig: $NALIAS" >&2; exit 2; }
+grep -q "mallu Gateway" $CFG 2>/dev/null || { echo "$CFG wurde nicht von mallu angelegt - bitte von Hand aendern" >&2; exit 3; }
+OLD=$(sed -n 's/^NODECALL=//p' $CFG | head -1)
+OALIAS=$(sed -n 's/^NODEALIAS=//p' $CFG | head -1)
+NB=${NEW%%-*}
+cp -p $CFG $CFG.bak
+sed -i -e "s/^NODECALL=.*/NODECALL=$NEW/" -e "s/^NODEALIAS=.*/NODEALIAS=$NALIAS/" \
+    -e "/^IDMSG:/,/^\*\*\*/{/^IDMSG:/!s/$OLD/$NEW/g}" \
+    -e "/^CTEXT:/,/^\*\*\*/{/^CTEXT:/!{s/$OLD/$NEW/g;s/$OALIAS/$NALIAS/g}}" \
+    -e "s/^\(APPLICATION 1,BBS,,\)[^,]*,[^,]*,/\1$NB-1,${NALIAS:0:3}BBS,/" \
+    -e "s/^\( *USER=sysop,[^,]*,\)[^,]*,/\1$NB,/" $CFG
+systemctl restart linbpq || { echo "linbpq startet nicht - alte Datei: $CFG.bak" >&2; exit 4; }
+echo "Node: $NEW ($NALIAS)"
+NSEOF
+    chown root:root $APP/node-set
+    chmod 0755 $APP/node-set
+    echo "$USER_NAME ALL=(root) NOPASSWD: $APP/node-set" > /etc/sudoers.d/mallu
+    chmod 0440 /etc/sudoers.d/mallu
+    visudo -cf /etc/sudoers.d/mallu >/dev/null || { rm -f /etc/sudoers.d/mallu; warn "sudoers-Regel fehlerhaft - Node im Web nicht aenderbar"; }
     systemctl enable linbpq >/dev/null 2>&1 || true
     systemctl restart linbpq || warn "linbpq startet nicht - Fehler: journalctl -u linbpq -n 50"
     [ ${#LINKS[@]} -eq 0 ] && warn "Noch keine HAMNET-Partner (--link CALL@IP). Spaeter in /etc/bpq32.cfg bei MAP eintragen." || true

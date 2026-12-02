@@ -35,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import k5gate                                         # noqa: E402
 import k5mem                                          # noqa: E402
+import k5flash                                        # noqa: E402
 from k5gate import FEND, FESC, TFEND, TFESC           # noqa: E402
 
 VERSION = k5gate.VERSION
@@ -783,6 +784,9 @@ class Station:
         self.heard = {}             # call -> (time, text)
         self.gw = None
         self.error = ""
+        self.flashing = False       # the cable belongs to the flasher
+        self.flash_cancel = False
+        self.flash_info = {"state": "idle", "pct": 0, "text": ""}
 
     # all frames that go out over the radio
     def send_frame(self, frame, src="Web"):
@@ -826,6 +830,9 @@ class Station:
     def radio_loop(self):
         waited = False
         while True:
+            if self.flashing:
+                time.sleep(0.3)
+                continue
             port = self.find_port()
             if not port:
                 if not waited:
@@ -862,22 +869,126 @@ class Station:
             EV.add("status")
             radio.check()
             EV.add("status")
-            while not radio.dead:
+            while not radio.dead and not self.flashing:
                 if self.pc_mode:
                     radio.pc_mode(True)
                 if not radio.version:
                     radio.info()
                 for _ in range(50):
-                    if radio.dead:
+                    if radio.dead or self.flashing:
                         break
                     time.sleep(0.1)
             try:
                 radio.ser.close()
             except Exception:
                 pass
-            self.error = "Verbindung verloren"
+            self.radio = None if self.flashing else self.radio
+            self.error = "Flash-Modus" if self.flashing else "Verbindung verloren"
             EV.add("status")
-            time.sleep(3)
+            time.sleep(0.3 if self.flashing else 3)
+
+    # ---- flashing the radio (bootloader mode) over the same cable
+    @staticmethod
+    def bundled_firmware():
+        for p in (os.path.join(HERE, "firmware.packed.bin"), os.path.join(HERE, "..", "firmware.packed.bin")):
+            if os.path.exists(p):
+                return os.path.abspath(p)
+        return None
+
+    def _flash_set(self, state, pct=None, text=None):
+        if pct is not None:
+            self.flash_info["pct"] = pct
+        if text is not None:
+            self.flash_info["text"] = text
+        self.flash_info["state"] = state
+        EV.add("flash", **self.flash_info)
+
+    def flash(self, data_b64=None, bundled=False, name=""):
+        if self.flashing:
+            raise ValueError("Es wird schon geflasht")
+        if bundled:
+            path = self.bundled_firmware()
+            if not path:
+                raise ValueError("Keine mitgelieferte Firmware gefunden")
+            with open(path, "rb") as f:
+                data, name = f.read(), os.path.basename(path)
+        else:
+            try:
+                data = base64.b64decode(data_b64 or "", validate=True)
+            except ValueError:
+                raise ValueError("Datei kaputt uebertragen")
+        try:
+            fw, version, text = k5flash.load_firmware(data)
+        except k5flash.FlashError as e:
+            raise ValueError(str(e))
+        port = self.find_port()
+        if not port:
+            raise ValueError("Kein Programmierkabel gefunden")
+        self.flashing, self.flash_cancel = True, False
+        self.flash_info = {"state": "wait", "pct": 0, "text": "", "file": "%s (%s)" % (name or "Firmware", text)}
+        log("Flashen: %s" % self.flash_info["file"])
+        threading.Thread(target=self._flash_run, args=(port, fw, version), daemon=True).start()
+        return {"file": self.flash_info["file"]}
+
+    def _flash_run(self, port, fw, version):
+        import serial
+        ser = None
+        try:
+            if self.radio:
+                try:
+                    self.radio.pc_mode(False)
+                except Exception:
+                    pass
+                self.radio.dead = True
+            for _ in range(30):   # wait until radio_loop let go of the port
+                try:
+                    ser = serial.serial_for_url(port, 38400, timeout=0.05)
+                    break
+                except Exception:
+                    time.sleep(0.2)
+            if ser is None:
+                raise k5flash.FlashError("Kabel %s laesst sich nicht oeffnen" % port)
+            self._flash_set("wait", 0, "Funkgeraet aus, PTT gedrueckt halten, einschalten ...")
+            def progress(pct, text):
+                self._flash_set("wait" if pct == 0 else "write", pct, text)
+            bl = k5flash.Flasher(ser, progress, lambda: self.flash_cancel).flash(fw, version, wait=90)
+            self._flash_set("done", 100, "Fertig (Bootloader %s). Das Funkgeraet startet neu." % bl)
+            log("Flashen fertig")
+        except k5flash.FlashError as e:
+            self._flash_set("error", None, str(e))
+            log("Flashen: %s" % e)
+        except Exception as e:
+            self._flash_set("error", None, "%s: %s" % (type(e).__name__, e))
+            log("Flashen: %s" % traceback.format_exc(limit=2))
+        finally:
+            if ser is not None:
+                try:
+                    ser.close()
+                except Exception:
+                    pass
+            time.sleep(1.5)
+            self.flashing = False
+
+    # ---- linbpq node call / alias (Raspberry Pi, helper runs as root via sudo)
+    NODE_HELPER = "/opt/mallu/node-set"
+
+    def node_set(self, call, alias):
+        import subprocess
+        call, alias = (call or "").strip().upper(), (alias or "").strip().upper()
+        if not re.fullmatch(r"[A-Z0-9]{3,6}(-([0-9]|1[0-5]))?", call):
+            raise ValueError("Rufzeichen mit SSID, z. B. DO5LC-7 (SSID 0-15)")
+        if not re.fullmatch(r"[A-Z0-9]{1,6}", alias):
+            raise ValueError("Alias: 1-6 Buchstaben/Ziffern, z. B. MALLU")
+        if call_norm(call) == call_norm(self.mycall() or "-"):
+            raise ValueError("Der Node braucht eine andere SSID als das Packet-Terminal (%s)" % self.mycall())
+        if not os.path.exists(self.NODE_HELPER):
+            raise ValueError("Kein Node eingerichtet (install-raspi.sh --node ...)")
+        r = subprocess.run(["sudo", "-n", self.NODE_HELPER, call, alias], capture_output=True, text=True, timeout=60)
+        if r.returncode:
+            raise ValueError((r.stderr or r.stdout or "Fehler %d" % r.returncode).strip()[-300:])
+        Station._sys_at = 0.0
+        log("Node geaendert: %s (%s)" % (call, alias))
+        return {"call": call, "alias": alias}
 
     def set_pc_mode(self, on):
         self.pc_mode = on
@@ -901,8 +1012,11 @@ class Station:
                 pass
             try:
                 with open("/etc/bpq32.cfg", encoding="utf-8", errors="replace") as f:
-                    m = re.search(r"^NODECALL=(\S+)", f.read(), re.M)
+                    text = f.read()
+                    m = re.search(r"^NODECALL=(\S+)", text, re.M)
                     info["node_call"] = m.group(1) if m else None
+                    m = re.search(r"^NODEALIAS=(\S+)", text, re.M)
+                    info["node_alias"] = m.group(1) if m else None
             except OSError:
                 pass
             for dev in ("hamnet", "tun0", "wg0"):
@@ -944,6 +1058,10 @@ class Station:
             "mail": bool(self.cfg["mail"].get("smtp_host")),
             "hostname": socket.gethostname(),
             "sys": self.system_info(),
+            "flash": self.flash_info,
+            "flashing": self.flashing,
+            "fw_bundled": os.path.basename(self.bundled_firmware() or "") or None,
+            "node_edit": os.path.exists(self.NODE_HELPER),
         }
 
     # ---- actions from the browser
@@ -1176,6 +1294,13 @@ class Handler(BaseHTTPRequestHandler):
             return st.radio_settings_save(d.get("values") or {})
         if path == "/api/radio/channels":
             return {"saved": st.channels_save(d.get("changes") or {})}
+        if path == "/api/flash":
+            return st.flash(d.get("data"), bool(d.get("bundled")), d.get("name", ""))
+        if path == "/api/flash/cancel":
+            st.flash_cancel = True
+            return
+        if path == "/api/node":
+            return st.node_set(d.get("call"), d.get("alias"))
         if path == "/api/radio/reboot":
             return st.on_radio(lambda r: r.reboot())
         if path == "/api/disconnect":

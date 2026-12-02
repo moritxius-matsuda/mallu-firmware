@@ -557,7 +557,7 @@ und das Gateway funkt sie zurück.</p>
 nach 15 s ohne PC arbeitet das Gerät wieder normal. Test ohne Funk: <code>python tools/k5gate.py --test "WX Berlin"</code></p></div></div>
 <p><b>Raspberry Pi:</b> <code>sudo bash raspi/install-raspi.sh</code> macht einen Raspberry Pi zur festen Station mit Weboberfläche
 (<code>http://raspberrypi.local:8080</code>): Gateway, SMS, Packet-Terminal, Monitor, KISS-TNC, alle Einstellungen und Kanäle des
-Funkgeräts. Mit <code>--node</code> und <code>--vpn</code> kommt ein Benutzereinstieg (linbpq) mit Zugang ins HAMNET dazu. Pakete vom PC sendet das Funkgerät gebündelt in einem Durchgang; der Squelch muss ohne Signal
+Funkgeräts, <b>Flashen neuer Firmware</b> über dasselbe Kabel und Umbenennen des Nodes. Mit <code>--node</code> und <code>--vpn</code> kommt ein Benutzereinstieg (linbpq) mit Zugang ins HAMNET dazu. Pakete vom PC sendet das Funkgerät gebündelt in einem Durchgang; der Squelch muss ohne Signal
 geschlossen sein, sonst wartet es vor jedem Paket bis zu 3 s. Details: <code>raspi/README.md</code>.</p>
 <h2>Abrufen von Diensten</h2>
 <div class="fl">
