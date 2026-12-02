@@ -1,0 +1,7 @@
+# build output (make) - firmware.bin / firmware.packed.bin stay for flashing
+*.o
+*.d
+/firmware
+__pycache__/
+# local settings of the gateway (Telegram token, mail password ...)
+tools/k5gate.ini

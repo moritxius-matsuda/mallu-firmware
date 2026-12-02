@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 190" font-family="Arial, sans-serif" class="radio">
+  <g stroke="#000" stroke-width=".55" stroke-linejoin="round">
+    <!-- antenna, SMA nut -->
+    <rect x="43" y="2" width="11" height="40" rx="5" fill="#e6e6e6"/>
+    <path d="M45 8 H52 M45 14 H52 M45 20 H52" stroke-width=".3"/>
+    <rect x="40" y="39" width="17" height="9" rx="1" fill="#cfcfcf"/>
+    <!-- volume / power knob -->
+    <rect x="84" y="30" width="14" height="18" rx="2" fill="#d8d8d8"/>
+    <path d="M87 31 V47 M90 31 V47 M93 31 V47 M96 31 V47" stroke-width=".3"/>
+    <!-- flashlight -->
+    <rect x="63" y="42" width="12" height="6" rx="2" fill="#fff"/>
+    <!-- side keys (left) and accessory jack cover (right) -->
+    <rect x="30.5" y="82" width="5" height="26" rx="1.8" fill="#bdbdbd"/>
+    <rect x="30.5" y="112" width="5" height="9" rx="1.5" fill="#bdbdbd"/>
+    <rect x="30.5" y="124" width="5" height="9" rx="1.5" fill="#bdbdbd"/>
+    <rect x="104.5" y="88" width="4" height="17" rx="1.2" fill="#d0d0d0"/>
+    <!-- body -->
+    <rect x="35" y="48" width="70" height="138" rx="8" fill="#f2f2f2"/>
+    <rect x="38" y="51" width="64" height="132" rx="6" fill="none" stroke-width=".3"/>
+    <!-- speaker grille -->
+    <path d="M50 57 H90 M48 60 H92 M48 63 H92 M48 66 H92 M48 69 H92 M50 72 H90" stroke-width=".9" stroke="#666"/>
+    <!-- display -->
+    <rect x="41" y="76" width="58" height="33" rx="2" fill="#333"/>
+  </g>
+  <image href="../vorschau_main.png" x="43" y="78" width="54" height="28.6" preserveAspectRatio="none" style="filter:grayscale(1)"/>
+  <!-- keypad -->
+  <g font-weight="700" text-anchor="middle" stroke="#000" stroke-width=".45">
+    <g fill="#fff">
+      <rect x="42" y="114" width="12.5" height="13" rx="2"/><rect x="56.5" y="114" width="12.5" height="13" rx="2"/><rect x="71" y="114" width="12.5" height="13" rx="2"/><rect x="85.5" y="114" width="12.5" height="13" rx="2"/>
+      <rect x="42" y="130" width="12.5" height="13" rx="2"/><rect x="56.5" y="130" width="12.5" height="13" rx="2"/><rect x="71" y="130" width="12.5" height="13" rx="2"/><rect x="85.5" y="130" width="12.5" height="13" rx="2"/>
+      <rect x="42" y="146" width="12.5" height="13" rx="2"/><rect x="56.5" y="146" width="12.5" height="13" rx="2"/><rect x="71" y="146" width="12.5" height="13" rx="2"/><rect x="85.5" y="146" width="12.5" height="13" rx="2"/>
+      <rect x="42" y="162" width="12.5" height="13" rx="2"/><rect x="56.5" y="162" width="12.5" height="13" rx="2"/><rect x="71" y="162" width="12.5" height="13" rx="2"/><rect x="85.5" y="162" width="12.5" height="13" rx="2"/>
+    </g>
+    <g stroke="none" fill="#000" font-size="4.6">
+      <text x="48.25" y="122.6" font-size="3.4">MENU</text><text x="62.75" y="122.8">▲</text><text x="77.25" y="122.8">▼</text><text x="91.75" y="122.6" font-size="3.4">EXIT</text>
+      <text x="48.25" y="141">1</text><text x="62.75" y="141">2</text><text x="77.25" y="141">3</text><text x="91.75" y="141.6">*</text>
+      <text x="48.25" y="157">4</text><text x="62.75" y="157">5</text><text x="77.25" y="157">6</text><text x="91.75" y="157">0</text>
+      <text x="48.25" y="173">7</text><text x="62.75" y="173">8</text><text x="77.25" y="173">9</text><text x="91.75" y="173">F</text>
+    </g>
+    <g stroke="none" fill="#000" font-size="2.1" font-weight="400">
+      <text x="48.25" y="134">BAND</text><text x="62.75" y="134">A/B</text><text x="77.25" y="134">VFO MR</text><text x="91.75" y="134">SCAN</text>
+      <text x="48.25" y="150">FC</text><text x="62.75" y="150">NET</text><text x="77.25" y="150">H/M/L</text><text x="91.75" y="150">FM</text>
+      <text x="48.25" y="166">VOX</text><text x="62.75" y="166">R</text><text x="77.25" y="166">CALL</text><text x="91.75" y="166"># LOCK</text>
+    </g>
+  </g>
+  <!-- callouts -->
+  <g stroke="#000" stroke-width=".35" fill="none">
+    <path d="M17 20 H43"/><path d="M69 25 V42"/><path d="M114 34 H98"/><path d="M114 62 H92"/>
+    <path d="M114 80 H99"/><path d="M118 97 H108.5"/><path d="M114 120 H98"/><path d="M118 150 H98"/>
+    <path d="M17 95 H30.5"/><path d="M17 116.5 H30.5"/><path d="M17 128.5 H30.5"/>
+  </g>
+  <g font-size="4" font-weight="700" text-anchor="middle">
+    <g fill="#fff" stroke="#000" stroke-width=".45">
+      <circle cx="14" cy="20" r="3.3"/><circle cx="69" cy="21.5" r="3.3"/><circle cx="117.5" cy="34" r="3.3"/><circle cx="117.5" cy="62" r="3.3"/>
+      <circle cx="117.5" cy="80" r="3.3"/><circle cx="121.5" cy="97" r="3.3"/><circle cx="117.5" cy="120" r="3.3"/><circle cx="121.5" cy="150" r="3.3"/>
+      <circle cx="14" cy="95" r="3.3"/><circle cx="14" cy="116.5" r="3.3"/><circle cx="14" cy="128.5" r="3.3"/>
+    </g>
+    <text x="14" y="21.4">1</text><text x="69" y="22.9">2</text><text x="117.5" y="35.4">3</text><text x="117.5" y="63.4">4</text>
+    <text x="117.5" y="81.4">5</text><text x="121.5" y="98.4">6</text><text x="117.5" y="121.4">7</text><text x="121.5" y="151.4">8</text>
+    <text x="14" y="96.4">9</text><text x="14" y="117.9">10</text><text x="14" y="129.9">11</text>
+  </g>
+</svg>

@@ -1,0 +1,105 @@
+# mallu Gateway auf dem Raspberry Pi
+
+Der Pi wird zur festen Station für ein UV-K5 mit mallu Firmware. Er hängt per Programmierkabel am Funkgerät, und alles läuft über den Browser (Handy, Tablet, PC):
+
+| Reiter | Was geht |
+|---|---|
+| **Status** | Funkgerät, Rufzeichen, Firmware, gehörte Stationen, Protokoll; Gateway und PC-Link-Modus an/aus |
+| **Gateway** | Internet-Gateway für Funkstationen (WX, NEWS, WIKI, BAHN …), alle Dienste ohne Funk testen, lange Texte in Teilen senden |
+| **SMS** | SMS an andere Geräte mit mallu Firmware senden und empfangen, mit Zustellbestätigung |
+| **Packet-Radio** | AX.25-Terminal: **Connect** zu FlexNet-/BPQ-Knoten, Mailboxen, DX-Cluster (auch über Digipeater), UI-Baken |
+| **Funkgerät** | Alle Einstellungen, VFO A–D und die 200 Speicherkanäle über das Kabel lesen und schreiben (Firmware 1.8) |
+| **Monitor** | alle empfangenen und gesendeten Rahmen, AX.25 dekodiert |
+| **TNC** | Das Funkgerät als **KISS-TNC** für andere Programme: TCP-Port 8001 im ganzen Netz und `/run/mallu/kiss` für Linux (kissattach, linbpq) |
+| **Einstellungen** | `k5gate.ini` im Browser bearbeiten (Telegram, E-Mail, Passwort …) |
+
+## Installation
+
+Du brauchst einen Raspberry Pi 3 (oder 4/5/Zero 2) mit **Raspberry Pi OS** (Lite reicht) und Internet. Dann:
+
+1. Den Ordner `mallu-firmware` auf den Pi kopieren, z. B. per USB-Stick oder mit
+   `scp -r mallu-firmware pi@raspberrypi.local:`
+2. Auf dem Pi:
+   ```
+   cd mallu-firmware/raspi
+   sudo bash install-raspi.sh --password MEINPASSWORT
+   ```
+3. Funkgerät per Programmierkabel an einen USB-Port des Pi. Am Funkgerät:
+   - **Settings → SMS → My Call** = dein Rufzeichen
+   - **Settings → Internet → PC Link = ON**
+   - für Packet-Radio zusätzlich **TNC Mode = AX25** und die Packet-Frequenz einstellen
+4. Im Browser **`http://raspberrypi.local:8080`** öffnen. Benutzername beliebig, Passwort wie oben.
+
+Weitere Optionen:
+
+| Befehl | Wirkung |
+|---|---|
+| `sudo bash install-raspi.sh` | installieren oder aktualisieren (Einstellungen bleiben) |
+| `--password XYZ` | Passwort für die Weboberfläche |
+| `--http 80` | Weboberfläche auf Port 80 (dann reicht `http://raspberrypi.local`) |
+| `--ax25` | zusätzlich Linux-AX.25: Port `radio` per `kissattach` (für `call`, `axcall` …) |
+| `--node DO5LC-7` | **Benutzereinstieg:** linbpq-Node mit Mailbox am Funkgerät (dazu `--alias MALLU`, `--locator JO62QM`) |
+| `--link DB0XYZ-7@44.225.1.2` | HAMNET-Partnerknoten über AXUDP (Port 10093, `@ip:port` für andere), mehrfach möglich |
+| `--vpn hamnet.conf` | **HAMNET-VPN** einrichten: WireGuard-`.conf` oder OpenVPN-`.ovpn` von deinem HAMNET-Zugang |
+| `--uninstall` | alles entfernen (Einstellungen in `/etc/mallu` bleiben) |
+
+Das Skript macht Folgendes:
+- installiert `python3-serial`;
+- legt den Systembenutzer `mallu` an (Gruppe `dialout`);
+- kopiert das Programm nach `/opt/mallu` und legt `/etc/mallu/k5gate.ini` an;
+- richtet eine udev-Regel ein, damit das Kabel als `/dev/mallu-k5` erscheint (CH340, PL2303, CP210x, FTDI);
+- richtet den Dienst `mallu-web` ein, der beim Booten startet und nach Fehlern oder abgezogenem Kabel neu startet.
+
+## Im Betrieb
+
+```
+journalctl -u mallu-web -f          # Protokoll live
+sudo systemctl restart mallu-web    # Neustart
+sudo nano /etc/mallu/k5gate.ini     # Einstellungen (oder im Browser)
+```
+
+**Andere Programme als TNC:**
+- APRS-Programme (Xastir, YAAC, APRSIS32) und Direwolf-Clients (Pat, QtTermTCP): KISS über TCP, Host = Pi, Port 8001.
+- Linux: `sudo kissattach /run/mallu/kiss radio` (macht `--ax25` automatisch), dann `axcall radio DB0XYZ`.
+- Weboberfläche und Programme laufen gleichzeitig. Alle bekommen alles, was das Funkgerät empfängt.
+
+**Packet-Radio-Terminal:** Im Reiter *Packet-Radio* trägst du das Rufzeichen des Knotens ein (z. B. `DB0XYZ`, optional Digipeater) und klickst **Connect**. Danach tippst du Befehle wie am Knoten (`H`, `MH`, `C DB0ABC`, `Q`). Eingehende Connects auf dein Rufzeichen nimmt das Terminal ebenfalls an.
+
+Im Abschnitt `[web]` der ini kannst du außerdem einstellen:
+- `mycall`: Rufzeichen mit SSID, z. B. `DO5LC-7`;
+- `paclen`, `maxframe`, `t1`, `retries`: das AX.25-Verhalten.
+
+## Benutzereinstieg und HAMNET
+
+```
+sudo bash install-raspi.sh --node DO5LC-7 --alias MALLU --locator JO62QM \
+     --link DB0XYZ-7@44.225.1.2 --vpn ~/hamnet.conf
+```
+
+- **VPN:** Den HAMNET-Zugang (WireGuard- oder OpenVPN-Datei) bekommst du bei einem HAMNET-Sysop bzw. VPN-Anbieter in deiner
+  Gegend, das Rufzeichen wird dort geprüft. Der Installer richtet ihn als Dienst `wg-quick@hamnet` bzw.
+  `openvpn-client@hamnet` ein. Im Status-Reiter siehst du die HAMNET-Adresse (44.x.x.x).
+- **Node:** linbpq kommt aus dem Hibbian-Paketarchiv (Raspberry Pi OS bullseye/bookworm/trixie) und hängt per KISS-TCP
+  an der Weboberfläche. Andere Funkamateure connecten per Funk auf `DO5LC-7`, bekommen den Node-Prompt und erreichen
+  von dort Mailbox (`BBS`), Nachbarknoten (`N`) und über die AXUDP-Links Knoten im HAMNET (`C DB0XYZ-7`).
+- **Verwaltung:** BPQ-Weboberfläche `http://raspberrypi.local:8008`, Telnet Port 8010, Benutzer `sysop`, Passwort wie die
+  Weboberfläche (oder das beim Installieren angezeigte). Konfiguration: `/etc/bpq32.cfg`, danach `sudo systemctl restart linbpq`.
+- Node (`DO5LC-7`) und das Packet-Terminal der Weboberfläche (`DO5LC`) nutzen verschiedene SSIDs und stören sich nicht.
+
+## Node zuverlässig machen
+
+- **Squelch** so einstellen, dass er ohne Signal geschlossen ist. Bei offenem Squelch hält das Funkgerät den Kanal
+  für belegt und wartet vor jedem Paket bis zu 3 s.
+- **AFSK Baud** (Reiter Funkgerät) so wählen, dass die Gegenstation deine Pakete sauber dekodiert. **TX Delay** nur so hoch,
+  wie nötig, linbpq stellt ihn über `TXDELAY=` in `/etc/bpq32.cfg` ein (300 = 300 ms).
+- Die Firmware sendet ab 1.8 alle wartenden Pakete in **einem** Durchgang (TNC Mode K5 FSK und AX.25). Die Werte im Funk-Port von `/etc/bpq32.cfg`
+  (`FRACK=8000`, `RESPTIME=1000`, `MAXFRAME=3`, `PACLEN=120`) passen dazu. Bei sehr schlechter Verbindung `MAXFRAME=1`
+  und `PACLEN=80`.
+- Im Monitor sieht man Wiederholungen (gleiche N(S) mehrfach, `REJ`). Viele davon heißen: Pegel, Antenne oder AFSK prüfen.
+
+## Gut zu wissen
+
+- **Sicherheit:** Ohne Passwort kann jeder im Netz über dein Funkgerät senden. Bitte ein Passwort setzen. Den Pi nicht ohne VPN ins Internet freigeben, denn die Weboberfläche ist nicht verschlüsselt (HTTP).
+- **PC-Link-Modus:** Solange er an ist, kannst du am Funkgerät nur Frequenz und Leistung ändern, und das Gerät speichert keine SMS selbst, weil der Pi alles annimmt. Im Status-Reiter kannst du ihn ausschalten.
+- **Automatische Stationen** (Gateway, Digipeater, Mailbox-Zugang) unterliegen in Deutschland Regeln. Bitte selbst prüfen (BNetzA, DARC).
+- **Ohne Raspberry Pi** läuft die Weboberfläche auch unter Windows: `python tools/k5web.py --port COM5`, dann `http://localhost:8080`. Den seriellen KISS-Port gibt es dort nicht, KISS über TCP schon.

@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mallu firmware – Operating Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<!-- ================================================================ Cover -->
+<section class="cover">
+  <p class="logo">mallu<small>FIRMWARE</small></p>
+  <p class="cat">FM HANDHELD TRANSCEIVER 144/430 MHz<br>FIRMWARE FOR QUANSHENG UV-K5 (V1)<br>SMS · INTERNET · PACKET RADIO · POCSAG</p>
+  <p class="model">Version 1.7</p>
+  <div class="bar">Operating Manual</div>
+  <div class="radio"><!--RADIO-PLAIN--></div>
+  <div class="calls">DF5LC · OK8LC<br>December 2026</div>
+</section>
+
+<!-- ================================================================ Contents -->
+<h1 class="page" id="toc">Contents</h1>
+<!--TOC-->
+
+<!-- ================================================================ Introduction -->
+<h1 class="page r">Introduction</h1>
+<p>Thank you for choosing the <b>mallu firmware</b>. The mallu firmware is operating software written from scratch for the
+Quansheng UV-K5 handheld transceiver (hardware V1). It was developed by <b>DF5LC</b> and <b>OK8LC</b> for amateur radio and
+turns the UV-K5 into a small data transceiver.</p>
+<ul class="o">
+  <li>Receive from 18 to 1300 MHz in FM and AM, transmit on 144–146 MHz and 430–440 MHz in FM. <span class="ref" data-to="senden"></span></li>
+  <li>Four independent VFOs (A, B, C, D) with quad scan over all four. <span class="ref" data-to="vfo"></span></li>
+  <li>200 memory channels with names. Save with a single press of side key 2. <span class="ref" data-to="speichern"></span></li>
+  <li>SMS between radios running mallu firmware, with delivery confirmation. <span class="ref" data-to="sms"></span></li>
+  <li>Data through any FM repeater using DTMF tones. <span class="ref" data-to="dtmf"></span></li>
+  <li>Relaying over up to two digipeaters. <span class="ref" data-to="digi"></span></li>
+  <li>Internet services (weather, news, Wikipedia, trains, DX cluster and more) through a gateway radio on a PC. <span class="ref" data-to="internet"></span></li>
+  <li>AX.25 packet radio with AFSK 1200 baud, KISS TNC for FlexNet32 and PaxOn. <span class="ref" data-to="packet"></span></li>
+  <li>Receiving and sending POCSAG pager calls (DAPNET). <span class="ref" data-to="pager"></span></li>
+  <li>FM broadcast radio, VOX, frequency finder with CTCSS detection, flashlight. <span class="ref" data-to="praktisch"></span></li>
+  <li>Service mode with key test, display test and EEPROM viewer. <span class="ref" data-to="wartung"></span></li>
+</ul>
+<p>Please read this manual completely to get to know all functions of the mallu firmware.</p>
+
+<h2 id="symbole">About this manual</h2>
+<p>The following symbols and conventions are used in this manual:</p>
+<table>
+  <tr><th style="width:14mm">Symbol</th><th>Description</th></tr>
+  <tr><td class="c"><!--S-WARN--></td><td>Precautions and information you must read.</td></tr>
+  <tr><td class="c"><!--S-INFO--></td><td>Notes, tips and information you should read.</td></tr>
+  <tr><td class="c"><span class="ref"><i></i>12</span></td><td>Reference to the page with more information.</td></tr>
+  <tr><td class="c"><span class="key">MENU</span></td><td>Key on the radio.</td></tr>
+  <tr><td class="c"><span class="lcdtxt">RX ONLY</span></td><td>Indication on the display.</td></tr>
+</table>
+<ul>
+  <li>“<b>Press</b>” means a short press, “<b>press and hold</b>” means pressing for about 1 second.</li>
+  <li>“<span class="key">F</span> + <span class="key">7</span>” means: press <span class="key">F</span> (#) first, then <span class="key">7</span>.</li>
+  <li>Setting names are written as on the display, e.g. <b>My Call</b>.</li>
+</ul>
+
+<!-- ================================================================ Quick guide -->
+<h1 class="page">Quick Guide</h1>
+<div class="fl">
+  <div style="flex:none;width:44mm"><!--RADIO--></div>
+  <div>
+    <h3>Power on</h3>
+    <p>Turn the power/volume knob <span class="n">3</span> clockwise. The boot screen appears, then the main screen.</p>
+    <h3>Enter your callsign</h3>
+    <p><span class="key">MENU</span> → <span class="key">2</span> → group <b>SMS</b> → <b>My Call</b> → <span class="key">MENU</span>, type the callsign, <span class="key">MENU</span>. <span class="ref" data-to="rufzeichen"></span></p>
+    <h3>Volume</h3>
+    <p>Adjust with the knob <span class="n">3</span>.</p>
+  </div>
+</div>
+<h3>Setting a frequency</h3>
+<p>Type six digits, e.g. <span class="key">1</span><span class="key">4</span><span class="key">5</span><span class="key">5</span><span class="key">0</span><span class="key">0</span> for 145.500 MHz,
+or step with <span class="key">▲</span>/<span class="key">▼</span>. <span class="ref" data-to="frequenz"></span></p>
+<h3>Squelch</h3>
+<p>Settings → group <b>Audio</b> → <b>Squelch</b>, value 1–9. <span class="ref" data-to="rauschsperre"></span></p>
+<h3>Transmit / receive</h3>
+<p><b>Transmit:</b> press and hold the PTT switch <span class="n">9</span> and speak into the microphone.
+<b>Receive:</b> release PTT.</p>
+<h3>TX power</h3>
+<p>Press and hold <span class="key">6</span>: HIGH → MID → LOW. <span class="ref" data-to="leistung"></span></p>
+<h3>Saving a frequency to a channel</h3>
+<p>Press side key 2 <span class="n">11</span> → select channel → <span class="key">MENU</span> → name → <span class="key">MENU</span>. <span class="ref" data-to="speichern"></span></p>
+<h3>First SMS</h3>
+<p><span class="key">MENU</span> → <span class="key">1</span> → <b>Write SMS</b> → callsign → <span class="key">MENU</span> → text → <span class="key">MENU</span>. <span class="ref" data-to="sms"></span></p>
+
+<!-- ================================================================ Safety -->
+<h1 class="r" id="sicherheit">Safety Precautions (be sure to read)</h1>
+<div class="note"><!--I-WARN--><div class="tx">
+  <p><b>Before installing the firmware for the first time</b>, read the radio's memory (EEPROM) with CHIRP and keep the
+  file in a safe place. It contains your channels and the factory calibration of the radio. <span class="ref" data-to="chirp"></span></p>
+</div></div>
+<ul>
+  <li>Operate the radio only with a valid amateur radio licence and only on frequencies you are licensed for.</li>
+  <li>The mallu firmware transmits only on 144–146 MHz and 430–440 MHz. When the time-out timer (<b>TX Timeout</b>, default 120 s) expires, transmission stops automatically.</li>
+  <li>Do not hold the antenna close to your eyes or face while transmitting with high power.</li>
+  <li>Two radios right next to each other overload each other. For SMS and data keep at least 1–2 m apart and use LOW power.</li>
+  <li>Messages to persons without an amateur licence (Telegram, e-mail) are restricted in many countries.</li>
+  <li>Unattended stations (gateway, digipeater) may require a special permit. Run the gateway only while you are present.</li>
+  <li>Data is not encrypted. Never transmit passwords.</li>
+  <li>Many repeaters do not want data traffic. Follow the rules of the repeater operator.</li>
+</ul>
+<div class="note"><!--I-INFO--><div class="tx">
+  <p>Some functions have not yet been tested on all radios: AX.25 receive, POCSAG, DTMF data and channel saving.
+  The diagnostic functions help with problems. <span class="ref" data-to="diagnose"></span></p>
+</div></div>
+
+<h2>What you need</h2>
+<ul class="box">
+  <li>Quansheng UV-K5, hardware version V1 (DP32G030 processor)</li>
+  <li>USB programming cable with K plug</li>
+  <li>PC with the Chrome or Edge browser</li>
+  <li>Firmware file <code>firmware.packed.bin</code></li>
+  <li>for Internet and packet radio: a second UV-K5 with mallu firmware or FlexNet32/PaxOn, Python 3</li>
+</ul>
+
+<!-- ================================================================ Controls -->
+<h1 class="page" id="bedien">Controls and Connectors</h1>
+<figure style="width:72mm;margin:0 auto 2mm"><!--RADIO--></figure>
+<table class="parts">
+  <tr><td><span class="n">1</span></td><td><b>Antenna connector (SMA)</b><br>Screw the supplied antenna on clockwise.</td></tr>
+  <tr><td><span class="n">2</span></td><td><b>Flashlight</b><br>Press and hold side key 2 to switch it on and off. <span class="ref" data-to="taschenlampe"></span></td></tr>
+  <tr><td><span class="n">3</span></td><td><b>Power/volume knob</b><br>Turn clockwise to switch on and to increase the volume.</td></tr>
+  <tr><td><span class="n">4</span></td><td><b>Speaker</b></td></tr>
+  <tr><td><span class="n">5</span></td><td><b>Display</b><br>Shows frequencies, channels and the operating status. <span class="ref" data-to="display"></span></td></tr>
+  <tr><td><span class="n">6</span></td><td><b>Headset and programming cable jack</b> (K plug)<br>For headset and programming cable (firmware, CHIRP, gateway, KISS TNC).</td></tr>
+  <tr><td><span class="n">7</span></td><td><b><span class="key">MENU</span> <span class="key">▲</span> <span class="key">▼</span> <span class="key">EXIT</span></b><br>Open the start menu, change frequency/channel, select, back.</td></tr>
+  <tr><td><span class="n">8</span></td><td><b>Keypad</b><br>Short press = digit. Press and hold or <span class="key">F</span> + key = printed function. <span class="ref" data-to="tasten"></span></td></tr>
+  <tr><td><span class="n">9</span></td><td><b>PTT switch</b><br>Press and hold to transmit. Hold while switching on: bootloader for installing firmware.</td></tr>
+  <tr><td><span class="n">10</span></td><td><b>Side key 1</b><br>1750 Hz tone burst. Hold while switching on: service mode. <span class="ref" data-to="wartung"></span></td></tr>
+  <tr><td><span class="n">11</span></td><td><b>Side key 2</b><br>Press: save the frequency to a channel. Press and hold: flashlight. <span class="ref" data-to="speichern"></span></td></tr>
+</table>
+
+<h1 id="display">Display</h1>
+<figure style="margin-top:0"><!--DISPLAY--></figure>
+<table class="parts">
+  <tr><td><span class="n">1</span></td><td>VFO letter A–D. Inverted = active VFO (used for transmitting).</td></tr>
+  <tr><td><span class="n">2</span></td><td>Channel number (<span class="lcdtxt">CH012</span>) or <span class="lcdtxt">VFO</span>.</td></tr>
+  <tr><td><span class="n">3</span></td><td><span class="lcdtxt">RX</span> while receiving, <span class="lcdtxt">TX</span> while transmitting.</td></tr>
+  <tr><td><span class="n">4</span></td><td>Second VFO of the pair (A/B or C/D), small characters.</td></tr>
+  <tr><td><span class="n">5</span></td><td>Channel name, e.g. the repeater's callsign. In VFO mode the frequency is shown here in large digits.</td></tr>
+  <tr><td><span class="n">6</span></td><td>Frequency and offset (<span class="lcdtxt">-7.6</span> = repeater with −7.6 MHz).</td></tr>
+  <tr><td><span class="n">7</span></td><td>TX power and bandwidth. <span class="lcdtxt">RX ONLY</span> = transmitting not possible on this frequency.</td></tr>
+  <tr><td><span class="n">8</span></td><td>S-meter (S1–S9, +20, +40 dB).</td></tr>
+  <tr><td><span class="n">9</span></td><td>Signal strength in dBm and S units.</td></tr>
+  <tr><td><span class="n">10</span></td><td>Info line: squelch, TX frequency, CTCSS tone, <span class="lcdtxt">REV</span>.</td></tr>
+  <tr><td><span class="n">11</span></td><td>Envelope and number of unread SMS.</td></tr>
+  <tr><td><span class="n">12</span></td><td>Padlock: keypad locked.</td></tr>
+  <tr><td><span class="n">13</span></td><td>Battery voltage (or percent, see <b>Battery In</b>).</td></tr>
+  <tr><td><span class="n">14</span></td><td>Further indications at the bottom right – see table.</td></tr>
+</table>
+<table>
+  <tr><th>Indication</th><th>Meaning</th></tr>
+  <tr><td class="c lcdtxt">PC</td><td>PC Link on. Inverted: the gateway program on the PC is connected.</td></tr>
+  <tr><td class="c lcdtxt">DTMF</td><td>Data on this repeater channel is sent as DTMF tones. <span class="ref" data-to="dtmf"></span></td></tr>
+  <tr><td class="c lcdtxt">AX25</td><td>TNC mode AX.25 (packet radio). <span class="ref" data-to="packet"></span></td></tr>
+  <tr><td class="c lcdtxt">POC</td><td>Pager reception on this channel (439.9875 MHz). <span class="ref" data-to="pager"></span></td></tr>
+  <tr><td class="c lcdtxt">REV</td><td>Reverse: TX and RX frequency swapped.</td></tr>
+  <tr><td class="c lcdtxt">F-PRESS A KEY</td><td><span class="key">F</span> was pressed; now press the second key (<span class="key">EXIT</span> = cancel).</td></tr>
+</table>
+
+<h1 id="tasten">Key Functions</h1>
+<p>A short press on a number key enters a digit. When a key is <b>pressed and held</b>, or pressed after
+<span class="key">F</span>, the function printed on the key is carried out.</p>
+<table>
+  <tr><th>Key</th><th>press and hold / <span class="key">F</span> + key</th><th style="width:11mm">Page</th></tr>
+  <tr><td class="g">1 BAND</td><td>Next frequency band</td><td class="c"><span class="ref" data-to="band"></span></td></tr>
+  <tr><td class="g">2 A/B</td><td>VFO A → B → C → D</td><td class="c"><span class="ref" data-to="vfo"></span></td></tr>
+  <tr><td class="g">3 VFO MR</td><td>Switch VFO ↔ memory channel</td><td class="c"><span class="ref" data-to="abruf"></span></td></tr>
+  <tr><td class="g">4 FC</td><td>Frequency finder</td><td class="c"><span class="ref" data-to="fc"></span></td></tr>
+  <tr><td class="g">5</td><td>Internet menu</td><td class="c"><span class="ref" data-to="internet"></span></td></tr>
+  <tr><td class="g">6 H/M/L</td><td>TX power HIGH → MID → LOW</td><td class="c"><span class="ref" data-to="leistung"></span></td></tr>
+  <tr><td class="g">7 VOX</td><td>VOX on/off</td><td class="c"><span class="ref" data-to="vox"></span></td></tr>
+  <tr><td class="g">8 R</td><td>Hold: shift direction off → − → +. <span class="key">F</span> + <span class="key">8</span>: reverse</td><td class="c"><span class="ref" data-to="relais"></span></td></tr>
+  <tr><td class="g">9 CALL</td><td>Quick SMS</td><td class="c"><span class="ref" data-to="sms"></span></td></tr>
+  <tr><td class="g">0 FM</td><td>FM broadcast radio</td><td class="c"><span class="ref" data-to="fm"></span></td></tr>
+  <tr><td class="g">* SCAN</td><td>Scan; hold long: quad scan</td><td class="c"><span class="ref" data-to="scan"></span></td></tr>
+  <tr><td class="g">F (#)</td><td>Short: function key. Hold: keypad lock</td><td class="c"><span class="ref" data-to="sperre"></span></td></tr>
+  <tr><td class="g">▲ / ▼</td><td>Change frequency by one step / channel by one (hold = fast)</td><td class="c"><span class="ref" data-to="frequenz"></span></td></tr>
+  <tr><td class="g">MENU</td><td>Start menu: 1 SMS, 2 SETTINGS, 3 INTERNET</td><td class="c"><span class="ref" data-to="startmenu"></span></td></tr>
+  <tr><td class="g">EXIT</td><td>Switch within the VFO pair (A ↔ B, C ↔ D), cancel entry</td><td class="c"><span class="ref" data-to="vfo"></span></td></tr>
+</table>
+
+<!-- ================================================================ Preparation -->
+<h1 class="page r" id="vorbereitung">Preparation</h1>
+<h2 id="chirp">Backing up the memory with CHIRP</h2>
+<ol>
+  <li>Connect the programming cable to the radio and the PC, switch the radio on.</li>
+  <li>In CHIRP select <b>Radio → Download From Radio</b>, vendor <b>Quansheng</b>, model <b>UV-K5</b>.</li>
+  <li>Save the file as <code>.img</code>.</li>
+</ol>
+<div class="note"><!--I-INFO--><div class="tx"><p>With this file you can restore channels and calibration at any time.</p></div></div>
+
+<h2 id="flashen">Installing the firmware</h2>
+<ol>
+  <li>Switch the radio off.</li>
+  <li>Press and hold the <b>PTT switch</b> and switch the radio on. The backlight comes on, the display stays blank
+      (bootloader). Release PTT.</li>
+  <li>Connect the programming cable to the radio and the PC.</li>
+  <li>Open <code>egzumer.github.io/uvtools</code> in the browser and choose <b>Firmware flasher</b>.</li>
+  <li>Select <code>firmware.packed.bin</code>, click <b>Flash</b> and choose the COM port.</li>
+  <li>After flashing, the radio restarts and shows the boot screen.</li>
+</ol>
+<div class="fl">
+  <figure><img class="lcd s" src="../vorschau_start.png"><figcaption>Boot screen</figcaption></figure>
+  <div class="note" style="margin:0"><!--I-WARN--><div class="tx">
+    <p>Do not unplug the cable or switch the radio off while flashing.</p>
+    <p>The mallu firmware never overwrites the calibration data.</p>
+  </div></div>
+</div>
+
+<h2>Returning to the original firmware</h2>
+<p>Install the original firmware the same way. The memory channels are kept. The mallu firmware uses memory areas in which
+the original firmware stores DTMF contacts, the FM station list and the welcome text. Enter these again afterwards.</p>
+
+<!-- ================================================================ Operation -->
+<h1 id="betrieb">Operation</h1>
+<h2>Switching the radio on</h2>
+<p>Turn the power/volume knob clockwise. The boot screen with your callsign and the version number appears
+(can be switched off with <b>Boot Screen</b>), then the main screen. To switch off, turn the knob fully counter-clockwise.</p>
+
+<h2 id="rufzeichen">Entering your callsign</h2>
+<p>Your callsign is needed for SMS, Internet and packet radio.</p>
+<ol>
+  <li>Press <span class="key">MENU</span>, then <span class="key">2</span> (SETTINGS).</li>
+  <li>Select the group <b>SMS</b> with <span class="key">▼</span>, press <span class="key">MENU</span>.</li>
+  <li>Select <b>My Call</b> and press <span class="key">MENU</span> twice.</li>
+  <li>Type the callsign (up to 7 characters, entry as for SMS <span class="ref" data-to="texteingabe"></span>), confirm with <span class="key">MENU</span>.</li>
+  <li>Press <span class="key">EXIT</span> to return to the main screen. The setting is saved.</li>
+</ol>
+
+<h2>Adjusting the volume</h2>
+<p>Turn the power/volume knob. The base volume can also be adjusted in Settings → Audio → <b>Volume</b> (1–10).</p>
+
+<h2 id="rauschsperre">Adjusting the squelch</h2>
+<p>The squelch mutes the speaker while no signal is received.</p>
+<ol>
+  <li>Settings → group <b>Audio</b> → <b>Squelch</b>.</li>
+  <li>Choose a value with <span class="key">▲</span>/<span class="key">▼</span>: <b>OPEN</b> (always open) or 1–9.</li>
+</ol>
+<div class="note"><!--I-INFO--><div class="tx"><p>As with the original firmware, the squelch opens only with a signal <b>and</b> low noise
+(factory calibration). Default: 3.</p></div></div>
+
+<h2 id="band">Selecting a frequency band</h2>
+<p>Press and hold <span class="key">1</span> (or <span class="key">F</span> + <span class="key">1</span>). Each band remembers the last frequency used.</p>
+<table>
+  <tr><th>18–50</th><th>50–76</th><th>76–108</th><th>Airband (AM)</th><th>2 m</th></tr>
+  <tr><td class="c">MHz</td><td class="c">MHz</td><td class="c">MHz</td><td class="c">108–137 MHz</td><td class="c">144–146 MHz</td></tr>
+  <tr><th>174–350</th><th>350–400</th><th>70 cm</th><th colspan="2">470–1300</th></tr>
+  <tr><td class="c">MHz</td><td class="c">MHz</td><td class="c">430–440 MHz</td><td class="c" colspan="2">MHz</td></tr>
+</table>
+
+<h2 id="frequenz">Setting the frequency</h2>
+<h3>With the arrow keys</h3>
+<p><span class="key">▲</span>/<span class="key">▼</span> changes the frequency by one step. Press and hold = fast.</p>
+<h3>With the number keys</h3>
+<p>Type the frequency with six digits: <code>145500</code> = 145.500 MHz, <code>439175</code> = 439.175 MHz.
+<span class="key">EXIT</span> cancels the entry.</p>
+<h3>Changing the frequency step</h3>
+<p>Settings → group <b>Radio</b> → <b>Step</b>: 2.5 to 100 kHz.</p>
+
+<h2 id="senden">Transmitting</h2>
+<ol>
+  <li>Press and hold the PTT switch. <span class="lcdtxt">TX</span> appears on the display, the LED lights red.</li>
+  <li>Speak into the microphone from a distance of about 5 cm.</li>
+  <li>Release PTT to receive again.</li>
+</ol>
+<div class="note"><!--I-WARN--><div class="tx">
+  <p>The radio transmits only on 144–146 MHz and 430–440 MHz in FM. On other frequencies
+  <span class="lcdtxt">TX NOT ALLOWED HERE</span> appears and the display shows <span class="lcdtxt">RX ONLY</span>.</p>
+  <p>With <b>TX Lock = ON</b> transmitting is disabled completely, with <b>Busy Lock = ON</b> on busy channels.</p>
+</div></div>
+
+<h2 id="leistung">Changing the TX power</h2>
+<p>Press and hold <span class="key">6</span> (or <span class="key">F</span> + <span class="key">6</span>): <b>HIGH</b> → <b>MID</b> → <b>LOW</b>. The setting is shown on the display.</p>
+
+<h2 id="sperre">Keypad lock</h2>
+<p>Press and hold <span class="key">F</span> (#) to lock the keys, press and hold again to unlock. PTT still works.
+Settings → System → <b>Key Lock</b> sets an automatic lock after 15, 30 or 60 s.</p>
+
+<!-- ================================================================ Repeater -->
+<h1 id="relais">Repeater Operation</h1>
+<p>Repeaters transmit on a different frequency than they receive. The difference is called offset
+(2 m: 0.6 MHz, 70 cm: 7.6 MHz).</p>
+<ol>
+  <li>Set the output frequency of the repeater.</li>
+  <li>Press and hold <span class="key">8</span>: shift direction <b>off → − → +</b>. If no offset is set, 0.6 MHz (2 m) or 7.6 MHz (70 cm) is used automatically.</li>
+  <li>If the repeater needs a CTCSS tone: Settings → <b>Repeater</b> → <b>CTCSS TX</b> (67.0–254.1 Hz).</li>
+  <li>For repeaters with tone burst access: side key 1 sends the 1750 Hz tone. Its length is set in <b>1750 Burst</b>.</li>
+</ol>
+<h3>Reverse</h3>
+<p><span class="key">F</span> + <span class="key">8</span> swaps TX and RX frequency to listen to the repeater input. The display shows <span class="lcdtxt">REV</span>.</p>
+<h3>Custom offset</h3>
+<p>Settings → <b>Repeater</b> → <b>TX Offset</b>: in 100 kHz steps with <span class="key">▲</span>/<span class="key">▼</span> or six digits (<code>007600</code> = 7.6 MHz).</p>
+
+<!-- ================================================================ VFO -->
+<h1 id="vfo">The Four VFOs</h1>
+<p>The mallu firmware has four VFOs: <b>A, B, C</b> and <b>D</b>. One pair is shown at a time, A/B or C/D.</p>
+<ul>
+  <li><span class="key">EXIT</span> switches within the pair (A ↔ B, C ↔ D).</li>
+  <li>Press and hold <span class="key">2</span> to step A → B → C → D.</li>
+  <li>Each VFO can be a free frequency or a memory channel.</li>
+  <li>Defaults: VFO C = 144.800 MHz (APRS), VFO D = 439.9875 MHz (pager).</li>
+</ul>
+
+<!-- ================================================================ Memory -->
+<h1 class="page r" id="speicher">Memory Operation</h1>
+<p>The mallu firmware has <b>200 memory channels</b> with a name of up to 10 characters. Stored are frequency, offset and
+direction, CTCSS tone, TX power, bandwidth, modulation and reverse. The channels use the format of the original firmware
+and can be read and edited with CHIRP.</p>
+
+<h2 id="speichern">Saving to a channel</h2>
+<div class="fl">
+  <div>
+    <ol>
+      <li>On the main screen set the desired frequency (with offset, tone etc.).</li>
+      <li>Press <b>side key 2</b>.<br>The VFO is shown on the left, the target channel on the right. The <b>first free channel</b> is suggested
+          (if 1–5 are used: <span class="lcdtxt">CH006</span>).</li>
+      <li><span class="key">▲</span>/<span class="key">▼</span> selects another channel. Used channels show
+          name, frequency and <span class="lcdtxt">OVERWRITE</span>.</li>
+      <li>Press <span class="key">MENU</span>. (<span class="key">EXIT</span> = cancel, nothing is saved.)</li>
+    </ol>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_kanal_speichern.png"><figcaption>Selecting the channel</figcaption></figure>
+</div>
+<div class="fl">
+  <div>
+    <ol start="5">
+      <li>Enter a name, e.g. the repeater's callsign (up to 10 characters, <span class="key">*</span> deletes). <span class="ref" data-to="texteingabe"></span></li>
+      <li>Press <span class="key">MENU</span>: the channel is saved <b>with the name</b>.<br>
+          Press <span class="key">EXIT</span>: the channel is saved <b>without a name</b>.</li>
+    </ol>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_kanal_name.png"><figcaption>Entering the name</figcaption></figure>
+</div>
+<div class="note"><!--I-INFO--><div class="tx"><p>When overwriting a channel, its previous name is already filled in.</p></div></div>
+
+<h2 id="abruf">Recalling a memory channel</h2>
+<ol>
+  <li>Press and hold <span class="key">3</span> (or <span class="key">F</span> + <span class="key">3</span>): the VFO switches to channel mode.</li>
+  <li>Select the channel with <span class="key">▲</span>/<span class="key">▼</span> or type the channel number with three digits (<code>012</code>).</li>
+  <li>Press and hold <span class="key">3</span> again: back to VFO mode.</li>
+</ol>
+
+<h2 id="kanal-edit">Editing and deleting channels</h2>
+<p>Every channel can be edited later in <b>Settings → Channel</b>.</p>
+<div class="fl">
+  <div>
+    <ol>
+      <li><b>Channel</b>: select channel 1–200 with <span class="key">▲</span>/<span class="key">▼</span>. A free channel starts as a copy of the active VFO.</li>
+      <li>Select the item and press <span class="key">MENU</span> to move to the right column.</li>
+      <li>Change the value. Every change is saved at once.</li>
+    </ol>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_settings_kanal.png"><figcaption>Settings → Channel</figcaption></figure>
+</div>
+<table>
+  <tr><th>Item</th><th>Values / operation</th></tr>
+  <tr><td class="g">Channel</td><td>1–200</td></tr>
+  <tr><td class="g">Name</td><td><span class="key">MENU</span> = edit, up to 10 characters</td></tr>
+  <tr><td class="g">Frequency</td><td>six digits (<code>439175</code>) or <span class="key">▲</span>/<span class="key">▼</span></td></tr>
+  <tr><td class="g">TX Offset</td><td>offset, e.g. 7.600 MHz</td></tr>
+  <tr><td class="g">Offset Dir</td><td>OFF / + / −</td></tr>
+  <tr><td class="g">CTCSS TX</td><td>OFF, 67.0–254.1 Hz</td></tr>
+  <tr><td class="g">TX Power</td><td>LOW / MID / HIGH</td></tr>
+  <tr><td class="g">Bandwidth</td><td>WIDE 25K / NARR 12.5K</td></tr>
+  <tr><td class="g">Modulation</td><td>FM / AM</td></tr>
+  <tr><td class="g">Delete</td><td>press <span class="key">MENU</span> twice: delete the channel</td></tr>
+</table>
+<div class="note"><!--I-INFO--><div class="tx"><p>If the radio is currently on the edited channel, the change applies immediately.</p></div></div>
+
+<!-- ================================================================ Scan -->
+<h1 id="scan">Scanning Functions</h1>
+<h2>Scan</h2>
+<ol>
+  <li>Press and hold <span class="key">*</span> (or <span class="key">F</span> + <span class="key">*</span>).<br>
+      In VFO mode the scan runs through the current band, in channel mode through the used channels.</li>
+  <li>The scan stops on a signal and resumes 3 seconds after the signal ends.</li>
+  <li><span class="key">▲</span>/<span class="key">▼</span> changes direction, any other key stops the scan.</li>
+</ol>
+<h2 id="quad">Quad scan</h2>
+<p>Press and hold <span class="key">*</span> longer: the radio listens to VFO A, B, C and D in turn, e.g. two 2 m and two 70 cm frequencies.
+On a signal it stays for 3 seconds.</p>
+<ul>
+  <li><span class="key">▲</span>/<span class="key">▼</span>: stay on the VFO where something was <b>received last</b>.</li>
+  <li>Any other key: stop scanning, back to the VFO you started from.</li>
+</ul>
+<h2 id="fc">Frequency finder (FC)</h2>
+<div class="fl">
+  <div>
+    <p>Finds the frequency and CTCSS tone of another radio nearby.</p>
+    <ol>
+      <li>Press and hold <span class="key">4</span> (or <span class="key">F</span> + <span class="key">4</span>).</li>
+      <li>Let the other radio transmit less than 1 m away.</li>
+      <li>Frequency and tone are shown. <span class="key">MENU</span> copies them into the active VFO, <span class="key">EXIT</span> cancels.</li>
+    </ol>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_fc.png"><figcaption>Frequency finder</figcaption></figure>
+</div>
+
+<!-- ================================================================ Convenience -->
+<h1 id="praktisch">Convenience Functions</h1>
+<h2 id="fm">FM broadcast radio</h2>
+<div class="fl">
+  <div>
+    <ol>
+      <li>Press and hold <span class="key">0</span> (or <span class="key">F</span> + <span class="key">0</span>).</li>
+      <li><span class="key">▲</span>/<span class="key">▼</span>: 0.1 MHz (hold = fast). <span class="key">*</span>: seek the next station.<br>
+          Digits: <code>995</code> = 99.5 MHz, <code>1027</code> = 102.7 MHz.</li>
+      <li><span class="key">EXIT</span>: back. <span class="key">PTT</span> ends the broadcast radio and transmits.</li>
+    </ol>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_fm.png"><figcaption>FM radio</figcaption></figure>
+</div>
+<div class="note"><!--I-INFO--><div class="tx"><p>When a signal appears on the amateur channel, the broadcast is interrupted and you hear the station. SMS are still received.</p></div></div>
+
+<h2 id="vox">VOX</h2>
+<p>With VOX the radio transmits without PTT as soon as you speak; 1 second after you stop it receives again.</p>
+<ol>
+  <li>Press and hold <span class="key">7</span> (or <span class="key">F</span> + <span class="key">7</span>) to switch VOX on and off.</li>
+  <li>Set the sensitivity in Settings → Audio → <b>VOX</b> (1 = most sensitive).</li>
+</ol>
+<p>VOX is off during reception, scanning, FM radio and data transmissions. A headset is recommended.</p>
+
+<h2>Other functions</h2>
+<table>
+  <tr><th>Function</th><th>Operation</th></tr>
+  <tr><td class="g" id="taschenlampe">Flashlight</td><td>Press and hold side key 2 (in menus: short press)</td></tr>
+  <tr><td class="g">1750 Hz tone</td><td>Side key 1; length in Repeater → <b>1750 Burst</b></td></tr>
+  <tr><td class="g">Roger beep</td><td>Radio → <b>Roger Beep</b>: tone at the end of each transmission</td></tr>
+  <tr><td class="g">Backlight</td><td>Display → <b>Brightness</b>, <b>Light Off</b>, <b>Light on RX</b></td></tr>
+</table>
+
+<!-- ================================================================ Start menu / SMS -->
+<h1 class="page r" id="startmenu">The Start Menu</h1>
+<div class="fl">
+  <div>
+    <p><span class="key">MENU</span> on the main screen opens the start menu with three tiles:
+    <b>1 SMS</b>, <b>2 SETTINGS</b>, <b>3 INTERNET</b>.</p>
+    <ul>
+      <li><span class="key">▲</span>/<span class="key">▼</span> selects, <span class="key">MENU</span> opens, or press <span class="key">1</span>–<span class="key">3</span> directly.</li>
+      <li>The SMS tile shows the number of unread messages.</li>
+    </ul>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_menu.png"><figcaption>Start menu</figcaption></figure>
+</div>
+<div class="note"><!--I-INFO--><div class="tx"><p>If an SMS or an Internet answer arrives while a menu is open, a pop-up appears:
+<span class="key">MENU</span> = read, <span class="key">EXIT</span> = later.</p></div></div>
+
+<h1 id="sms">SMS</h1>
+<p>Short messages of up to 49 characters are exchanged between radios running mallu firmware. On simplex an SMS takes
+about 0.5 s (FSK 1200 baud); on repeater channels DTMF tones are used. <span class="ref" data-to="dtmf"></span></p>
+<h2 id="sms-schreiben">Writing an SMS</h2>
+<div class="fl">
+  <div>
+    <ol>
+      <li><span class="key">MENU</span> → <span class="key">1</span> → <b>Write SMS</b> (or press and hold <span class="key">9</span>).</li>
+      <li><b>TO</b>: type a callsign or select with <span class="key">▲</span>/<span class="key">▼</span>
+          (<b>ALL</b> = everybody, recently used callsigns). <span class="key">MENU</span>.</li>
+      <li><b>VIA1 / VIA2</b>: leave empty for direct transmission, otherwise digipeater or gateway. <span class="key">MENU</span>.</li>
+      <li>Enter the text. <span class="key">MENU</span> sends.</li>
+    </ol>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_sms_schreiben.png"><figcaption>Entering text</figcaption></figure>
+</div>
+<h2 id="texteingabe">Text entry</h2>
+<table>
+  <tr><th>Key</th><th>Function</th></tr>
+  <tr><td class="g">2 – 9</td><td>Letters as on a mobile phone: press repeatedly (<span class="key">2</span> = A, B, C, 2). After 1 s the character is fixed.</td></tr>
+  <tr><td class="g">0 / 1</td><td>Space / punctuation <code>. , ? ! - : / @ '</code></td></tr>
+  <tr><td class="g">#</td><td>Switch ABC / abc / 123 (shown top right)</td></tr>
+  <tr><td class="g">*</td><td>Delete the last character</td></tr>
+  <tr><td class="g">▲ / ▼</td><td>Ready-made texts (“QRV?”, “QSL, 73!” …) or suggestions</td></tr>
+</table>
+<p class="small">Length: 49 characters direct, 40 through a gateway, 36 with one and 31 with two digipeaters.</p>
+
+<h2>Reading SMS</h2>
+<div class="fl">
+  <div>
+    <p><span class="key">MENU</span> → <span class="key">1</span> → <b>Inbox</b>. Marks in the lists:
+    <code>*</code> unread, <code>&gt;</code> sending, <code>+</code> delivered, <code>!</code> not delivered.</p>
+    <p><span class="key">▲</span>/<span class="key">▼</span>: next message. <span class="key">MENU</span>: reply.
+    <span class="key">*</span> twice: delete. <b>Delete All</b> deletes everything (<span class="key">MENU</span> twice).</p>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_sms_lesen.png"><figcaption>Reading an SMS</figcaption></figure>
+</div>
+<h2>Delivery</h2>
+<ul>
+  <li>The receiving radio confirms the SMS automatically (<b>Auto ACK</b>). Without confirmation the SMS is repeated
+      (<b>Retries</b>), then <span class="lcdtxt">SMS NOT DELIVERED</span> appears.</li>
+  <li>If the channel is busy, the radio waits up to 15 seconds.</li>
+  <li>SMS to <b>ALL</b> are not confirmed.</li>
+  <li>The last 20 SMS stay in memory, the last 6 also after switching off.</li>
+</ul>
+
+<h1 id="dtmf">Data through Repeaters (DTMF)</h1>
+<p>FM repeaters do not pass the fast FSK signals. On <b>repeater channels</b> (offset + or −, reverse off) the mallu firmware
+therefore sends SMS, acknowledgements and KISS packets automatically as <b>DTMF tones</b>. The display shows <span class="lcdtxt">DTMF</span>.</p>
+<ol>
+  <li>Set both radios to the same repeater channel (offset, CTCSS tone if needed).</li>
+  <li>Write and send the SMS as usual.</li>
+</ol>
+<table>
+  <tr><th>Setting (group SMS)</th><th>Description</th></tr>
+  <tr><td class="g">Rptr Data</td><td>DTMF (default) or FSK on repeater channels</td></tr>
+  <tr><td class="g">DTMF Speed</td><td>FAST 50/40 ms, NORMAL 70/60 ms, SLOW 100/100 ms (tone/pause per digit)</td></tr>
+  <tr><td class="g">Rptr Delay</td><td>Wait after keying until the repeater has opened (300–1500 ms)</td></tr>
+</table>
+<div class="note"><!--I-INFO--><div class="tx">
+  <p>At NORMAL a 20-character SMS takes about 11 s, the acknowledgement about 6 s.</p>
+  <p>If nothing arrives: choose <b>DTMF Speed = SLOW</b> and increase <b>Rptr Delay</b>.</p>
+</div></div>
+
+<h1 id="digi">Digipeater</h1>
+<p>If two stations cannot hear each other directly, other radios with mallu firmware relay the SMS:</p>
+<p class="center"><code>you → VIA1 (e.g. DB0ABC) → VIA2 (e.g. DB0DEF) → recipient</code></p>
+<ol>
+  <li>On the digipeater: Settings → SMS → <b>Digi = ON</b> and its own callsign (<b>My Call</b>).</li>
+  <li>When writing the SMS, enter <b>VIA1</b> and, if needed, <b>VIA2</b>.</li>
+  <li>Each hop is confirmed separately. <span class="lcdtxt">DELIVERED</span> means: arrived at the first digipeater.</li>
+  <li>The recipient sees <code>[DB0ABC,DB0DEF] text</code>. A reply automatically takes the same path back.</li>
+</ol>
+<div class="note"><!--I-INFO--><div class="tx"><p>With <b>Digi = ON</b> the radio also repeats AX.25 packets whose path has its callsign
+(also with SSID, e.g. <code>DO5LC-1</code>) as the next digipeater. APRS aliases such as WIDE1-1 are not handled.</p></div></div>
+
+<h1 id="pager">Pager (POCSAG)</h1>
+<h2>Receiving pager calls</h2>
+<ol>
+  <li>Settings → <b>Pager</b>: <b>Pager = ON</b>, <b>RIC 1</b> (and <b>RIC 2</b> if needed) = your pager address, e.g. from DAPNET.</li>
+  <li>Set the channel to 439.9875 MHz with bandwidth NARR (VFO D is preset like this). The display shows <span class="lcdtxt">POC</span>.</li>
+  <li>Calls to your RIC appear as SMS in the inbox; the sender is the RIC.</li>
+</ol>
+<h2>Sending pager calls</h2>
+<ol>
+  <li>Select a channel on which you may transmit.</li>
+  <li><b>Write SMS</b>, enter the RIC as digits at <b>TO</b> (1–7 digits). Text up to 40 characters.</li>
+  <li><span class="key">MENU</span>: <span class="lcdtxt">PAGING...</span>, then <span class="lcdtxt">PAGE SENT</span>.</li>
+</ol>
+<div class="note"><!--I-INFO--><div class="tx"><p>If receiving or sending does not work, try <b>Pager Var</b> 1 to 4 (bit order/polarity).
+Follow the DAPNET rules.</p></div></div>
+
+<!-- ================================================================ Internet -->
+<h1 class="page r" id="internet">Internet through a Gateway</h1>
+<p>A second radio with mallu firmware is connected as a <b>gateway</b> to a PC via the programming cable; the PC runs
+<code>tools/k5gate.py</code>. Your handheld sends a request, the PC fetches the answer from the Internet,
+and the gateway transmits it back.</p>
+<p class="center"><code>handheld ⇄ radio ⇄ gateway ⇄ cable ⇄ PC ⇄ Internet</code></p>
+<h2>Setting up the gateway</h2>
+<ol>
+  <li>On the gateway enter its own <b>My Call</b> and choose Settings → Internet → <b>PC Link = ON</b>.</li>
+  <li>Install Python 3 on the PC, then <code>pip install pyserial</code> and <code>python tools/k5gate.py COM5</code> (COM port from Device Manager).</li>
+  <li>The first start creates <code>k5gate.ini</code>: permitted callsigns (<code>allowed</code>), weather location, Telegram, e-mail, HamQTH.</li>
+</ol>
+<div class="note"><!--I-INFO--><div class="tx"><p>While the program runs, only frequency and TX power can be changed on the gateway. Ctrl+C ends the program;
+15 s without the PC the radio works normally again. Test without radio: <code>python tools/k5gate.py --test "WX Berlin"</code></p></div></div>
+<p><b>Raspberry Pi:</b> <code>sudo bash raspi/install-raspi.sh</code> turns a Raspberry Pi into a fixed station with a web interface
+(<code>http://raspberrypi.local:8080</code>): gateway, SMS, packet terminal, monitor, KISS TNC, all settings and memory channels of
+the radio. <code>--node</code> and <code>--vpn</code> add a user access node (linbpq) with access to HAMNET. The radio sends frames from the PC together in one transmission; keep the squelch closed without a signal,
+otherwise it waits up to 3 s before each frame. Details: <code>raspi/README.md</code>.</p>
+<h2>Using the services</h2>
+<div class="fl">
+  <div>
+    <ol>
+      <li>Settings → Internet → <b>Gateway</b> = callsign of the gateway.</li>
+      <li><span class="key">MENU</span> → <span class="key">3</span> (or press and hold <span class="key">5</span>).</li>
+      <li>Select group and service, enter a search term if needed, <span class="key">MENU</span>.</li>
+      <li><span class="lcdtxt">GATEWAY GOT IT</span>, then <span class="lcdtxt">RECEIVING PART 2 OF 5</span>. When all parts are in, the answer appears; <span class="key">▲</span>/<span class="key">▼</span> scrolls.</li>
+    </ol>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_net_antwort.png"><figcaption>Answer</figcaption></figure>
+</div>
+<table>
+  <tr><th>Group</th><th>Services</th></tr>
+  <tr><td class="g">1 Info</td><td>Weather, News, Wikipedia, Time, Sun + Moon, Train Times, Holidays</td></tr>
+  <tr><td class="g">2 Network</td><td>Ping, Traceroute, DNS Lookup, Whois, Website Check, Port Check, Gateway IP</td></tr>
+  <tr><td class="g">3 Ham Radio</td><td>Band Cond., DX Cluster, Callsign, QTH Locator</td></tr>
+  <tr><td class="g">4 Tools</td><td>Calculator, Currency (<code>100 USD EUR</code>), Crypto</td></tr>
+  <tr><td class="g">5 Messages</td><td>Telegram, E-Mail</td></tr>
+  <tr><td class="g">6 Help / 7 Last Answer</td><td>List of commands / show the last answer again</td></tr>
+</table>
+<ul>
+  <li>The length of the answer is limited with <b>Max Parts</b> (1–20 parts of 49 characters).</li>
+  <li>While waiting, the radio is locked (PTT too). <span class="key">EXIT</span> → <span class="lcdtxt">CANCEL REQUEST?</span> → <span class="key">MENU</span> cancels.</li>
+  <li>Entered as <b>VIA1</b>, the gateway also forwards SMS to other stations.</li>
+</ul>
+
+<!-- ================================================================ Packet -->
+<h1 id="packet">Packet Radio (AX.25)</h1>
+<p>With <b>TNC Mode = AX.25</b> the radio sends and receives AX.25 packet radio with <b>AFSK 1200 baud</b>
+(Bell 202, tones 1200/2200 Hz). On the programming cable it works as a <b>KISS TNC</b> for FlexNet32, PaxOn or APRS software.
+The display shows <span class="lcdtxt">AX25</span>.</p>
+<div class="note"><!--I-WARN--><div class="tx"><p>Receiving uses the AFSK receiver of the RF chip, which synchronises on the flags at the start of each
+transmission, and has not yet been tested on all radios. In AX.25 mode no SMS are received.</p></div></div>
+<h2>Receive test with APRS</h2>
+<ol>
+  <li>VFO on <b>144.800 MHz</b>, offset off.</li>
+  <li>Settings → Internet → <b>TNC Mode = AX.25 V1</b>.</li>
+  <li>Wait a few minutes, then look at Settings → System → <b>AX25 Heard</b>: e.g. <code>DB0ABC-10 5/2</code> = last station, good/bad packets.</li>
+  <li>If no flags are detected (<b>Data RX</b>: <code>S0</code>), choose <b>AX.25 V2</b> (other polarity).</li>
+</ol>
+<h2>Operation with FlexNet32 and PaxOn</h2>
+<ol>
+  <li>TNC Mode = the working variant, <b>PC Link = ON</b>. Do not start k5gate.py.</li>
+  <li>In FlexNet32 set up a KISS port on the cable's COM port: <b>38400 baud</b>, KISS or SMACK (detected automatically).</li>
+  <li><b>TxDelay ≈ 30</b> (300 ms), <b>MaxFrame 1–2</b>, <b>PacLen ≤ 200</b>.</li>
+  <li>Start PaxOn and open the monitor, then connect on your node's packet frequency.</li>
+</ol>
+<h2 id="afsk">Checking and adjusting the AFSK speed</h2>
+<div class="fl">
+  <div>
+    <p>The transmit speed is set to 1200 baud. If the other station cannot decode your transmission, check it with a test packet:</p>
+    <ol>
+      <li>TNC Mode = AX.25 V1 or V2, your callsign entered.</li>
+      <li>Settings → System → <b>Data Test</b>, press <span class="key">▲</span>.<br>The radio sends a UI packet to <code>TEST</code> with the text <code>mallu</code>.</li>
+      <li>Check the packet in the FlexNet/PaxOn monitor of a second station or with a decoder on a PC (e.g. Direwolf).</li>
+    </ol>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_settings_internet.png"><figcaption>AFSK Baud</figcaption></figure>
+</div>
+<p>If the packet is not decoded or only with errors, change the speed in Settings → Internet → <b>AFSK Baud</b> in steps of
+12 baud (1080–1320 baud) and repeat the test. If the transmission sounds too fast, choose a lower value. The default is <b>1200 BD</b>.</p>
+<div class="note"><!--I-INFO--><div class="tx"><p>AFSK 1200 baud is the slowest common packet speed. 9600 baud packet (G3RUH) is 8 times faster and
+needs direct access to the modulator, which the UV-K5 does not have.</p></div></div>
+<h2>K5 FSK</h2>
+<p>With <b>TNC Mode = K5 FSK</b> the KISS TNC sends its own FSK packets that only radios with mallu firmware understand. While
+k5gate.py runs, a KISS TCP server on <code>127.0.0.1:8001</code> is available for this.</p>
+
+<!-- ================================================================ Settings -->
+<h1 class="page r" id="einstell">Using the Settings Mode</h1>
+<div class="fl">
+  <div>
+    <ol>
+      <li><span class="key">MENU</span> → <span class="key">2</span> (SETTINGS).</li>
+      <li>Select a group with <span class="key">▲</span>/<span class="key">▼</span>, <span class="key">MENU</span>.</li>
+      <li>Select the setting, <span class="key">MENU</span>.</li>
+      <li>Change the value with <span class="key">▲</span>/<span class="key">▼</span>.</li>
+      <li><span class="key">EXIT</span> goes back one column. Settings are saved 3 s after a change and when leaving.</li>
+    </ol>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_settings.png"><figcaption>Settings mode</figcaption></figure>
+</div>
+<h2>Settings mode function table</h2>
+<table>
+  <tr><th>Group</th><th>Setting</th><th>Description</th><th>Values (<u>default</u>)</th></tr>
+  <tr><td class="sub" rowspan="5">Repeater</td><td class="g">TX Offset</td><td>Offset</td><td>0–99.999 MHz</td></tr>
+  <tr><td class="g">Offset Dir</td><td>Shift direction</td><td><u>OFF</u> / + / −</td></tr>
+  <tr><td class="g">Reverse</td><td>Swap frequencies</td><td><u>OFF</u> / ON</td></tr>
+  <tr><td class="g">CTCSS TX</td><td>Tone when transmitting</td><td><u>OFF</u>, 67.0–254.1 Hz</td></tr>
+  <tr><td class="g">1750 Burst</td><td>Tone burst length</td><td><u>HOLD</u> / 0.5 / 1 / 2 s</td></tr>
+  <tr><td class="sub">Channel</td><td colspan="3">Edit channels <span class="ref" data-to="kanal-edit"></span></td></tr>
+  <tr><td class="sub" rowspan="7">Radio</td><td class="g">TX Power</td><td>TX power</td><td>LOW / MID / HIGH</td></tr>
+  <tr><td class="g">Bandwidth</td><td>Bandwidth</td><td><u>WIDE 25K</u> / NARR 12.5K</td></tr>
+  <tr><td class="g">Step</td><td>Frequency step</td><td>2.5–100 kHz</td></tr>
+  <tr><td class="g">Modulation</td><td>Receive mode</td><td><u>FM</u> / AM</td></tr>
+  <tr><td class="g">TX Lock</td><td>Disable transmit</td><td><u>OFF</u> / ON</td></tr>
+  <tr><td class="g">Busy Lock</td><td>No TX on busy channel</td><td><u>OFF</u> / ON</td></tr>
+  <tr><td class="g">Roger Beep</td><td>End-of-TX tone</td><td><u>OFF</u> / BEEP / 2 TONES</td></tr>
+  <tr><td class="sub" rowspan="5">Audio</td><td class="g">Squelch</td><td>Squelch</td><td>OPEN, 1–9 (<u>3</u>)</td></tr>
+  <tr><td class="g">Volume</td><td>Base volume</td><td>1–10</td></tr>
+  <tr><td class="g">Mic Gain</td><td>Microphone gain</td><td>1–5</td></tr>
+  <tr><td class="g">VOX</td><td>VOX sensitivity</td><td>OFF, 1–10</td></tr>
+  <tr><td class="g">Key Beep</td><td>Key beep</td><td>OFF / ON</td></tr>
+  <tr><td class="sub" rowspan="6">Display</td><td class="g">Brightness</td><td>Brightness</td><td>1–10</td></tr>
+  <tr><td class="g">Light Off</td><td>Backlight off after</td><td>NEVER, 5–60 s</td></tr>
+  <tr><td class="g">Light on RX</td><td>Backlight on receive</td><td>OFF / ON</td></tr>
+  <tr><td class="g">Contrast</td><td>Contrast</td><td>1–20</td></tr>
+  <tr><td class="g">Invert</td><td>Light text on dark</td><td><u>OFF</u> / ON</td></tr>
+  <tr><td class="g">Battery In</td><td>Battery display</td><td><u>VOLT</u> / PERCENT</td></tr>
+  <tr><td class="sub" rowspan="10">SMS</td><td class="g">My Call</td><td>Own callsign</td><td>up to 7 characters</td></tr>
+  <tr><td class="g">Auto ACK</td><td>Confirm SMS</td><td>OFF / <u>ON</u></td></tr>
+  <tr><td class="g">Retries</td><td>Repeats</td><td>0–3 (<u>2</u>)</td></tr>
+  <tr><td class="g">TX Delay</td><td>Lead time before data</td><td>100–800 ms</td></tr>
+  <tr><td class="g">Rptr Delay</td><td>Lead time on repeaters</td><td>300–1500 ms (<u>500</u>)</td></tr>
+  <tr><td class="g">Show All</td><td>Show SMS for others</td><td><u>OFF</u> / ON</td></tr>
+  <tr><td class="g">SMS Beep</td><td>Tone on new SMS</td><td>OFF / <u>ON</u></td></tr>
+  <tr><td class="g">Digi</td><td>Digipeater</td><td><u>OFF</u> / ON</td></tr>
+  <tr><td class="g">Rptr Data</td><td>Data on repeaters</td><td><u>DTMF</u> / FSK</td></tr>
+  <tr><td class="g">DTMF Speed</td><td>DTMF speed</td><td>FAST / <u>NORMAL</u> / SLOW</td></tr>
+  <tr><td class="sub" rowspan="5">Internet</td><td class="g">Gateway</td><td>Gateway callsign</td><td>up to 7 characters</td></tr>
+  <tr><td class="g">PC Link</td><td>Connection to PC</td><td><u>OFF</u> / ON</td></tr>
+  <tr><td class="g">Max Parts</td><td>Answer length</td><td>1–20 (<u>8</u>)</td></tr>
+  <tr><td class="g">TNC Mode</td><td>Packet mode</td><td><u>K5 FSK</u> / AX.25 V1 / V2</td></tr>
+  <tr><td class="g">AFSK Baud</td><td>AX.25 TX speed</td><td>1080–1320 (<u>1200</u>)</td></tr>
+  <tr><td class="sub" rowspan="4">Pager</td><td class="g">Pager</td><td>POCSAG reception</td><td><u>OFF</u> / ON</td></tr>
+  <tr><td class="g">RIC 1</td><td>Pager address 1</td><td>digits</td></tr>
+  <tr><td class="g">RIC 2</td><td>Pager address 2</td><td>digits</td></tr>
+  <tr><td class="g">Pager Var</td><td>Bit order/polarity</td><td>1–4</td></tr>
+  <tr><td class="sub" rowspan="10">System</td><td class="g">TX Timeout</td><td>Time-out timer</td><td>30–300 s (<u>120</u>)</td></tr>
+  <tr><td class="g">Key Lock</td><td>Keypad lock</td><td><u>HOLD #</u> / AUTO 15/30/60 s</td></tr>
+  <tr><td class="g">Boot Screen</td><td>Boot screen</td><td>OFF / <u>ON</u></td></tr>
+  <tr><td class="g">Reset All</td><td>Everything to defaults</td><td><span class="key">MENU</span> 2×</td></tr>
+  <tr><td class="g">Battery</td><td>Battery state</td><td>display</td></tr>
+  <tr><td class="g">RX Signal</td><td>dBm / noise / glitch</td><td>display</td></tr>
+  <tr><td class="g">Data RX</td><td>S = sync, P = packets, C = valid</td><td>▲/▼ = 0</td></tr>
+  <tr><td class="g">Data Test</td><td>Send/evaluate test packet</td><td>▲ = send</td></tr>
+  <tr><td class="g">AX25 Heard</td><td>Last AX.25 station</td><td>display</td></tr>
+  <tr><td class="g">Firmware</td><td>Version number</td><td>display</td></tr>
+</table>
+
+<!-- ================================================================ Service -->
+<h1 class="r" id="wartung">Service Mode</h1>
+<div class="fl">
+  <div>
+    <p><b>Press and hold side key 1 while switching the radio on.</b> Select an item with <span class="key">▲</span>/<span class="key">▼</span> or the
+    digits, <span class="key">MENU</span> opens, <span class="key">EXIT</span> in the list restarts the radio.</p>
+  </div>
+  <figure><img class="lcd s" src="../vorschau_wartung.png"><figcaption>Service mode</figcaption></figure>
+</div>
+<table>
+  <tr><th>Item</th><th>Function</th></tr>
+  <tr><td class="g">1 Info</td><td>Firmware, callsign, gateway, battery, SMS, calibration</td></tr>
+  <tr><td class="g">2 RX Signal</td><td>Signal, noise, glitch, squelch</td></tr>
+  <tr><td class="g">3 / 4 / 5</td><td>Key test, display test, LED test</td></tr>
+  <tr><td class="g">6 EEPROM View</td><td>Show memory contents (read only)</td></tr>
+  <tr><td class="g">7 Reset Settings</td><td>Settings to defaults</td></tr>
+  <tr><td class="g">8 Delete SMS</td><td>Delete all SMS</td></tr>
+  <tr><td class="g">9 Erase FW Data</td><td>Delete settings, SMS and high score</td></tr>
+  <tr><td class="g">10 Erase Channels</td><td>Delete all 200 channels</td></tr>
+  <tr><td class="g">11 Restart</td><td>Restart</td></tr>
+</table>
+<div class="note"><!--I-WARN--><div class="tx"><p>Items that delete data must be confirmed by pressing <span class="key">MENU</span> twice.
+<b>Erase Channels</b> cannot be undone – make a CHIRP backup first.</p></div></div>
+
+<h2 id="diagnose">Diagnostic functions</h2>
+<table>
+  <tr><th>Indication</th><th>Meaning</th></tr>
+  <tr><td class="g">RX Signal</td><td><code>-121/78/12</code>: dBm / noise / glitch. Normal without signal: −125 to −115 dBm. Above −100 dBm without a signal, the radio is disturbed (USB cable, PC, charger).</td></tr>
+  <tr><td class="g">Data RX</td><td><code>S2P2C0</code>: S = synchronisations or DTMF digits, P = packets, C = packets with valid checksum.</td></tr>
+  <tr><td class="g">Data Test</td><td>Press <span class="key">▲</span> on one radio; the other shows <code>3:E0@0</code> = 3 packets without errors. In TNC Mode AX.25 an AX.25 test packet is sent. <span class="ref" data-to="afsk"></span></td></tr>
+</table>
+
+<!-- ================================================================ Troubleshooting -->
+<h1 id="fehler">Troubleshooting</h1>
+<table>
+  <tr><th style="width:34%">Problem</th><th>Remedy</th></tr>
+  <tr><td class="g">Cannot transmit</td><td>Only 144–146 / 430–440 MHz FM. Switch <b>TX Lock</b> off. <span class="ref" data-to="senden"></span></td></tr>
+  <tr><td class="g">Cannot send SMS</td><td>Enter your callsign (<b>My Call</b>). <span class="ref" data-to="rufzeichen"></span></td></tr>
+  <tr><td class="g">SMS NOT DELIVERED</td><td>1–2 m apart, LOW power, <b>TX Delay</b> 300–500 ms, <b>Auto ACK = ON</b> at the recipient. Check with <b>Data Test</b>.</td></tr>
+  <tr><td class="g">Constant noise</td><td>Raise <b>Squelch</b>. Check <b>RX Signal</b>: interference from cable or PC.</td></tr>
+  <tr><td class="g">SMS via repeater fails</td><td><b>Rptr Data = DTMF</b> on both, <b>DTMF Speed = SLOW</b>, increase <b>Rptr Delay</b>, check CTCSS. <span class="ref" data-to="dtmf"></span></td></tr>
+  <tr><td class="g">No Internet answer</td><td>On the PC <code>k5gate.py --test "TIME"</code>. Check gateway callsign and PC Link. <span class="ref" data-to="internet"></span></td></tr>
+  <tr><td class="g">FlexNet receives nothing</td><td>APRS test, swap AX.25 V1/V2, PC Link ON, 38400 baud.</td></tr>
+  <tr><td class="g">Node does not decode the radio</td><td>Send a test packet, adjust <b>AFSK Baud</b>, Bandwidth WIDE, larger TxDelay. <span class="ref" data-to="afsk"></span></td></tr>
+  <tr><td class="g">Pager does not beep</td><td>Try <b>Pager Var</b> 1–4, NARR, 439.9875 MHz.</td></tr>
+  <tr><td class="g">Radio does not respond</td><td>Remove the battery briefly. Service mode → Reset Settings. If needed, flash again.</td></tr>
+</table>
+
+<!-- ================================================================ Specifications -->
+<h1 class="page r" id="technik">Specifications</h1>
+<table>
+  <tr><td class="sub" colspan="2">General</td></tr>
+  <tr><td class="g" style="width:32%">Radio</td><td>Quansheng UV-K5, hardware V1 (DP32G030, BK4819, 8 KB EEPROM)</td></tr>
+  <tr><td class="g">Firmware</td><td>mallu firmware 1.7, 61,432 of 61,440 bytes flash</td></tr>
+  <tr><td class="g">Memory channels</td><td>200, names up to 10 characters, CHIRP compatible</td></tr>
+  <tr><td class="g">VFOs</td><td>4 (A–D)</td></tr>
+  <tr><td class="sub" colspan="2">Receiver</td></tr>
+  <tr><td class="g">Frequency range</td><td>18–1300 MHz (depends on the radio), FM broadcast 87.5–108 MHz</td></tr>
+  <tr><td class="g">Modes</td><td>FM, AM</td></tr>
+  <tr><td class="sub" colspan="2">Transmitter</td></tr>
+  <tr><td class="g">Frequency range</td><td>144–146 MHz, 430–440 MHz</td></tr>
+  <tr><td class="g">Mode</td><td>FM (WIDE 25 kHz / NARR 12.5 kHz)</td></tr>
+  <tr><td class="g">TX power</td><td>LOW / MID / HIGH</td></tr>
+  <tr><td class="sub" colspan="2">Data</td></tr>
+  <tr><td class="g">SMS</td><td>FSK 1200 baud (simplex), DTMF (repeater), 49 characters</td></tr>
+  <tr><td class="g">Packet radio</td><td>AX.25, AFSK 1200 baud (Bell 202, adjustable 1080–1320), KISS/SMACK 38400 baud, packets up to 298 bytes</td></tr>
+  <tr><td class="g">Pager</td><td>POCSAG 1200 baud, alphanumeric, 2 RICs</td></tr>
+</table>
+<h2>Memory map (EEPROM)</h2>
+<table>
+  <tr><th>Address</th><th>Contents</th></tr>
+  <tr><td class="g">0x0000</td><td>Memory channels (16 bytes each)</td></tr>
+  <tr><td class="g">0x0D60</td><td>Channel attributes</td></tr>
+  <tr><td class="g">0x0E40</td><td>Extended settings (pager, digi, DTMF, TNC, AFSK)</td></tr>
+  <tr><td class="g">0x0EB0</td><td>VFO C and D</td></tr>
+  <tr><td class="g">0x0F50</td><td>Channel names (16 bytes each)</td></tr>
+  <tr><td class="g">0x1C00, 0x1D80</td><td>Stored SMS</td></tr>
+  <tr><td class="g">0x1D00</td><td>Settings</td></tr>
+  <tr><td class="g">0x1E00–0x1FFF</td><td>Calibration (read only)</td></tr>
+</table>
+<p class="small">Specifications subject to change. The information applies to version 1.7.</p>
+<p class="center" style="margin-top:8mm"><b><i>mallu firmware · DF5LC · OK8LC</i></b></p>
+
+</body>
+</html>
