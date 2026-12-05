@@ -30,13 +30,13 @@ SMS format, so a K5 and a DM-1701 can message each other on an FM channel.
 
 | | UV-K5 | DM-1701 |
 |---|---|---|
-| FM voice | yes, 4 VFOs, 200 channels | yes |
+| FM voice | yes, 4 VFOs, 200 channels | yes, 4 VFOs with quad scan |
 | DMR voice | no | yes (needs the codec from Baofeng's firmware file) |
 | SMS between radios | yes, with delivery receipts and up to 2 digipeaters | yes, K5-compatible over DTMF, receipts and up to 2 digipeaters |
 | BrandMeister SMS | no | yes |
 | Internet via gateway | yes (weather, news, Wikipedia, DX cluster, e-mail, Telegram, ...) | yes, through a K5 gateway (answers land in the message list) |
 | AX.25 packet | AFSK 1200 TX, experimental RX, KISS TNC over the cable | APRS |
-| POCSAG pager | send and receive | no |
+| POCSAG pager | send and receive | receive |
 | Digipeater | SMS and AX.25 | SMS and APRS |
 | Several DMR IDs | no | 6 profiles (ID + callsign), switch in two key presses |
 | Status | firmware 1.8 | first version, untested |
@@ -136,17 +136,18 @@ frequency, talkgroup or tones, the last DMR caller, an S-meter with dBm, battery
 | Key | What it does |
 |---|---|
 | Digits | Channel number (3 digits), a frequency in VFO mode (7 digits), or a talkgroup in DMR VFO mode |
-| `#` then a digit | F functions: 0 mode, 1 power, 2 bandwidth, 3 VFO/channel, 4 squelch, 5 scan, 6 timeslot, 7 hear all, 8 talkgroup, 9 call back, `*` clear target |
+| `#` then a digit | F functions: 0 mode, 1 power, 2 bandwidth, 3 VFO/channel (in VFO mode: next VFO, A to D), 4 squelch, 5 scan, 6 timeslot, 7 hear all, 8 talkgroup, 9 call back, `*` clear target |
 | `#` long | Key lock |
 | `*` | Scan |
-| Green | Apps (SMS, settings, contacts, zones, channels); long press goes straight to the settings |
+| `*` long | Quad scan over VFO A to D |
+| Green | Apps (SMS, settings, contacts, zones, channels, frequency search, pager); long press goes straight to the settings |
 | Red | Back, or drop a temporary talk target |
 | SK2 | Timeslot in DMR, bandwidth in FM; long press is hear all |
 | SK3 | TX power |
 | Left / right function key | VFO or channel / talkgroup entry |
 
-**Settings** use the K5's three columns (group, setting, value): Radio, DMR, SMS, APRS, Display, Sound, Power,
-About. **SMS** has one inbox for DMR messages and one for K5 and APRS messages, and you type with multi-tap like
+**Settings** use the K5's three columns (group, setting, value): Radio, DMR, SMS, APRS, Pager, Display, Sound,
+Power, About. **SMS** has one inbox for DMR messages and one for K5 and APRS messages, and you type with multi-tap like
 on the K5. Who you write to decides how it goes out: a number is a private DMR message, `TG123` goes to a
 talkgroup, a callsign goes out as a K5 SMS (or APRS, if you switch that on).
 
@@ -161,6 +162,15 @@ What we added on the radio side:
 - **BrandMeister SMS.** Normal DMR text messages to any ID. BrandMeister services are reached through ID 262993.
 - **DMR ID profiles.** Six slots, each an ID and a callsign, under *DMR > ID profile*. Handy if you have a
   personal and a club ID.
+- **Four VFOs.** A to D, each with its own frequency, kept across power cycles. Long `*` scans all four. The
+  arrow stops on the VFO where something was heard last, and any key leaves the scan on that VFO.
+- **Frequency search.** Looks for the strongest signal on 2 m or 70 cm (`1` and `2` switch the band), and finds the
+  CTCSS tone if there is one. Green takes the frequency and tone into the VFO.
+- **Pager.** Receives POCSAG 1200 (DAPNET) on the current FM channel for up to two RICs, set under *Pager*. A page
+  pops up with a beep, the last six stay in the pager app. Sending pages isn't possible on this radio.
+- **Gateway and packet channels.** Name a channel in the zone `GW <call>` (e.g. `GW DB0ABC`) or `PKT`. A K5 SMS to
+  that gateway, or anything sent via APRS, then switches to that channel, goes out there, waits for the answer
+  (2 minutes on a gateway, 1 on packet) and goes back to the channel or VFO you were on.
 
 The menus are English only, like on the K5. Nothing of this has been tested on a real radio yet.
 
