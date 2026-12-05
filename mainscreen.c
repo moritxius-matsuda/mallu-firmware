@@ -223,7 +223,7 @@ static void DrawInfo(const MainView_t *mv)
             p += sprintf(p, "  TX %s", freq);
         }
         if (v->ctcss)
-            p += sprintf(p, "  T %u.%u", CTCSS_TONES[v->ctcss - 1] / 10, CTCSS_TONES[v->ctcss - 1] % 10);
+            p += sprintf(p, CTCSS_RX(v->ctcss) ? "  TR %u.%u" : "  T %u.%u", CTCSS_TONE(v->ctcss) / 10, CTCSS_TONE(v->ctcss) % 10);
         if (v->reverse)
             p += sprintf(p, "  REV");
         GFX_Tiny(1, 58, text);

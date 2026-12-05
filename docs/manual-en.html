@@ -289,7 +289,7 @@ Settings → System → <b>Key Lock</b> sets an automatic lock after 15, 30 or 6
 <ol>
   <li>Set the output frequency of the repeater.</li>
   <li>Press and hold <span class="key">8</span>: shift direction <b>off → − → +</b>. If no offset is set, 0.6 MHz (2 m) or 7.6 MHz (70 cm) is used automatically.</li>
-  <li>If the repeater needs a CTCSS tone: Settings → <b>Repeater</b> → <b>CTCSS TX</b> (67.0–254.1 Hz).</li>
+  <li>If the repeater needs a CTCSS tone: Settings → <b>Repeater</b> → <b>CTCSS</b> (67.0–254.1 Hz; “TX+RX” opens the squelch only with the tone).</li>
   <li>For repeaters with tone burst access: side key 1 sends the 1750 Hz tone. Its length is set in <b>1750 Burst</b>.</li>
 </ol>
 <h3>Reverse</h3>
@@ -365,7 +365,7 @@ and can be read and written with CHIRP directly over the cable <span class="ref"
   <tr><td class="g">Frequency</td><td>six digits (<code>439175</code>) or <span class="key">▲</span>/<span class="key">▼</span></td></tr>
   <tr><td class="g">TX Offset</td><td>offset, e.g. 7.600 MHz</td></tr>
   <tr><td class="g">Offset Dir</td><td>OFF / + / −</td></tr>
-  <tr><td class="g">CTCSS TX</td><td>OFF, 67.0–254.1 Hz</td></tr>
+  <tr><td class="g">CTCSS</td><td>OFF, 67.0–254.1 Hz (TX only), then the same tones as TX+RX</td></tr>
   <tr><td class="g">TX Power</td><td>LOW / MID / HIGH</td></tr>
   <tr><td class="g">Bandwidth</td><td>WIDE 25K / NARR 12.5K</td></tr>
   <tr><td class="g">Modulation</td><td>FM / AM</td></tr>
@@ -687,7 +687,7 @@ k5gate.py runs, a KISS TCP server on <code>127.0.0.1:8001</code> is available fo
   <tr><td class="sub" rowspan="5">Repeater</td><td class="g">TX Offset</td><td>Offset</td><td>0–99.999 MHz</td></tr>
   <tr><td class="g">Offset Dir</td><td>Shift direction</td><td><u>OFF</u> / + / −</td></tr>
   <tr><td class="g">Reverse</td><td>Swap frequencies</td><td><u>OFF</u> / ON</td></tr>
-  <tr><td class="g">CTCSS TX</td><td>Tone when transmitting</td><td><u>OFF</u>, 67.0–254.1 Hz</td></tr>
+  <tr><td class="g">CTCSS</td><td>Tone when transmitting; TX+RX: squelch opens only with the tone</td><td><u>OFF</u>, 67.0–254.1 Hz, TX+RX</td></tr>
   <tr><td class="g">1750 Burst</td><td>Tone burst length</td><td><u>HOLD</u> / 0.5 / 1 / 2 s</td></tr>
   <tr><td class="sub">Channel</td><td colspan="3">Edit channels <span class="ref" data-to="kanal-edit"></span></td></tr>
   <tr><td class="sub" rowspan="7">Radio</td><td class="g">TX Power</td><td>TX power</td><td>LOW / MID / HIGH</td></tr>

@@ -12,7 +12,7 @@ Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgeb
   (Typ groß, danach Leerzeichen, `-` oder `:`). **Internet:** die Anfrage geht auf den ersten GW-Kanal an das Rufzeichen
   dahinter (ohne Rufzeichen: Settings → Internet → Gateway); keine Bestätigung oder 90 s keine Antwort → nächster GW-Kanal,
   bis keiner mehr übrig ist; 30 s nach der Antwort zurück zur alten Frequenz. **Packet:** Pakete vom PC gehen auf dem ersten
-  PKT-Kanal hinaus, 60 s nach dem letzten zurück. Eine Taste im Hauptbildschirm = auf dem Kanal bleiben. Gespeichert wird
+  PKT-Kanal hinaus, 60 s nach dem letzten zurück. Eine Taste im Hauptbildschirm = sofort zurück auf den eigenen Kanal; nach der Internet-Antwort geht es nach 10 s von selbst zurück. Gespeichert wird
   immer die eigene Frequenz, nicht der GW-/PKT-Kanal. Bei Dual GW/PKT gilt nur die Gateway-Suche (auf dem Gateway-VFO).
 - **Snake entfernt** (2,4 KB Flash und 0,8 KB RAM frei). Das Startmenü hat jetzt drei Kacheln.
 - **Neue Befehle am Programmierkabel** (KISS-Befehl 6, PC Link = ON):
@@ -60,7 +60,7 @@ Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgeb
   Gespeichert wird alles vom VFO: Frequenz, Ablage/Richtung, CTCSS, Leistung, Bandbreite, AM/FM, Reverse.
 - **Seitentaste 2 halten** = Taschenlampe (in den anderen Bildschirmen wie bisher kurz drücken).
 - **Settings → Channel:** jeden Kanal nachträglich ändern: Channel (▲/▼ = 1–200), Name, Frequency
-  (6 Ziffern tippen, `439175` = 439,175 MHz, oder ▲/▼), TX Offset, Offset Dir, CTCSS TX, TX Power,
+  (6 Ziffern tippen, `439175` = 439,175 MHz, oder ▲/▼), TX Offset, Offset Dir, CTCSS, TX Power,
   Bandwidth, Modulation, Delete (MENU zweimal). Jede Änderung wird sofort gespeichert; steht das Gerät auf
   dem Kanal, gilt sie sofort.
 - Die Kanäle liegen im Format der Originalfirmware/CHIRP (CHIRP liest sie). **Vorher mit CHIRP sichern.**
@@ -299,7 +299,7 @@ In „Config“ ändert ▲/▼ den Wert sofort. Sind mehr als 6 Einträge da, w
 | **Repeater** | TX Offset | 0–99,999 MHz (▲/▼ = 100 kHz, oder 6 Ziffern eintippen: `007600`) |
 | | Offset Dir | OFF / + / − |
 | | Reverse | OFF / ON |
-| | CTCSS TX | OFF, 67.0 … 254.1 Hz |
+| | CTCSS | OFF, 67.0 … 254.1 Hz (nur TX), danach dieselben Töne als TX+RX (Rauschsperre öffnet nur mit dem Ton) |
 | | 1750 Burst | HOLD (solange gedrückt) / 0,5 / 1 / 2 s |
 | **Radio** | TX Power | LOW / MID / HIGH |
 | | Bandwidth | WIDE 25K / NARR 12.5K |
@@ -679,5 +679,5 @@ Flashen: Gerät aus, **PTT halten**, einschalten, im Web-Flasher <https://egzume
 
 ## Ideen für später
 
-Scannen, Dual Watch, CTCSS/DCS beim Empfang, Kanäle bearbeiten und speichern, SMS-Adressbuch,
+Scannen, Dual Watch, DCS, Kanäle bearbeiten und speichern, SMS-Adressbuch,
 APRS-Positionen über das Gateway.

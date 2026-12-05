@@ -621,7 +621,7 @@ static void WaitTick(uint32_t now)
         Request(now);
     if (waitState == W_RECEIVING && (Complete() || now - lastPartAt >= WAIT_PART)) {
         NETUI_OpenAnswer(false);
-        RADIO_Visit(-1, 3000);   // late parts still come on this channel
+        RADIO_Visit(-1, 1000);   // late parts still come on this channel, then back after 10 s
     }
 }
 

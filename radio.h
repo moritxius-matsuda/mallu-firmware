@@ -17,7 +17,7 @@ typedef struct {
     uint8_t  power;      // POWER_LOW / MID / HIGH
     uint8_t  bw;         // BW_WIDE (25 kHz) / BW_NARROW (12.5 kHz)
     uint8_t  step;       // index into STEPS[]
-    uint8_t  ctcss;      // 0 = off, 1..50 = CTCSS_TONES[ctcss - 1]
+    uint8_t  ctcss;      // 0 = off, 1..50 = TX tone CTCSS_TONES[ctcss - 1], 51..100 = same tone TX + RX
     uint8_t  mod;        // MOD_FM / MOD_AM
     uint8_t  reverse;    // 1 = listen on the TX frequency and the other way round
     uint8_t  isChannel;  // 0 = free VFO, 1 = memory channel
@@ -28,6 +28,8 @@ typedef struct {
 #define STEP_COUNT 9
 extern const uint16_t STEPS[STEP_COUNT];   // 10 Hz units
 extern const uint16_t CTCSS_TONES[50];     // 0.1 Hz units (670 = 67.0 Hz)
+#define CTCSS_TONE(c) CTCSS_TONES[((c) - 1) % 50]   // c = Vfo_t.ctcss, not 0
+#define CTCSS_RX(c)   ((c) > 50)                    // squelch opens only with the tone
 
 #define FREQ_MIN    1800000u   // 18 MHz
 #define FREQ_MAX  130000000u   // 1300 MHz
@@ -44,7 +46,8 @@ void RADIO_GreenLed(bool on);
 
 typedef struct { uint16_t rssiRaw; int16_t dBm; uint8_t noise, glitch; } RadioSignal_t;
 void RADIO_UpdateSquelch(void);              // every 10 ms while receiving
-bool RADIO_SquelchOpen(void);                // squelch of the user's level
+bool RADIO_SquelchOpen(void);                // squelch of the user's level (and CTCSS RX tone)
+void RADIO_ToneIrq(uint16_t irq);            // chip interrupts: CTCSS RX tone found / lost
 bool RADIO_ChannelBusy(void);                // a real signal is on the channel (not just noise)
 const RadioSignal_t *RADIO_Signal(void);
 void RADIO_Beep(const Vfo_t *v, uint16_t hz, uint16_t ms);   // tone in the speaker

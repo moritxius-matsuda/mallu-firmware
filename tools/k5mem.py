@@ -16,7 +16,7 @@ STEP_TEXT = ["2,5 kHz", "5 kHz", "6,25 kHz", "10 kHz", "12,5 kHz", "20 kHz", "25
 CTCSS = [670, 693, 719, 744, 770, 797, 825, 854, 885, 915, 948, 974, 1000, 1035, 1072, 1109, 1148, 1188,
          1230, 1273, 1318, 1365, 1413, 1462, 1514, 1567, 1598, 1622, 1655, 1679, 1713, 1738, 1773, 1799,
          1835, 1862, 1899, 1928, 1966, 1995, 2035, 2065, 2107, 2181, 2257, 2291, 2336, 2418, 2503, 2541]
-CTCSS_TEXT = ["aus"] + ["%.1f Hz" % (t / 10) for t in CTCSS]
+CTCSS_TEXT = ["aus"] + ["%.1f Hz" % (t / 10) for t in CTCSS] + ["%.1f TX+RX" % (t / 10) for t in CTCSS]
 F4HWN_STEPS = [250, 500, 625, 1000, 1250, 2500]
 FREQ_MIN, FREQ_MAX = 1800000, 130000000
 
@@ -195,7 +195,7 @@ def channels_decode(data, attrs, names):
         out.append({
             "freq": freq, "offset": offset if offset < 10000000 else 0,
             "dir": dirmod & 0x0F if dirmod & 0x0F <= 2 else 0, "mod": 1 if dirmod >> 4 == 1 else 0,
-            "ctcss": tx + 1 if (ctypes >> 4) == 1 and tx < 50 else 0,
+            "ctcss": tx + 1 + 50 * ((ctypes & 15) == 1 and rx == tx) if (ctypes >> 4) == 1 and tx < 50 else 0,
             "reverse": rev, "bw": bw, "power": power,
             "step": STEPS.index(sv) if sv in STEPS else 4,
             "name": "".join(chr(c) for c in nm if 32 <= c < 127).rstrip(),
@@ -213,8 +213,9 @@ def channel_encode(c, old_attr):
     ctcss = int(c.get("ctcss", 0))
     power = int(c.get("power", 0))
     sv = STEPS[int(c.get("step", 4))]
-    data = struct.pack(CHAN_FMT, freq, int(c.get("offset", 0)), 0, ctcss - 1 if ctcss else 0,
-                       0x10 if ctcss else 0, int(c.get("dir", 0)) | (0x10 if int(c.get("mod", 0)) else 0),
+    tone = (ctcss - 1) % 50 if ctcss else 0
+    data = struct.pack(CHAN_FMT, freq, int(c.get("offset", 0)), tone if ctcss > 50 else 0, tone,
+                       (0x10 if ctcss else 0) | (ctcss > 50), int(c.get("dir", 0)) | (0x10 if int(c.get("mod", 0)) else 0),
                        int(c.get("reverse", 0)) | int(c.get("bw", 0)) << 1 | (7 if power == 2 else 6 if power == 1 else 5) << 2,
                        0, F4HWN_STEPS.index(sv) if sv in F4HWN_STEPS else 4, 0)
     name = str(c.get("name", ""))[:10].encode("ascii", "replace").ljust(16, b"\0")

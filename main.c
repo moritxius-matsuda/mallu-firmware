@@ -698,7 +698,7 @@ static void HandleKeys(void)
         DualGo(dualHome);       // dual watch: keys act on the user's VFO
     dualHold = ticks + 300;
     if (screen == SCR_MAIN && ev == EV_PRESS)
-        RADIO_VisitEnd(false);   // a key pressed on the main screen: stay on the GW/PKT channel
+        RADIO_VisitEnd(true);    // a key pressed on the main screen: back to the user's own channel
     if (key == KEY_SIDE2 && screen == SCR_MAIN) {   // short = save channel, hold = flashlight
         if (ev == EV_LONG) {
             flashlight = !flashlight;
@@ -1079,7 +1079,9 @@ void Main(void)
         }
 
         if (view.txOn) { MODEM_PollIrq(); dualHold = ticks + 300; }   // dual watch: stay for the answer
-        VoxIrq(MODEM_TakeIrq());
+        const uint16_t irq = MODEM_TakeIrq();
+        RADIO_ToneIrq(irq);
+        VoxIrq(irq);
         ScanTick();
         if (screen == SCR_FM) FM_Tick(ticks);
         if (screen == SCR_FC) FC_Tick(ticks);

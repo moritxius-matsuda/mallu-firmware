@@ -50,7 +50,7 @@ static const char *const NAMES[] = {
     [I_OFFSET]   = "TX Offset",
     [I_DIR]      = "Offset Dir",
     [I_REVERSE]  = "Reverse",
-    [I_CTCSS]    = "CTCSS TX",
+    [I_CTCSS]    = "CTCSS",
     [I_BURST]    = "1750 Burst",
     [I_POWER]    = "TX Power",
     [I_BW]       = "Bandwidth",
@@ -188,7 +188,7 @@ static void Value(uint8_t id, char *out)
     case I_DIR:      strcpy(out, DIR_TEXT[v->dir]); break;
     case I_REVERSE:  strcpy(out, OnOff(v->reverse)); break;
     case I_CTCSS:
-        if (v->ctcss) sprintf(out, "%u.%u Hz", CTCSS_TONES[v->ctcss - 1] / 10, CTCSS_TONES[v->ctcss - 1] % 10);
+        if (v->ctcss) sprintf(out, CTCSS_RX(v->ctcss) ? "%u.%u TX+RX" : "%u.%u Hz", CTCSS_TONE(v->ctcss) / 10, CTCSS_TONE(v->ctcss) % 10);
         else          strcpy(out, "OFF");
         break;
     case I_BURST:    strcpy(out, BURST_TEXT[gSettings.burst]); break;
@@ -337,7 +337,7 @@ static bool Change(uint8_t id, int dir)
         return true;
     case I_DIR:      v->dir     = Cycle(v->dir, dir, 0, 2);               return true;
     case I_REVERSE:  v->reverse = !v->reverse;                            return true;
-    case I_CTCSS:    v->ctcss   = Cycle(v->ctcss, dir, 0, 50);            return false;
+    case I_CTCSS:    v->ctcss   = Cycle(v->ctcss, dir, 0, 100);           return false;
     case I_POWER:    v->power   = Cycle(v->power, dir, 0, 2);             return false;
     case I_BW:       v->bw      = !v->bw;                                 return true;
     case I_STEP:     v->step    = Cycle(v->step, dir, 0, STEP_COUNT - 1); return false;

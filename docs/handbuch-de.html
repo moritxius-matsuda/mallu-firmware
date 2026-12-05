@@ -290,7 +290,7 @@ Unter Settings → System → <b>Key Lock</b> kann eine automatische Sperre nach
 <ol>
   <li>Die Ausgabefrequenz des Relais einstellen.</li>
   <li><span class="key">8</span> gedrückt halten: Ablagerichtung <b>aus → − → +</b>. Ist keine Ablage eingestellt, wird automatisch 0,6 MHz (2 m) bzw. 7,6 MHz (70 cm) verwendet.</li>
-  <li>Benötigt das Relais einen CTCSS-Ton: Settings → <b>Repeater</b> → <b>CTCSS TX</b> (67,0–254,1 Hz).</li>
+  <li>Benötigt das Relais einen CTCSS-Ton: Settings → <b>Repeater</b> → <b>CTCSS</b> (67,0–254,1 Hz; „TX+RX“ öffnet die Rauschsperre nur mit dem Ton).</li>
   <li>Für Relais mit Tonruf: Seitentaste 1 sendet den 1750-Hz-Ton. Die Dauer wird unter <b>1750 Burst</b> eingestellt.</li>
 </ol>
 <h3>Reverse</h3>
@@ -366,7 +366,7 @@ Originalfirmware und können mit CHIRP direkt über das Kabel gelesen und geschr
   <tr><td class="g">Frequency</td><td>sechs Ziffern (<code>439175</code>) oder <span class="key">▲</span>/<span class="key">▼</span></td></tr>
   <tr><td class="g">TX Offset</td><td>Ablage, z. B. 7,600 MHz</td></tr>
   <tr><td class="g">Offset Dir</td><td>OFF / + / −</td></tr>
-  <tr><td class="g">CTCSS TX</td><td>OFF, 67,0–254,1 Hz</td></tr>
+  <tr><td class="g">CTCSS</td><td>OFF, 67,0–254,1 Hz (nur Senden), dann dieselben Töne als TX+RX</td></tr>
   <tr><td class="g">TX Power</td><td>LOW / MID / HIGH</td></tr>
   <tr><td class="g">Bandwidth</td><td>WIDE 25K / NARR 12.5K</td></tr>
   <tr><td class="g">Modulation</td><td>FM / AM</td></tr>
@@ -691,7 +691,7 @@ k5gate.py läuft, steht dafür ein KISS-TCP-Server auf <code>127.0.0.1:8001</cod
   <tr><td class="sub" rowspan="5">Repeater</td><td class="g">TX Offset</td><td>Ablage</td><td>0–99,999 MHz</td></tr>
   <tr><td class="g">Offset Dir</td><td>Ablagerichtung</td><td><u>OFF</u> / + / −</td></tr>
   <tr><td class="g">Reverse</td><td>Frequenzen tauschen</td><td><u>OFF</u> / ON</td></tr>
-  <tr><td class="g">CTCSS TX</td><td>Subton beim Senden</td><td><u>OFF</u>, 67,0–254,1 Hz</td></tr>
+  <tr><td class="g">CTCSS</td><td>Subton beim Senden; TX+RX: Rauschsperre öffnet nur mit dem Ton</td><td><u>OFF</u>, 67,0–254,1 Hz, TX+RX</td></tr>
   <tr><td class="g">1750 Burst</td><td>Dauer des Ruftons</td><td><u>HOLD</u> / 0,5 / 1 / 2 s</td></tr>
   <tr><td class="sub">Channel</td><td colspan="3">Kanäle bearbeiten <span class="ref" data-to="kanal-edit"></span></td></tr>
   <tr><td class="sub" rowspan="7">Radio</td><td class="g">TX Power</td><td>Sendeleistung</td><td>LOW / MID / HIGH</td></tr>

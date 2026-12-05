@@ -180,7 +180,7 @@ void SETTINGS_Load(void)
         v->power = Limit(v->power, 0, 2, 0);
         v->bw    = v->bw & 1;
         v->step  = Limit(v->step, 0, STEP_COUNT - 1, 4);
-        v->ctcss = Limit(v->ctcss, 0, 50, 0);
+        v->ctcss = Limit(v->ctcss, 0, 100, 0);
         v->mod   = v->mod & 1;
         v->name[sizeof(v->name) - 1] = 0;
 

@@ -36,7 +36,7 @@ Packet-Radio (AX.25), POCSAG-Pager, Digipeater** – und natürlich ganz normale
 
 | Bereich | Was geht |
 |---|---|
-| **Funken** | FM/AM-Empfang 18–1300 MHz, Senden nur 144–146 und 430–440 MHz (FM). 4 VFOs (A–D), Relais-Shift, Reverse, CTCSS, 1750-Hz-Ruf, Roger-Beep, VOX, Busy Lock |
+| **Funken** | FM/AM-Empfang 18–1300 MHz, Senden nur 144–146 und 430–440 MHz (FM). 4 VFOs (A–D), Relais-Shift, Reverse, CTCSS (TX und RX), 1750-Hz-Ruf, Roger-Beep, VOX, Busy Lock |
 | **Kanäle** | 200 Speicherkanäle, **CHIRP liest und schreibt sie direkt** (Quansheng UV-K5). **Seitentaste 2** speichert die aktuelle Frequenz, Name (Rufzeichen) dazu; ändern unter Settings → Channel. **Kanaltyp im Namen:** `GW DB0ABC` (Gateway), `PKT` (Packet), `APRS`, `RPT` (Relais), `SX` (Simplex) |
 | **Scan** | Band- und Kanal-Scan, **Quad-Scan** über alle 4 VFOs, Frequenzsuche (FC) mit CTCSS-Erkennung |
 | **SMS** | bis 49 Zeichen zwischen Geräten mit mallu Firmware, mit Zustellbestätigung, Wiederholung, Eingang/Ausgang, über bis zu 2 Digipeater (VIA1/VIA2) |
@@ -181,7 +181,7 @@ docs/           Handbücher (PDF/HTML) und Referenz
 
 | Version | Neu |
 |---|---|
-| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet; **Flashen über die Weboberfläche**, Node-Rufzeichen und Alias im Web änderbar, Weboberfläche neu gestaltet; **Gateway und Packet gleichzeitig** auf zwei Frequenzen (Settings → Internet → Dual GW/PKT); **Dual Watch** für Sprache (VFO A + B oder C + D, die Anzeige bleibt ruhig, unten steht DW); **Quad-Scan zeigt alle 4 Frequenzen** mit Pfeil; **CHIRP** liest und schreibt die Kanäle direkt; **Kanaltyp im Namen** (`GW`, `PKT`, `APRS`, `RPT`, `SX`): Internet-Anfragen gehen automatisch auf den Gateway-Kanal (an das Rufzeichen hinter `GW`) und probieren ohne Antwort die nächsten, Packet sendet auf dem `PKT`-Kanal |
+| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet; **Flashen über die Weboberfläche**, Node-Rufzeichen und Alias im Web änderbar, Weboberfläche neu gestaltet; **Gateway und Packet gleichzeitig** auf zwei Frequenzen (Settings → Internet → Dual GW/PKT); **Dual Watch** für Sprache (VFO A + B oder C + D, die Anzeige bleibt ruhig, unten steht DW); **Quad-Scan zeigt alle 4 Frequenzen** mit Pfeil; **CHIRP** liest und schreibt die Kanäle direkt; **Kanaltyp im Namen** (`GW`, `PKT`, `APRS`, `RPT`, `SX`): Internet-Anfragen gehen automatisch auf den Gateway-Kanal (an das Rufzeichen hinter `GW`) und probieren ohne Antwort die nächsten, Packet sendet auf dem `PKT`-Kanal (im eingestellten TNC-Modus, auch bei Dual GW/PKT) und kehrt danach von selbst zurück; **CTCSS RX** (Rauschsperre öffnet nur mit dem Ton) |
 | 1.7 | AX.25: Einstellung **AFSK Baud** (1080–1320, Standard 1200), Testpaket mit Data Test, Bits werden nie verkürzt; Handbücher im Stil klassischer Gerätehandbücher; **Raspberry-Pi-Station mit Weboberfläche** (Packet-Terminal, KISS-TNC im Netz) |
 | 1.6 | Kanäle speichern (Seitentaste 2) und bearbeiten (Settings → Channel); Name **mallu Firmware** |
 | 1.5 | AX.25 AFSK 1200 senden und empfangen (experimentell), AX25 Heard |

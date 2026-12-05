@@ -103,7 +103,7 @@ static uint8_t PowerBias(uint32_t f, uint8_t power)
 typedef struct { uint16_t rssiOpen, rssiClose; uint8_t noiseOpen, noiseClose, glitchOpen, glitchClose; } Squelch_t;
 
 static Squelch_t sqUser, sqBusy;   // the user's level, and the level for "channel busy"
-static bool      sqOpen, busyOpen;
+static bool      sqOpen, busyOpen, toneOk;
 static RadioSignal_t signal;
 
 static void LoadSquelch(Squelch_t *q, uint32_t f, uint8_t level)
@@ -147,11 +147,17 @@ void RADIO_UpdateSquelch(void)
     signal.dBm     = signal.rssiRaw / 2 - 160;
     signal.noise   = BK4819_ReadRegister(BK4819_REG_65) & 0x7F;
     signal.glitch  = BK4819_ReadRegister(BK4819_REG_63) & 0xFF;
-    sqOpen   = SquelchStep(&sqUser, sqOpen);
+    sqOpen   = SquelchStep(&sqUser, sqOpen) && toneOk;
     busyOpen = SquelchStep(&sqBusy, busyOpen);
 }
 
 bool RADIO_SquelchOpen(void)  { return sqOpen; }
+
+void RADIO_ToneIrq(uint16_t irq)   // CTCSS RX: tone found / lost (only reported while it is on)
+{
+    if (irq & BK4819_REG_02_CTCSS_FOUND) toneOk = true;
+    if (irq & BK4819_REG_02_CTCSS_LOST)  toneOk = false;
+}
 bool RADIO_ChannelBusy(void)  { return busyOpen || (sqOpen && gSettings.squelch); }
 const RadioSignal_t *RADIO_Signal(void) { return &signal; }
 
@@ -214,15 +220,19 @@ void RADIO_SetupRx(const Vfo_t *v)
         EEPROM_ReadBuffer(0x1F50 + (gSettings.voxLevel - 1) * 2, &on, 2);
         EEPROM_ReadBuffer(0x1F68 + (gSettings.voxLevel - 1) * 2, &off, 2);
         BK4819_EnableVox(on, off);
-        MODEM_SetExtraIrq(BK4819_REG_3F_VOX_FOUND | BK4819_REG_3F_VOX_LOST);
     } else {
         BK4819_DisableVox();
-        MODEM_SetExtraIrq(0);
     }
+    // CTCSS RX: the chip reports the tone, the squelch opens only with it
+    toneOk = !CTCSS_RX(v->ctcss);
+    if (!toneOk)
+        BK4819_SetCTCSSFrequency(CTCSS_TONE(v->ctcss));
+    MODEM_SetExtraIrq((gSettings.vox && v->mod == MOD_FM ? BK4819_REG_3F_VOX_FOUND | BK4819_REG_3F_VOX_LOST : 0) |
+                      (toneOk ? 0 : BK4819_REG_3F_CTCSS_FOUND | BK4819_REG_3F_CTCSS_LOST));
     // repeater channel (shift on, not reversed) or simplex: modulation from the settings
     // pager channel: POCSAG instead of SMS packets
-    // dual watch: packet VFO always AX.25, gateway VFO always SMS packets
-    const bool ax = gSettings.dual ? v == SETTINGS_Vfo(DUAL_PKT()) : gExt.tncMode != 0;
+    // dual watch: packet VFO in the TNC mode, gateway VFO always SMS packets
+    const bool ax = gExt.tncMode && (!gSettings.dual || v == SETTINGS_Vfo(DUAL_PKT()));
     MODEM_SetMode(gExt.pager && RADIO_RxFreq(v) == PAGER_FREQ ? MODEM_POCSAG
                 : ax ? MODEM_AX25
                 : gExt.rptData && v->dir != OFFSET_OFF && !v->reverse ? MODEM_DTMF : MODEM_FSK);
@@ -276,7 +286,7 @@ void RADIO_StartTx(const Vfo_t *v, bool tone1750)
     SYSTEM_DelayMs(10);
 
     if (v->ctcss)
-        BK4819_SetCTCSSFrequency(CTCSS_TONES[v->ctcss - 1]);
+        BK4819_SetCTCSSFrequency(CTCSS_TONE(v->ctcss));
     else
         BK4819_ExitSubAu();
 
@@ -335,8 +345,8 @@ void RADIO_SaveChannel(int ch, const Vfo_t *v)
         memset(&c, 0, sizeof(c));
         c.freq      = v->freq;
         c.offset    = v->offset;
-        c.txCode    = v->ctcss ? v->ctcss - 1 : 0;
-        c.codeTypes = v->ctcss ? 0x10 : 0;   // TX: CTCSS, RX: none
+        c.rxCode    = c.txCode = v->ctcss ? (v->ctcss - 1) % 50 : 0;
+        c.codeTypes = (v->ctcss ? 0x10 : 0) | CTCSS_RX(v->ctcss);   // TX: CTCSS, RX: CTCSS or none
         c.dirMod    = (uint8_t)(v->dir | (v->mod == MOD_AM ? 0x10 : 0));
         c.flags     = (uint8_t)(v->reverse | v->bw << 1 |
                                 (v->power == POWER_HIGH ? 7 : v->power == POWER_MID ? 6 : 5) << 2);
@@ -386,7 +396,7 @@ bool RADIO_LoadChannel(int ch, Vfo_t *v)
     v->channel   = ch;
 
     // TX tone: only CTCSS (code type 1), DCS is not supported here
-    v->ctcss = ((c.codeTypes >> 4) == 1 && c.txCode < 50) ? c.txCode + 1 : 0;
+    v->ctcss = ((c.codeTypes >> 4) == 1 && c.txCode < 50) ? c.txCode + 1 + ((c.codeTypes & 15) == 1 && c.rxCode == c.txCode) * 50 : 0;
 
     if (c.flags == 0xFF) {
         v->reverse = 0; v->bw = BW_WIDE; v->power = POWER_LOW;
