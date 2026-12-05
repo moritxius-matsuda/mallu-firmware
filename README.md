@@ -32,12 +32,12 @@ SMS format, so a K5 and a DM-1701 can message each other on an FM channel.
 |---|---|---|
 | FM voice | yes, 4 VFOs, 200 channels | yes |
 | DMR voice | no | yes (needs the codec from Baofeng's firmware file) |
-| SMS between radios | yes, with delivery receipts and up to 2 digipeaters | yes, K5-compatible over DTMF |
+| SMS between radios | yes, with delivery receipts and up to 2 digipeaters | yes, K5-compatible over DTMF, receipts and up to 2 digipeaters |
 | BrandMeister SMS | no | yes |
-| Internet via gateway | yes (weather, news, Wikipedia, DX cluster, e-mail, Telegram, ...) | no |
+| Internet via gateway | yes (weather, news, Wikipedia, DX cluster, e-mail, Telegram, ...) | yes, through a K5 gateway (answers land in the message list) |
 | AX.25 packet | AFSK 1200 TX, experimental RX, KISS TNC over the cable | APRS |
 | POCSAG pager | send and receive | no |
-| Digipeater | SMS and AX.25 | no |
+| Digipeater | SMS and AX.25 | SMS and APRS |
 | Several DMR IDs | no | 6 profiles (ID + callsign), switch in two key presses |
 | Status | firmware 1.8 | first version, untested |
 
@@ -129,7 +129,11 @@ added what we were missing:
 
 - **K5 SMS.** Send and receive messages in the K5 format, as DTMF on the current FM channel.
   Compose a message and set *Send as: K5 SMS*. To receive, turn on *Settings > APRS > Receive K5 SMS*.
-  Replies go back the same way they came in.
+  Replies go back the same way they came in. Start the text with `[DB0ABC] ` or `[DB0ABC,DB0XYZ] ` to send it
+  over one or two digipeaters, and turn on *K5 SMS digipeater* to be one yourself. *K5 SMS speed* matches the K5's
+  DTMF Speed (Normal, Fast, Slow).
+- **Internet through a K5 gateway.** Send a K5 SMS to the gateway's callsign with the request, like `WX Berlin` or
+  `NEWS`. The answer comes back in parts, each one a message `(1/4) ...` in the list.
 - **BrandMeister SMS.** Normal DMR text messages to any ID. BrandMeister services are reached through ID 262993.
 - **DMR ID profiles.** Six slots, each an ID and a callsign. *Settings > My radio*: OK switches to a profile,
   a long press on OK stores the current ID in that slot. Handy if you have a personal and a club ID.
