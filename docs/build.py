@@ -7,7 +7,7 @@ Two passes: the first print finds the page of every heading, the second fills in
 table of contents and the page references (<span class="ref" data-to="id"></span>).
 Needs PyMuPDF (pip install pymupdf).
 """
-import os, re, subprocess, sys
+import os, re, subprocess, sys, time
 
 import pymupdf
 
@@ -37,12 +37,23 @@ def browser():
 
 
 def render(html, pdf):
+    start = time.time()
     tmp = os.path.join(DOCS, "_build.html")
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(html)
     subprocess.run([browser(), "--headless", "--disable-gpu", "--no-pdf-header-footer",
                     "--print-to-pdf=" + pdf, "file:///" + tmp.replace("\\", "/")],
                    check=True, capture_output=True)
+    # Edge can hand the job to a background process and return before the PDF exists: wait for it
+    for _ in range(600):
+        if os.path.exists(pdf) and os.path.getmtime(pdf) > start:
+            size = os.path.getsize(pdf)
+            time.sleep(0.5)
+            if size > 0 and size == os.path.getsize(pdf):
+                break
+        time.sleep(0.1)
+    else:
+        sys.exit("browser wrote no PDF: " + pdf)
     os.remove(tmp)
 
 

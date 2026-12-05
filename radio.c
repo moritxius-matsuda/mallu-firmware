@@ -235,7 +235,7 @@ void RADIO_SetupRx(const Vfo_t *v)
     const bool ax = gExt.tncMode && (!gSettings.dual || v == SETTINGS_Vfo(DUAL_PKT()));
     MODEM_SetMode(gExt.pager && RADIO_RxFreq(v) == PAGER_FREQ ? MODEM_POCSAG
                 : ax ? MODEM_AX25
-                : gExt.rptData && v->dir != OFFSET_OFF && !v->reverse ? MODEM_DTMF : MODEM_FSK);
+                : gExt.rptData == 2 || (gExt.rptData && v->dir != OFFSET_OFF && !v->reverse) ? MODEM_DTMF : MODEM_FSK);
     MODEM_StartRx();   // turns RX on and listens for SMS packets
 }
 

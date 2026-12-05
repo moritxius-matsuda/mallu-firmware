@@ -1,0 +1,4 @@
+[submodule "dm1701"]
+	path = dm1701
+	url = https://github.com/moritxius-matsuda/RadioFoundry.git
+	branch = mallu

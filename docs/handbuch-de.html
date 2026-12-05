@@ -540,7 +540,7 @@ mallu Firmware SMS, Bestätigungen und KISS-Pakete daher automatisch als <b>DTMF
 </ol>
 <table>
   <tr><th>Einstellung (Gruppe SMS)</th><th>Beschreibung</th></tr>
-  <tr><td class="g">Rptr Data</td><td>DTMF (Grundeinstellung) oder FSK auf Relaiskanälen</td></tr>
+  <tr><td class="g">Data Mode</td><td>DTMF (Grundeinstellung) oder FSK auf Relaiskanälen; DTMF ALL = DTMF auf jedem Kanal (für SMS mit dem DM-1701)</td></tr>
   <tr><td class="g">DTMF Speed</td><td>FAST 50/40 ms, NORMAL 70/60 ms, SLOW 100/100 ms (Ton/Pause je Ziffer)</td></tr>
   <tr><td class="g">Rptr Delay</td><td>Wartezeit nach dem Tasten, bis das Relais geöffnet hat (300–1500 ms)</td></tr>
 </table>
@@ -721,7 +721,7 @@ k5gate.py läuft, steht dafür ein KISS-TCP-Server auf <code>127.0.0.1:8001</cod
   <tr><td class="g">Show All</td><td>fremde SMS mitlesen</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">SMS Beep</td><td>Ton bei neuer SMS</td><td>OFF / <u>ON</u></td></tr>
   <tr><td class="g">Digi</td><td>Digipeater</td><td><u>OFF</u> / ON</td></tr>
-  <tr><td class="g">Rptr Data</td><td>Daten auf Relais</td><td><u>DTMF</u> / FSK</td></tr>
+  <tr><td class="g">Data Mode</td><td>Daten auf Relais</td><td><u>DTMF</u> / FSK / DTMF ALL</td></tr>
   <tr><td class="g">DTMF Speed</td><td>DTMF-Tempo</td><td>FAST / <u>NORMAL</u> / SLOW</td></tr>
   <tr><td class="sub" rowspan="5">Internet</td><td class="g">Gateway</td><td>Rufzeichen des Gateways</td><td>bis 7 Zeichen</td></tr>
   <tr><td class="g">PC Link</td><td>Verbindung zum PC</td><td><u>OFF</u> / ON</td></tr>
@@ -785,7 +785,7 @@ k5gate.py läuft, steht dafür ein KISS-TCP-Server auf <code>127.0.0.1:8001</cod
   <tr><td class="g">SMS lässt sich nicht senden</td><td>Eigenes Rufzeichen (<b>My Call</b>) eintragen. <span class="ref" data-to="rufzeichen"></span></td></tr>
   <tr><td class="g">SMS NOT DELIVERED</td><td>1–2 m Abstand, Leistung LOW, <b>TX Delay</b> 300–500 ms, beim Empfänger <b>Auto ACK = ON</b>. Mit <b>Data Test</b> prüfen.</td></tr>
   <tr><td class="g">Ständiges Rauschen</td><td><b>Squelch</b> erhöhen. <b>RX Signal</b> prüfen: Störungen durch Kabel oder PC.</td></tr>
-  <tr><td class="g">SMS über Relais kommt nicht an</td><td>Beide Geräte <b>Rptr Data = DTMF</b>, <b>DTMF Speed = SLOW</b>, <b>Rptr Delay</b> erhöhen, CTCSS prüfen. <span class="ref" data-to="dtmf"></span></td></tr>
+  <tr><td class="g">SMS über Relais kommt nicht an</td><td>Beide Geräte <b>Data Mode = DTMF</b>, <b>DTMF Speed = SLOW</b>, <b>Rptr Delay</b> erhöhen, CTCSS prüfen. <span class="ref" data-to="dtmf"></span></td></tr>
   <tr><td class="g">Keine Internet-Antwort</td><td>Am PC <code>k5gate.py --test "TIME"</code>. Gateway-Rufzeichen und PC Link prüfen. <span class="ref" data-to="internet"></span></td></tr>
   <tr><td class="g">FlexNet empfängt nichts</td><td>APRS-Test, AX.25 V1/V2 tauschen, PC Link ON, 38400 Baud.</td></tr>
   <tr><td class="g">Knoten versteht die Aussendung nicht</td><td>Testpaket senden, <b>AFSK Baud</b> anpassen, Bandwidth WIDE, TxDelay erhöhen. <span class="ref" data-to="afsk"></span></td></tr>

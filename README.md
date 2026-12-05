@@ -22,11 +22,13 @@ Packet-Radio (AX.25), POCSAG-Pager, Digipeater** – und natürlich ganz normale
 - [Schnellstart](#schnellstart)
 - [Flashen](#flashen)
 - [Raspberry Pi mit Weboberfläche](#raspberry-pi-mit-weboberfläche)
+- [DM-1701 (DMR)](#dm-1701-dmr)
 - [Tasten auf einen Blick](#tasten-auf-einen-blick)
 - [Bildschirme](#bildschirme)
 - [Selbst bauen](#selbst-bauen)
 - [Projektaufbau](#projektaufbau)
 - [Versionen](#versionen)
+- [Credits](#credits)
 - [Recht und Haftung](#recht-und-haftung)
 - [English](#english)
 
@@ -101,6 +103,28 @@ Benutzereinstieg und HAMNET: `--node DO5LC-7 --link DB0XYZ-7@44.x.x.x --vpn hamn
 einen **linbpq-Node mit Mailbox** am Funkgerät. Andere Funkamateure connecten per Packet-Radio darauf und kommen über das
 **HAMNET-VPN** weiter zu anderen Knoten. Details: [`raspi/README.md`](raspi/README.md).
 Unter Windows geht dieselbe Oberfläche mit `python tools/k5web.py --port COM5`.
+
+## DM-1701 (DMR)
+
+Im Ordner [`dm1701/`](dm1701) liegt die mallu Firmware für das **Baofeng DM-1701** (Submodul, Branch `mallu` von
+[moritxius-matsuda/RadioFoundry](https://github.com/moritxius-matsuda/RadioFoundry/tree/mallu)). Grundlage ist die
+freie DMR-Firmware **RadioFoundry** (MIT-Lizenz); die mallu-Teile stehen in [`dm1701/MALLU.md`](dm1701/MALLU.md).
+
+| Funktion | Wo |
+|---|---|
+| **K5-SMS** (DTMF, dasselbe Paket wie beim K5) | Nachricht schreiben → Senden als: K5 SMS. Empfang: Einstellungen → APRS → Receive K5 SMS |
+| **BrandMeister-SMS** (DMR-Text) | Nachricht an eine DMR-ID, BrandMeister-Dienste über 262993 |
+| **DMR-ID-Profile** (6 Plätze, ID + Rufzeichen) | Einstellungen → My radio: OK = verwenden, OK lang = speichern |
+| **mallu-LCD-Design** | Einstellungen → Display → Theme |
+
+Auf dem K5 dafür **Settings → SMS → Data Mode = DTMF ALL**, beide Geräte auf demselben FM-Kanal.
+
+```
+git clone --recurse-submodules https://github.com/moritxius-matsuda/mallu-firmware.git
+```
+
+Gebaut wird in GitHub Actions (Workflow `mallu`, Artefakt `mallu-dm1701`) oder lokal mit `make BOARD=dm1701` im
+Ordner `dm1701/`. **Noch nicht auf echter Hardware getestet.**
 
 ## Tasten auf einen Blick
 
@@ -181,7 +205,7 @@ docs/           Handbücher (PDF/HTML) und Referenz
 
 | Version | Neu |
 |---|---|
-| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet; **Flashen über die Weboberfläche**, Node-Rufzeichen und Alias im Web änderbar, Weboberfläche neu gestaltet; **Gateway und Packet gleichzeitig** auf zwei Frequenzen (Settings → Internet → Dual GW/PKT); **Dual Watch** für Sprache (VFO A + B oder C + D, die Anzeige bleibt ruhig, unten steht DW); **Quad-Scan zeigt alle 4 Frequenzen** mit Pfeil; **CHIRP** liest und schreibt die Kanäle direkt; **Kanaltyp im Namen** (`GW`, `PKT`, `APRS`, `RPT`, `SX`): Internet-Anfragen gehen automatisch auf den Gateway-Kanal (an das Rufzeichen hinter `GW`) und probieren ohne Antwort die nächsten, Packet sendet auf dem `PKT`-Kanal (im eingestellten TNC-Modus, auch bei Dual GW/PKT) und kehrt danach von selbst zurück; **CTCSS RX** (Rauschsperre öffnet nur mit dem Ton) |
+| **1.8** | **Alles über das Kabel einstellbar** (Einstellungen, VFOs, 200 Kanäle) und im Web; Raspberry Pi: Benutzereinstieg mit linbpq, HAMNET per VPN; Snake entfernt (2,4 KB frei); Packet zuverlässiger: alle wartenden Pakete in **einem** Sendedurchgang (FSK und AX.25), TXDELAY von linbpq wird beachtet; **Flashen über die Weboberfläche**, Node-Rufzeichen und Alias im Web änderbar, Weboberfläche neu gestaltet; **Gateway und Packet gleichzeitig** auf zwei Frequenzen (Settings → Internet → Dual GW/PKT); **Dual Watch** für Sprache (VFO A + B oder C + D, die Anzeige bleibt ruhig, unten steht DW); **Quad-Scan zeigt alle 4 Frequenzen** mit Pfeil; **CHIRP** liest und schreibt die Kanäle direkt; **Kanaltyp im Namen** (`GW`, `PKT`, `APRS`, `RPT`, `SX`): Internet-Anfragen gehen automatisch auf den Gateway-Kanal (an das Rufzeichen hinter `GW`) und probieren ohne Antwort die nächsten, Packet sendet auf dem `PKT`-Kanal (im eingestellten TNC-Modus, auch bei Dual GW/PKT) und kehrt danach von selbst zurück; **CTCSS RX** (Rauschsperre öffnet nur mit dem Ton); **Data Mode = DTMF ALL** (SMS auf jedem Kanal als DTMF, für das DM-1701) |
 | 1.7 | AX.25: Einstellung **AFSK Baud** (1080–1320, Standard 1200), Testpaket mit Data Test, Bits werden nie verkürzt; Handbücher im Stil klassischer Gerätehandbücher; **Raspberry-Pi-Station mit Weboberfläche** (Packet-Terminal, KISS-TNC im Netz) |
 | 1.6 | Kanäle speichern (Seitentaste 2) und bearbeiten (Settings → Channel); Name **mallu Firmware** |
 | 1.5 | AX.25 AFSK 1200 senden und empfangen (experimentell), AX25 Heard |
@@ -203,6 +227,18 @@ die Sprache läuft nur im Funkchip BK4819. Außerdem bleiben nur ~3 KB RAM, das 
 Beim Digipeater geht es, weil Datenpakete nur Bytes sind. Auch der Pi kann es ohne Soundkarte nicht: Das Programmierkabel
 überträgt nur Daten, und der Pi 3 hat keinen Audio-Eingang. Möglich wären ein Repeater aus **zwei Geräten** (Audiokabel,
 VOX) oder ein Papagei über den Pi mit einem **Kabel mit eingebauter Soundkarte** (z. B. AIOC).
+
+## Credits
+
+| Projekt | Lizenz | Was davon in der mallu Firmware steckt |
+|---|---|---|
+| [DualTachyon](https://github.com/DualTachyon/uv-k5-firmware), [egzumer](https://github.com/egzumer/uv-k5-firmware-custom) | Apache-2.0 | UV-K5: Teile der Treiber (`driver/`, BK4819) und `bsp/` |
+| [F4HWN (armel)](https://github.com/armel/uv-k5-firmware-custom) | Apache-2.0 | UV-K5: Teile der Treiber (`driver/`, `bsp/`). Seine AX.25-Arbeit für UV-K1/K5 V3 wurde gelesen, aber nicht übernommen (braucht die NF am ADC, die nur V3/K1 haben) |
+| [RadioFoundry](https://github.com/RadioFoundry/RadioFoundry) | MIT | DM-1701: die ganze Firmware-Grundlage (`dm1701/`), LICENSE und AUTHORS bleiben dort erhalten |
+| [OpenGD77](https://www.opengd77.com/) | eigene, nicht kommerziell | **nichts übernommen**; die DM-1701-Firmware basiert stattdessen auf RadioFoundry |
+| Arm CMSIS, printf (Marco Paland) | Apache-2.0, MIT | UV-K5: `external/` |
+
+Details: [`NOTICE.md`](NOTICE.md).
 
 ## Recht und Haftung
 
@@ -240,3 +276,8 @@ operation with 4 VFOs, 200 memory channels, scan, quad scan, FM broadcast radio 
   PC go out there), `APRS`, `RPT`, `SX`. Snake was removed.
 - **Status:** many features are not yet tested on real hardware. Use at your own risk.
   Transmit only where your licence allows it.
+
+**DM-1701:** `dm1701/` (submodule) is the mallu firmware for the Baofeng DM-1701, built on RadioFoundry (MIT): K5 SMS
+over DTMF (set *Data Mode = DTMF ALL* on the K5), BrandMeister SMS, DMR ID profiles, mallu LCD theme. Untested on
+hardware. **Credits:** DualTachyon, egzumer, F4HWN (Apache-2.0, K5 drivers), RadioFoundry (MIT, DM-1701 base).
+Nothing was taken from OpenGD77. See [`NOTICE.md`](NOTICE.md).

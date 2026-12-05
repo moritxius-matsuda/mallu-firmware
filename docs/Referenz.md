@@ -14,6 +14,8 @@ Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgeb
   bis keiner mehr übrig ist; 30 s nach der Antwort zurück zur alten Frequenz. **Packet:** Pakete vom PC gehen auf dem ersten
   PKT-Kanal hinaus, 60 s nach dem letzten zurück. Eine Taste im Hauptbildschirm = sofort zurück auf den eigenen Kanal; nach der Internet-Antwort geht es nach 10 s von selbst zurück. Gespeichert wird
   immer die eigene Frequenz, nicht der GW-/PKT-Kanal. Bei Dual GW/PKT gilt nur die Gateway-Suche (auf dem Gateway-VFO).
+- **Data Mode** (Settings → SMS, früher Rptr Data): DTMF / FSK / **DTMF ALL**. DTMF ALL schickt SMS und ACKs auf
+  jedem Kanal als DTMF, auch simplex. So tauschen K5 und DM-1701 (mallu auf RadioFoundry, Ordner `dm1701/`) SMS aus.
 - **Snake entfernt** (2,4 KB Flash und 0,8 KB RAM frei). Das Startmenü hat jetzt drei Kacheln.
 - **Neue Befehle am Programmierkabel** (KISS-Befehl 6, PC Link = ON):
   `G` liest alle Einstellungen (Settings 124 Byte, Zusatz 24 Byte, VFO C/D 56 Byte),
@@ -326,7 +328,7 @@ In „Config“ ändert ▲/▼ den Wert sofort. Sind mehr als 6 Einträge da, w
 | | Rptr Delay | 300–1500 ms (Wartezeit auf Relais-Kanälen) |
 | | SMS Beep | OFF / ON |
 | | Digi | OFF / ON: SMS (VIA1/VIA2) und AX.25-Pakete mit diesem Rufzeichen im Pfad weitergeben |
-| | Rptr Data | DTMF (Standard) / FSK: Datenverfahren auf Relais-Kanälen (Shift an, Reverse aus) |
+| | Data Mode | DTMF (Standard) / FSK / DTMF ALL: Datenverfahren auf Relais-Kanälen (Shift an, Reverse aus). DTMF ALL sendet SMS auf jedem Kanal als DTMF, auch simplex – für SMS mit dem DM-1701 (mallu auf RadioFoundry) |
 | | DTMF Speed | FAST (50/40 ms) / NORMAL (70/60 ms) / SLOW (100/100 ms) Ton/Pause je Ziffer. Beide Geräte gleich ist nicht nötig, aber FAST nur bei gutem Signal |
 | **Internet** | Gateway | Rufzeichen des Gateway-Geräts (siehe Internet-Modus) |
 | | TNC Mode | K5 FSK (eigene Pakete, nur K5 untereinander) / **AX.25 V1** / **AX.25 V2** (echtes Packet-Radio AFSK 1200, V1/V2 = Polarität beim Empfang). Bei AX.25 empfängt der K5 keine SMS |
@@ -496,7 +498,7 @@ Zwei Geräte hören sich nicht direkt? Andere K5 mit dieser Firmware können die
 4. Text: 36 Zeichen mit einem, 31 mit zwei Digipeatern. Der Empfänger sieht `[DB0ABC,DB0DEF] text`,
    **Antworten** läuft automatisch denselben Weg zurück.
 5. Jeder Abschnitt läuft auf dem Kanal, auf dem der Digipeater steht: simplex als FSK, auf Relais-Kanälen
-   als DTMF (Rptr Data).
+   als DTMF (Data Mode).
 6. Nur das Gateway als VIA1 (ohne VIA2) = die alte Weiterleitung über `k5gate.py` (siehe oben).
 
 ### Pager (POCSAG) – experimentell
@@ -563,7 +565,7 @@ wie in 1.4 (eigene FSK-Pakete nur zwischen K5).
 
 1. Den Relais-Kanal normal einstellen: Frequenz, Ablage (z. B. −0,6 MHz bzw. −7,6 MHz), und wenn das
    Relais es braucht, den CTCSS-Ton. Beide Geräte auf demselben Relais-Kanal.
-2. **Auf Relais-Kanälen laufen die Daten als DTMF** (Settings → SMS → Rptr Data = DTMF, Standard). Jedes
+2. **Auf Relais-Kanälen laufen die Daten als DTMF** (Settings → SMS → Data Mode = DTMF, Standard). Jedes
    Byte = 2 DTMF-Ziffern, leere Bytes am Paketende werden weggelassen, eine Pause beendet das Paket, die
    Prüfsumme entscheidet. Unten rechts im Hauptbildschirm steht **DTMF**. **Dauer** bei NORMAL (130 ms je
    Ziffer): SMS mit 20 Zeichen ≈ 11 s, ACK ≈ 6 s. Auf das ACK wird bis 15 s gewartet.

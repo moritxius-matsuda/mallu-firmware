@@ -82,7 +82,7 @@ typedef struct {
     uint8_t  pager;        // POCSAG receive on 439.9875 MHz
     uint8_t  pagerVar;     // 0..3: bit 0 = byte order, bit 1 = inverted (the chip's FSK is untested here)
     uint8_t  digi;         // digipeater: pass on SMS that name this radio in their VIA path
-    uint8_t  rptData;      // 1.4.1: data on repeater channels, 0 = FSK, 1 = DTMF
+    uint8_t  rptData;      // 1.4.1: data on repeater channels, 0 = FSK, 1 = DTMF; 2 = DTMF on every channel (DM-1701)
     uint8_t  dtmfSpeed;    // 0 = fast, 1 = normal, 2 = slow
     uint8_t  extVer;       // EXT_VER once the two fields above are set up (were AFSK settings)
     uint8_t  tncMode;      // 1.5: 0 = K5 FSK packets, 1/2 = AX.25 AFSK 1200 (sync polarity V1/V2)
