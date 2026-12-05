@@ -140,7 +140,7 @@ frequency, talkgroup or tones, the last DMR caller, an S-meter with dBm, battery
 | `#` long | Key lock |
 | `*` | Scan |
 | `*` long | Quad scan over VFO A to D |
-| Green | Apps (SMS, settings, contacts, zones, channels, frequency search, pager); long press goes straight to the settings |
+| Green | Apps (SMS, settings, contacts, zones, channels, frequency search, pager, internet, packet); long press goes straight to the settings |
 | Red | Back, or drop a temporary talk target |
 | SK2 | Timeslot in DMR, bandwidth in FM; long press is hear all |
 | SK3 | TX power |
@@ -157,8 +157,13 @@ What we added on the radio side:
   Turn on *SMS > K5 receive*. Replies go back the same way they came in. Start the text with `[DB0ABC] ` or
   `[DB0ABC,DB0XYZ] ` to send it over one or two digipeaters, and turn on *Digipeater* to be one yourself.
   *K5 speed* matches the K5's DTMF Speed (Normal, Fast, Slow).
-- **Internet through a K5 gateway.** Send a K5 SMS to the gateway's callsign with the request, like `WX Berlin` or
-  `NEWS`. The answer comes back in parts, each one a message `(1/4) ...` in the inbox.
+- **Internet through a K5 gateway.** The *Internet* app has the K5's services in groups: weather, news, Wikipedia,
+  train times, ping, DNS, whois, DX cluster, callsign lookup, calculator, currency, Telegram, e-mail and more. Pick
+  one, type the place or host, and the radio sends the request to the gateway of the zone's `GW <call>` channel
+  (switching there and back on its own). The answer parts `(1/4) ...` are put together and shown as one text.
+- **Packet radio.** Native AX.25 connected mode at 1200 baud, with a terminal on the radio: the *Packet* app takes
+  a callsign and up to two digipeaters, connects, and you type lines to the node or mailbox. Leaving the app keeps
+  the connection. A KISS program on the PC can use the same channel too.
 - **BrandMeister SMS.** Normal DMR text messages to any ID. BrandMeister services are reached through ID 262993.
 - **DMR ID profiles.** Six slots, each an ID and a callsign, under *DMR > ID profile*. Handy if you have a
   personal and a club ID.
@@ -170,7 +175,9 @@ What we added on the radio side:
   pops up with a beep, the last six stay in the pager app. Sending pages isn't possible on this radio.
 - **Gateway and packet channels.** Name a channel in the zone `GW <call>` (e.g. `GW DB0ABC`) or `PKT`. A K5 SMS to
   that gateway, or anything sent via APRS, then switches to that channel, goes out there, waits for the answer
-  (2 minutes on a gateway, 1 on packet) and goes back to the channel or VFO you were on.
+  (2 minutes on a gateway, 1 on packet) and goes back to the channel or VFO you were on. Packet radio does the
+  same: the radio sits on `PKT` while the terminal is open, a connection runs or the PC sends packet frames, and
+  goes back a minute after the last activity.
 
 The menus are English only, like on the K5. Nothing of this has been tested on a real radio yet.
 
