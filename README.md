@@ -16,6 +16,7 @@ SMS format, so a K5 and a DM-1701 can message each other on an FM channel.
 ## Contents
 
 - [Which radio does what](#which-radio-does-what)
+- [Web flasher](#web-flasher)
 - [UV-K5](#uv-k5)
 - [DM-1701](#dm-1701)
 - [K5 and DM-1701 talking to each other](#k5-and-dm-1701-talking-to-each-other)
@@ -40,6 +41,14 @@ SMS format, so a K5 and a DM-1701 can message each other on an FM channel.
 | Several DMR IDs | no | 6 profiles (ID + callsign), switch in two key presses |
 | Status | firmware 1.8 | first version, untested |
 
+## Web flasher
+
+**<https://moritxius-matsuda.github.io/mallu-firmware/>** flashes both radios from Chrome or Edge, nothing to
+install. The UV-K5 goes over the programming cable (Web Serial), the DM-1701 over its USB bootloader (WebUSB).
+For the DM-1701 you need Baofeng's firmware file once, it provides the DMR voice codec and the bootloader key.
+Whatever the radio runs before (original firmware, OpenGD77, mallu) doesn't matter. The page always offers the
+firmware of the latest release, or you pick your own file. Its source is in [`flasher/`](flasher).
+
 ## UV-K5
 
 The K5 firmware is our own code, not a modified Quansheng firmware. Only a few low-level drivers come from other
@@ -60,6 +69,8 @@ open source projects (see [Credits](#credits)). It fills almost the whole 60 KB 
 - FM broadcast radio, VOX, a maintenance mode with hardware tests
 
 ### Flashing
+
+Easiest is the [web flasher](#web-flasher). By hand:
 
 1. Back up the EEPROM with CHIRP.
 2. Turn the radio off, hold **PTT** and turn it on. The display stays blank, the flashlight is on.
@@ -129,7 +140,7 @@ Everything else (DMR, FM, APRS, channels, zones, scanning) is RadioFoundry as it
 
 ### Flashing
 
-The image is `mallu-dm1701.bin` in the [release](https://github.com/moritxius-matsuda/mallu-firmware/releases).
+Easiest is the [web flasher](#web-flasher). By hand: the image is `mallu-dm1701.bin` in the [release](https://github.com/moritxius-matsuda/mallu-firmware/releases).
 It doesn't contain the AMBE voice codec, which comes from Baofeng's own firmware file
 (`DM-1701(CSV)-V02.06.bin` or similar). Flash with RadioFoundry's `rfoundry` tool:
 
@@ -203,7 +214,8 @@ The fork also builds the image in GitHub Actions on every push (workflow `mallu`
 *.c, *.h          UV-K5 firmware (main loop, screens, SMS, modem, AX.25, radio, settings)
 driver/, bsp/     UV-K5 low-level drivers and chip headers
 external/         CMSIS and printf
-tools/            gateway, web interface, flasher, memory tool, screen previews
+tools/            gateway, web interface, cable flasher, memory tool, screen previews
+flasher/          web flasher for both radios (GitHub Pages)
 raspi/            Raspberry Pi installer
 docs/             manuals and technical reference
 dm1701/           DM-1701 firmware (submodule)
@@ -218,11 +230,11 @@ Code from these projects is in this repository:
 | [DualTachyon's UV-K5 firmware](https://github.com/DualTachyon/uv-k5-firmware) | Apache-2.0 | K5 drivers in `driver/` and the chip headers in `bsp/` |
 | Manuel Jinger | Apache-2.0 | K5 keyboard driver (`driver/keyboard.c`) |
 | [egzumer](https://github.com/egzumer/uv-k5-firmware-custom) and [F4HWN](https://github.com/armel/uv-k5-firmware-custom) | Apache-2.0 | parts of the BK4819 and display drivers |
-| [RadioFoundry](https://github.com/RadioFoundry/RadioFoundry) | MIT | the base of the DM-1701 firmware |
+| [RadioFoundry](https://github.com/RadioFoundry/RadioFoundry) | MIT | the base of the DM-1701 firmware, and the DM-1701 code of the web flasher (`flasher/vendor/radiofoundry`) |
 | [Arm CMSIS](https://github.com/ARM-software/CMSIS_5) | Apache-2.0 | `external/CMSIS_5` |
 | [printf by Marco Paland](https://github.com/mpaland/printf) | MIT | `external/printf` |
 
-Thanks also to egzumer for the web flasher. More in [`NOTICE.md`](NOTICE.md).
+More in [`NOTICE.md`](NOTICE.md).
 
 ## License and legal
 

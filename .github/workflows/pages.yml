@@ -1,0 +1,54 @@
+# The web flasher on GitHub Pages: flasher/ plus the firmware of the latest release and the DM-1701 board data
+name: flasher
+
+on:
+  push:
+    branches: [main]
+    paths: ["flasher/**", ".github/workflows/pages.yml", "dm1701"]
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: DM-1701 board data
+        run: python flasher/make_data.py
+      - name: Firmware from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p flasher/firmware
+          tag=$(gh release view --json tagName --jq .tagName)
+          gh release download "$tag" -p firmware.packed.bin -p mallu-dm1701.bin -D flasher/firmware
+          printf '{"k5":"mallu %s","dm1701":"mallu %s"}\n' "$tag" "$tag" > flasher/firmware/versions.json
+          ls -l flasher/firmware
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: flasher
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

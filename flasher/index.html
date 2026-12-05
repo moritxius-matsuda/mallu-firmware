@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mallu flasher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+	<div class="lcd"><span>MALLU</span><span>FLASHER</span></div>
+	<p>Put the mallu firmware on a Quansheng UV-K5 or a Baofeng DM-1701, straight from the browser.
+	Needs Chrome or Edge on a computer. Your files stay on your machine.</p>
+	<p id="unsupported" class="warn" hidden>This browser can't talk to USB devices. Open the page in Chrome or Edge.</p>
+</header>
+
+<nav>
+	<button class="tab" data-tab="k5" aria-selected="true">UV-K5</button>
+	<button class="tab" data-tab="dm" aria-selected="false">DM-1701</button>
+</nav>
+
+<main>
+<section id="k5" class="radio">
+	<h2>Quansheng UV-K5 (V1)</h2>
+	<ol class="steps">
+		<li>Back up your EEPROM with CHIRP first. The flasher doesn't touch it, but better safe.</li>
+		<li>Plug the programming cable into the radio and the computer.</li>
+		<li>Choose the firmware:
+			<label><input type="radio" name="k5src" value="release" checked> mallu <span class="ver" id="k5ver">from this site</span></label>
+			<label><input type="radio" name="k5src" value="file"> a file on my computer <input type="file" id="k5file" accept=".bin"></label>
+		</li>
+		<li>Press <b>Flash</b>, pick the cable's serial port, then switch the radio off, hold <b>PTT</b> and switch it on.
+			The screen stays dark and the LED lights up.</li>
+	</ol>
+	<button class="go" id="k5go">Flash UV-K5</button>
+	<div class="bar" hidden><div></div></div>
+	<p class="status" id="k5status"></p>
+	<pre class="log" id="k5log"></pre>
+</section>
+
+<section id="dm" class="radio" hidden>
+	<h2>Baofeng DM-1701</h2>
+	<ol class="steps">
+		<li>Back up your codeplug with the Baofeng CPS (or qdmr). mallu stores channels differently.</li>
+		<li>Get Baofeng's firmware file, for example <code>DM-1701(CSV)-V02.06.bin</code>. The DMR voice codec and the
+			bootloader key come out of it. It doesn't matter what's on the radio now: the original firmware,
+			OpenGD77 or mallu.
+			<input type="file" id="dmstock" accept=".bin">
+			<span class="note" id="dmstocknote"></span>
+			<label><input type="checkbox" id="dmkeep"> The radio already runs mallu or RadioFoundry and DMR voice works:
+				keep its codec (no file needed after the first install in this browser)</label>
+		</li>
+		<li>Choose the firmware:
+			<label><input type="radio" name="dmsrc" value="release" checked> mallu <span class="ver" id="dmver">from this site</span></label>
+			<label><input type="radio" name="dmsrc" value="file"> a file on my computer <input type="file" id="dmfile" accept=".bin"></label>
+		</li>
+		<li>Switch the radio off, hold <b>PTT</b> and <b>SK1</b> (the side key above PTT) and switch it on with the
+			volume knob. The screen stays dark. Plug in the USB cable.</li>
+		<li>Press <b>Flash</b> and pick "Digital Radio in USB mode".
+			<details><summary>Windows: the radio doesn't show up</summary>
+				Windows needs the WinUSB driver for the bootloader once. Run <a href="https://zadig.akeo.ie/">Zadig</a>,
+				choose "Digital Radio in USB mode" (USB ID 0483:DF11), pick WinUSB and press Install Driver.
+			</details>
+		</li>
+	</ol>
+	<button class="go" id="dmgo">Flash DM-1701</button>
+	<div class="bar" hidden><div></div></div>
+	<p class="status" id="dmstatus"></p>
+	<pre class="log" id="dmlog"></pre>
+</section>
+</main>
+
+<footer>
+	<p>Use at your own risk. Licensed radio amateurs only.
+	The DM-1701 part uses the bootloader and firmware file code from
+	<a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> (MIT, see vendor/radiofoundry/LICENSE).
+	<a href="https://github.com/moritxius-matsuda/mallu-firmware">Source</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
