@@ -169,7 +169,8 @@ static void DrawInfo(const MainView_t *mv)
         x -= 3;
     }
     if (MODEM_Mode() != MODEM_FSK) {   // data mode of this channel: pager receive / DTMF data
-        const char *m = MODEM_Mode() == MODEM_POCSAG ? "POC" : MODEM_Mode() == MODEM_DTMF ? "DTMF" : "AX25";
+        const char *m = MODEM_Mode() == MODEM_POCSAG ? "POC" : MODEM_Mode() == MODEM_DTMF ? "DTMF"
+                      : MODEM_Mode() == MODEM_MFSK ? "FSK2" : "AX25";
         x -= GFX_TinyWidth(m);
         GFX_Tiny(x, 52, m);
         x -= 3;

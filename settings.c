@@ -269,7 +269,7 @@ static void ExtLoad(void)
         gExt.afskTrim = 10;
         gExt.extVer  = EXT_VER;
     }
-    if (gExt.rptData > 2) gExt.rptData = 1;
+    if (gExt.rptData > 3) gExt.rptData = 1;
     if (gExt.afskTrim > 20) gExt.afskTrim = 10;
     if (gExt.dtmfSpeed > 2) gExt.dtmfSpeed = 1;
     if (gExt.tncMode > 2) gExt.tncMode = 0;

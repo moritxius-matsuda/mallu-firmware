@@ -191,15 +191,18 @@ details, including the Windows driver.
 
 ## K5 and DM-1701 talking to each other
 
-The K5 normally sends SMS as 1200 baud FSK straight from its BK4819 chip. The DM-1701 can't produce that, but both
-radios can do DTMF, and the K5 already used DTMF for repeaters. So that's the common ground:
+There are two ways. FSK2 is fast (about a second per packet), DTMF is slow (about 10 seconds) but works with any
+radio that has a DTMF decoder.
 
-1. On the K5: **Settings > SMS > Data Mode = DTMF ALL**.
+1. On the K5: **Settings > SMS > Data Mode = FSK2** (or **DTMF ALL**). FSK2 is a Manchester-coded FSK format the
+   DM-1701 can decode from its FM audio; the plain FSK mode is K5-to-K5 only. On the DM-1701 set
+   *Settings > SMS > K5 mode* to FSK or DTMF to match. It receives both either way.
 2. On the DM-1701: turn on *Receive K5 SMS*, and set your APRS callsign. Your SMS callsign is that callsign
    without the SSID.
 3. Both radios on the same FM channel (with the same CTCSS, if you use one).
 
-A message takes around 10 seconds at the default speed. Messages to a callsign get a receipt, messages to `ALL`
+If FSK2 messages from the DM-1701 don't arrive, toggle *FSK invert* on the DM-1701, then try *FSK order* 1 to 4.
+Messages to a callsign get a receipt, messages to `ALL`
 don't. The packet format is described in
 [`dm1701/docs/spec/k5sms.md`](https://github.com/moritxius-matsuda/RadioFoundry/blob/mallu/docs/spec/k5sms.md).
 

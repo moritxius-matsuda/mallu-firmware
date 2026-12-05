@@ -17,7 +17,9 @@ bool MODEM_Poll(uint16_t *packet, uint32_t now); // true = a packet arrived (own
 void MODEM_Send(const uint16_t *packet);
 // any bytes at 1200 baud, no CRC, no scrambler (POCSAG); the transmitter must already be on
 void MODEM_SendRaw(const uint8_t *bytes, int n, bool swap);
-enum { MODEM_FSK, MODEM_POCSAG, MODEM_DTMF, MODEM_AX25 };   // AX25: AFSK 1200 packet radio (ax25.c)   // DTMF: repeater channels (goes through any FM repeater)
+// MFSK: the SMS packet Manchester coded (one byte per 16-bit word) in the chip's raw mode, sync 0x1ACF 0x1ACF:
+// no DC, so it gets through the high-pass of other radios' receive audio (the DM-1701 decodes it from there)
+enum { MODEM_FSK, MODEM_POCSAG, MODEM_DTMF, MODEM_AX25, MODEM_MFSK };   // AX25: AFSK 1200 packet radio (ax25.c)   // DTMF: repeater channels (goes through any FM repeater)
 void MODEM_SetMode(uint8_t mode);
 uint8_t MODEM_Mode(void);
 typedef struct { uint8_t sync, pkt, crc, ok; uint16_t word0; } ModemStats_t;   // receive diagnosis

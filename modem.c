@@ -122,9 +122,30 @@ uint16_t MODEM_Crc(const void *data, int len, uint16_t crc)
 // scrambling, so long runs of the same bit never go on the air (word 0 stays readable)
 const uint16_t WHITEN[8] = { 0x6C16, 0xE614, 0x912E, 0x400D, 0x3521, 0x40D5, 0x0313, 0x80E9 };
 
+#define MFSK_SYNC  0xA559  // 0xC2 Manchester coded
+#define MFSK_WORDS 72   // one Manchester word per packet byte
+
 static int Words(void)
 {
-    return mode == MODEM_POCSAG ? POCSAG_WORDS : MODEM_PACKET_WORDS;
+    return mode == MODEM_POCSAG ? POCSAG_WORDS : mode == MODEM_MFSK ? MFSK_WORDS : MODEM_PACKET_WORDS;
+}
+
+// Manchester: bit 1 = 10, bit 0 = 01, most significant bit first
+static uint16_t Manchester(uint8_t b)
+{
+    uint16_t w = 0;
+    for (int k = 7; k >= 0; k--)
+        w = (uint16_t)(w << 2 | (b >> k & 1 ? 2 : 1));
+    return w;
+}
+
+// back to a byte; a pair that is 00 or 11 (a chip lost) takes its first chip, the CRC decides
+static uint8_t Unmanchester(uint16_t w)
+{
+    uint8_t b = 0;
+    for (int k = 7; k >= 0; k--)
+        b = (uint8_t)(b << 1 | (w >> (2 * k + 1) & 1));
+    return b;
 }
 
 // POCSAG sync word 0x7CD215D8. How the chip orders the bytes in the register and whether
@@ -152,6 +173,16 @@ static void Setup(void)
         BK4819_WriteRegister(BK4819_REG_5B, PagerWord(0x15D8));
         BK4819_WriteRegister(BK4819_REG_5C, 0x5665);
         BK4819_WriteRegister(BK4819_REG_5D, (POCSAG_WORDS * 2 - 1) << 8);
+        return;
+    }
+    if (mode == MODEM_MFSK) {
+        BK4819_WriteRegister(BK4819_REG_70, 0x00E0);
+        BK4819_WriteRegister(BK4819_REG_72, 0x3065);   // 1200 baud
+        BK4819_WriteRegister(BK4819_REG_58, 0x00C1);
+        BK4819_WriteRegister(BK4819_REG_5A, MFSK_SYNC);
+        BK4819_WriteRegister(BK4819_REG_5B, MFSK_SYNC);
+        BK4819_WriteRegister(BK4819_REG_5C, 0xAA30);   // chip CRC off
+        BK4819_WriteRegister(BK4819_REG_5D, (MFSK_WORDS * 2 - 1) << 8);
         return;
     }
     if (mode == MODEM_AX25) {
@@ -264,6 +295,11 @@ bool MODEM_Poll(uint16_t *packet, uint32_t now)
                 Count(crcError ? &stats.crc : &stats.ok);
                 stats.word0 = rxBuf[0];
                 MODEM_StartRx();
+                if (mode == MODEM_MFSK) {   // no chip CRC, no scrambler: our CRC decides
+                    uint8_t *p = (uint8_t *)packet;
+                    for (int i = 0; i < MFSK_WORDS; i++) p[i] = Unmanchester(rxBuf[i]);
+                    return true;
+                }
                 // the chip CRC flag is read before its CRC bytes are in: our own CRC decides (sms.c)
                 packet[0] = rxBuf[0];
                 for (int i = 1; i < MODEM_PACKET_WORDS; i++)
@@ -303,6 +339,8 @@ bool MODEM_Poll(uint16_t *packet, uint32_t now)
     return false;
 }
 
+static void SendWords(const uint16_t *w, int words, uint16_t sync);
+
 void MODEM_Send(const uint16_t *packet)
 {
     BK4819_ExitTxMute();
@@ -310,6 +348,13 @@ void MODEM_Send(const uint16_t *packet)
     BK4819_WriteRegister(BK4819_REG_30, 0xC1FE & ~BK4819_REG_30_ENABLE_MIC_ADC);
     if (mode == MODEM_DTMF) {
         SendDtmf((const uint8_t *)packet);
+        return;
+    }
+    if (mode == MODEM_MFSK) {
+        uint16_t w[MFSK_WORDS];
+        const uint8_t *p = (const uint8_t *)packet;
+        for (int i = 0; i < MFSK_WORDS; i++) w[i] = Manchester(p[i]);
+        SendWords(w, MFSK_WORDS, MFSK_SYNC);
         return;
     }
     const uint8_t keep = mode;
@@ -337,10 +382,11 @@ void MODEM_Send(const uint16_t *packet)
     BK4819_WriteRegister(BK4819_REG_3F, 0);
 }
 
-/* Raw bytes (POCSAG). The chip sends its preamble and a sync word of 0xAAAAAAAA (looks like more
- * preamble), then the bytes, without CRC or scrambler. Longer than its FIFO: the first 32 words
- * go in before the start, the rest one word every 13.3 ms (16 bits at 1200 baud). */
-void MODEM_SendRaw(const uint8_t *b, int n, bool swap)
+/* Raw words in the chip's raw mode: its preamble and the sync word sync twice, then the words,
+ * without CRC or scrambler. From bytes b (n of them, two per word, swap = first byte high) or
+ * from words w. Longer than its FIFO: the first 32 words go in before the start, the rest one
+ * word every 13.3 ms (16 bits at 1200 baud). */
+static void SendStream(const uint8_t *b, const uint16_t *wd, int n, bool swap, uint16_t sync)
 {
     BK4819_ExitTxMute();
     BK4819_WriteRegister(BK4819_REG_30, 0xC1FE & ~BK4819_REG_30_ENABLE_MIC_ADC);
@@ -349,8 +395,8 @@ void MODEM_SendRaw(const uint8_t *b, int n, bool swap)
     Setup();
     mode = keep;
     n &= ~1;
-    BK4819_WriteRegister(BK4819_REG_5A, 0xAAAA);
-    BK4819_WriteRegister(BK4819_REG_5B, 0xAAAA);
+    BK4819_WriteRegister(BK4819_REG_5A, sync);
+    BK4819_WriteRegister(BK4819_REG_5B, sync);
     BK4819_WriteRegister(BK4819_REG_5C, 0xAA30);   // chip CRC off
     BK4819_WriteRegister(BK4819_REG_5D, (uint16_t)(((n - 1) & 0xFF) << 8 | ((n - 1) >> 8 & 7) << 5));
     SYSTEM_DelayMs(20);
@@ -359,9 +405,10 @@ void MODEM_SendRaw(const uint8_t *b, int n, bool swap)
     BK4819_WriteRegister(BK4819_REG_59, 0x8068);   // clear TX FIFO
     BK4819_WriteRegister(BK4819_REG_59, 0x0068);
     const int words = n / 2;
+#define WORD(i) (wd ? wd[i] : swap ? b[2 * (i)] << 8 | b[2 * (i) + 1] : b[2 * (i)] | b[2 * (i) + 1] << 8)
     int w = 0;
     for (; w < words && w < 32; w++)
-        BK4819_WriteRegister(BK4819_REG_5F, swap ? b[2 * w] << 8 | b[2 * w + 1] : b[2 * w] | b[2 * w + 1] << 8);
+        BK4819_WriteRegister(BK4819_REG_5F, WORD(w));
     BK4819_WriteRegister(BK4819_REG_59, 0x0868);   // send, no scrambler
 
     // chip preamble + sync (11 bytes) and 8 of our words have gone out before the first refill
@@ -369,7 +416,7 @@ void MODEM_SendRaw(const uint8_t *b, int n, bool swap)
     int part = 0;
     while (t < 200u + (uint32_t)n * 7u && !(BK4819_ReadRegister(BK4819_REG_0C) & 1u)) {
         if (w < words && t >= next) {
-            BK4819_WriteRegister(BK4819_REG_5F, swap ? b[2 * w] << 8 | b[2 * w + 1] : b[2 * w] | b[2 * w + 1] << 8);
+            BK4819_WriteRegister(BK4819_REG_5F, WORD(w));
             w++;
             next += ++part % 3 ? 13 : 14;   // 13.33 ms per word
             continue;
@@ -378,7 +425,18 @@ void MODEM_SendRaw(const uint8_t *b, int n, bool swap)
         SYSTEM_DelayMs(1);
         t++;
     }
+#undef WORD
     BK4819_WriteRegister(BK4819_REG_02, 0);
     SYSTEM_DelayMs(10);
     BK4819_WriteRegister(BK4819_REG_3F, 0);
+}
+
+void MODEM_SendRaw(const uint8_t *b, int n, bool swap)
+{
+    SendStream(b, 0, n, swap, 0xAAAA);   // the sync looks like more preamble (POCSAG has its own)
+}
+
+static void SendWords(const uint16_t *w, int words, uint16_t sync)
+{
+    SendStream(0, w, words * 2, false, sync);
 }
