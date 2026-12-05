@@ -124,23 +124,45 @@ These are rendered on the PC by `tools/preview.py`, with the same fonts and posi
 
 The DM-1701 firmware lives in [`dm1701/`](dm1701), a submodule pointing at the `mallu` branch of
 [our RadioFoundry fork](https://github.com/moritxius-matsuda/RadioFoundry/tree/mallu). RadioFoundry is an MIT
-licensed open firmware for DMR radios. We didn't want to write a DMR stack ourselves, so we built on top of it and
-added what we were missing:
+licensed open firmware for DMR radios. We didn't want to write a DMR stack ourselves, so we kept its radio side
+(DMR, FM, APRS, codeplug, scanning) and threw out its menus. On top sits our own front end that looks and works
+like mallu on the K5, plus the DMR bits the K5 doesn't have.
+
+**The screen.** Greenish LCD, dark text, the K5 layout: channel number and mode on top, the name in big letters,
+frequency, talkgroup or tones, the last DMR caller, an S-meter with dBm, battery and a status line at the bottom.
+
+**The keys.**
+
+| Key | What it does |
+|---|---|
+| Digits | Channel number (3 digits), a frequency in VFO mode (7 digits), or a talkgroup in DMR VFO mode |
+| `#` then a digit | F functions: 0 mode, 1 power, 2 bandwidth, 3 VFO/channel, 4 squelch, 5 scan, 6 timeslot, 7 hear all, 8 talkgroup, 9 call back, `*` clear target |
+| `#` long | Key lock |
+| `*` | Scan |
+| Green | Apps (SMS, settings, contacts, zones, channels); long press goes straight to the settings |
+| Red | Back, or drop a temporary talk target |
+| SK2 | Timeslot in DMR, bandwidth in FM; long press is hear all |
+| SK3 | TX power |
+| Left / right function key | VFO or channel / talkgroup entry |
+
+**Settings** use the K5's three columns (group, setting, value): Radio, DMR, SMS, APRS, Display, Sound, Power,
+About. **SMS** has one inbox for DMR messages and one for K5 and APRS messages, and you type with multi-tap like
+on the K5. Who you write to decides how it goes out: a number is a private DMR message, `TG123` goes to a
+talkgroup, a callsign goes out as a K5 SMS (or APRS, if you switch that on).
+
+What we added on the radio side:
 
 - **K5 SMS.** Send and receive messages in the K5 format, as DTMF on the current FM channel.
-  Compose a message and set *Send as: K5 SMS*. To receive, turn on *Settings > APRS > Receive K5 SMS*.
-  Replies go back the same way they came in. Start the text with `[DB0ABC] ` or `[DB0ABC,DB0XYZ] ` to send it
-  over one or two digipeaters, and turn on *K5 SMS digipeater* to be one yourself. *K5 SMS speed* matches the K5's
-  DTMF Speed (Normal, Fast, Slow).
+  Turn on *SMS > K5 receive*. Replies go back the same way they came in. Start the text with `[DB0ABC] ` or
+  `[DB0ABC,DB0XYZ] ` to send it over one or two digipeaters, and turn on *Digipeater* to be one yourself.
+  *K5 speed* matches the K5's DTMF Speed (Normal, Fast, Slow).
 - **Internet through a K5 gateway.** Send a K5 SMS to the gateway's callsign with the request, like `WX Berlin` or
-  `NEWS`. The answer comes back in parts, each one a message `(1/4) ...` in the list.
+  `NEWS`. The answer comes back in parts, each one a message `(1/4) ...` in the inbox.
 - **BrandMeister SMS.** Normal DMR text messages to any ID. BrandMeister services are reached through ID 262993.
-- **DMR ID profiles.** Six slots, each an ID and a callsign. *Settings > My radio*: OK switches to a profile,
-  a long press on OK stores the current ID in that slot. Handy if you have a personal and a club ID.
-- **mallu LCD theme.** The greenish K5 look on the color screen (*Settings > Display > Theme*).
+- **DMR ID profiles.** Six slots, each an ID and a callsign, under *DMR > ID profile*. Handy if you have a
+  personal and a club ID.
 
-Everything else (DMR, FM, APRS, channels, zones, scanning) is RadioFoundry as it is. Its
-[user manual](https://github.com/moritxius-matsuda/RadioFoundry/tree/mallu/docs/user) applies.
+The menus are English only, like on the K5. Nothing of this has been tested on a real radio yet.
 
 ### Flashing
 
