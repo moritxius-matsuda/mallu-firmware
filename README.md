@@ -225,7 +225,8 @@ sudo bash install-raspi.sh --password YOURPASSWORD
 ```
 
 Then open `http://raspberrypi.local:8080`. With `--node`, `--link` and `--vpn` it also sets up a linbpq node with a
-mailbox and a HAMNET VPN link, see [`raspi/README.md`](raspi/README.md). On Windows the same interface runs with
+mailbox and a HAMNET VPN link. `--sysop-password` sets the node's sysop password and `--node-user` adds
+more Telnet logins, see [`raspi/README.md`](raspi/README.md). On Windows the same interface runs with
 `python tools/k5web.py --port COM5`.
 
 ## Building

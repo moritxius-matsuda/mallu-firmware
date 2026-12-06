@@ -8,6 +8,9 @@
 #   sudo bash install-raspi.sh --node DO5LC-7 --alias MALLU --locator JO62QM
 #                                              Benutzereinstieg: linbpq-Node + Mailbox am Funkgeraet
 #        --link DB0XYZ-7@44.225.1.2[:10093]    Node-Partner im HAMNET (AXUDP), mehrfach moeglich
+#        --sysop-password XYZ                  Sysop-Passwort des Nodes (Telnet/Web, PASSWORD-Befehl)
+#        --node-user NAME:PASSWORT[:CALL]      weiterer Telnet-Benutzer des Nodes, mehrfach moeglich
+#        --no-mail                             Node ohne Mailbox starten
 #   sudo bash install-raspi.sh --vpn hamnet.conf   HAMNET-VPN (WireGuard .conf oder OpenVPN .ovpn)
 #   sudo bash install-raspi.sh --uninstall     alles wieder entfernen (Einstellungen bleiben)
 #
@@ -30,6 +33,9 @@ LOCATOR=""
 LINKS=()
 VPN=""
 GENPW=""
+SYSOPPW=""
+NODEUSERS=()
+MAIL=1
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -40,9 +46,12 @@ while [ $# -gt 0 ]; do
         --alias)    ALIAS="$2"; shift 2 ;;
         --locator)  LOCATOR="$2"; shift 2 ;;
         --link)     LINKS+=("$2"); shift 2 ;;
+        --sysop-password) SYSOPPW="$2"; shift 2 ;;
+        --node-user) NODEUSERS+=("$2"); shift 2 ;;
+        --no-mail)  MAIL=0; shift ;;
         --vpn)      VPN="$(readlink -f "$2")"; shift 2 ;;
         --uninstall) UNINSTALL=1; shift ;;
-        -h|--help)  sed -n 2,15p "$0"; exit 0 ;;
+        -h|--help)  sed -n 2,18p "$0"; exit 0 ;;
         *) echo "Unbekannte Option: $1"; exit 1 ;;
     esac
 done
@@ -67,6 +76,8 @@ if [ $UNINSTALL -eq 1 ]; then
         say "linbpq angehalten (Paket und /etc/bpq32.cfg bleiben; entfernen: sudo apt remove linbpq)"
     fi
     rm -f /etc/systemd/system/$SVC.service /etc/systemd/system/mallu-ax25.service
+    rm -f /etc/systemd/system/linbpq.service.d/mallu.conf
+    rmdir /etc/systemd/system/linbpq.service.d 2>/dev/null || true
     rm -f /etc/udev/rules.d/99-mallu-k5.rules /etc/sudoers.d/mallu
     systemctl daemon-reload
     udevadm control --reload-rules || true
@@ -280,8 +291,20 @@ if [ -n "$NODE" ]; then
         cp /etc/bpq32.cfg /etc/bpq32.cfg.vor-mallu
         warn "Vorhandene /etc/bpq32.cfg gesichert als /etc/bpq32.cfg.vor-mallu"
     fi
-    SYSOPPW="$PASSWORD"
+    for U in "${NODEUSERS[@]}"; do
+        echo "$U" | grep -Eq '^[A-Za-z0-9_.-]+:[^,:[:space:]]+(:[A-Za-z0-9]{3,6}(-[0-9]{1,2})?)?$' \
+            || { echo "--node-user: NAME:PASSWORT[:CALL], z. B. dl1abc:geheim:DL1ABC"; exit 1; }
+    done
+    case "$SYSOPPW" in *,*|*" "*) echo "--sysop-password: ohne Komma und Leerzeichen"; exit 1 ;; esac
+    # keep the sysop password and extra users of an earlier mallu install
+    OLDUSERS=()
+    if grep -q "mallu Gateway" /etc/bpq32.cfg 2>/dev/null; then
+        [ -z "$SYSOPPW" ] && SYSOPPW=$(sed -n 's/^ *USER=sysop,\([^,]*\),.*/\1/p' /etc/bpq32.cfg | head -1) || true
+        while IFS= read -r l; do OLDUSERS+=("$l"); done < <(sed -n 's/^ *\(USER=.*\)/\1/p' /etc/bpq32.cfg | grep -v '^USER=sysop,')
+    fi
+    [ -z "$SYSOPPW" ] && SYSOPPW="$PASSWORD" || true
     [ -z "$SYSOPPW" ] && SYSOPPW=$(ini_get web password "") || true
+    case "$SYSOPPW" in *,*|*" "*) SYSOPPW="" ;; esac
     if [ -z "$SYSOPPW" ]; then
         SYSOPPW=$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | cut -c1-10)
         GENPW=1
@@ -297,6 +320,7 @@ if [ -n "$NODE" ]; then
         [ -n "$LOCATOR" ] && echo "LOCATOR=$LOCATOR" || true
         echo "BBS=1"
         echo "NODE=1"
+        echo "PASSWORD=$SYSOPPW"
         echo "IDMSG:"
         echo "$NODE mallu Gateway (UV-K5) - Benutzereinstieg und HAMNET"
         echo "***"
@@ -355,6 +379,17 @@ if [ -n "$NODE" ]; then
         echo " PASSWORDPROMPT=password:"
         echo " MAXSESSIONS=10"
         echo " USER=sysop,$SYSOPPW,$BASECALL,,SYSOP"
+        declare -A SEEN=()
+        for U in "${NODEUSERS[@]}"; do
+            UN=${U%%:*}; R=${U#*:}; UP=${R%%:*}; UC=$BASECALL
+            [ "$R" != "$UP" ] && UC=$(echo "${R#*:}" | tr a-z A-Z) || true
+            SEEN[$UN]=1
+            echo " USER=$UN,$UP,$UC,,"
+        done
+        for l in "${OLDUSERS[@]}"; do
+            UN=${l#USER=}; UN=${UN%%,*}
+            [ -z "${SEEN[$UN]}" ] && echo " $l" || true
+        done
         echo "ENDPORT"
         echo ""
         echo "APPLICATION 1,BBS,,$BASECALL-1,${ALIAS:0:3}BBS,255"
@@ -387,8 +422,32 @@ NSEOF
     echo "$USER_NAME ALL=(root) NOPASSWD: $APP/node-set" > /etc/sudoers.d/mallu
     chmod 0440 /etc/sudoers.d/mallu
     visudo -cf /etc/sudoers.d/mallu >/dev/null || { rm -f /etc/sudoers.d/mallu; warn "sudoers-Regel fehlerhaft - Node im Web nicht aenderbar"; }
+    # mailbox: linbpq only starts the BBS with the parameter "mail" (drop-in keeps the package's ExecStart)
+    DROPIN=/etc/systemd/system/linbpq.service.d/mallu.conf
+    rm -f $DROPIN
+    systemctl daemon-reload
+    if [ $MAIL -eq 1 ]; then
+        EXEC=$(systemctl cat linbpq 2>/dev/null | sed -n 's/^ExecStart=\(..*\)$/\1/p' | tail -1)
+        if [ -z "$EXEC" ]; then
+            warn "ExecStart von linbpq nicht gefunden - Mailbox von Hand einschalten (Parameter mail)"
+        elif echo " $EXEC " | grep -q " mail "; then
+            say "linbpq startet die Mailbox bereits (mail)"
+        else
+            say "linbpq mit Mailbox starten (Parameter mail)"
+            mkdir -p "$(dirname $DROPIN)"
+            printf '# mallu Gateway: linbpq mit Mailbox (BBS)\n[Service]\nExecStart=\nExecStart=%s mail\n' "$EXEC" > $DROPIN
+            systemctl daemon-reload
+        fi
+    fi
     systemctl enable linbpq >/dev/null 2>&1 || true
-    systemctl restart linbpq || warn "linbpq startet nicht - Fehler: journalctl -u linbpq -n 50"
+    if ! systemctl restart linbpq || { sleep 3; ! systemctl is-active --quiet linbpq; }; then
+        if [ -f $DROPIN ]; then
+            warn "linbpq startet mit 'mail' nicht - versuche es ohne Mailbox"
+            rm -f $DROPIN; systemctl daemon-reload
+            systemctl restart linbpq || true
+        fi
+        systemctl is-active --quiet linbpq || warn "linbpq startet nicht - Fehler: journalctl -u linbpq -n 50"
+    fi
     [ ${#LINKS[@]} -eq 0 ] && warn "Noch keine HAMNET-Partner (--link CALL@IP). Spaeter in /etc/bpq32.cfg bei MAP eintragen." || true
 fi
 
@@ -429,6 +488,9 @@ if [ -n "$NODE" ]; then
     echo "  Packet-Node:      $NODE ($ALIAS) - per Funk connecten: C $NODE"
     echo "  Node verwalten:   http://${IP:-<pi-adresse>}:8008/   Telnet ${IP:-<pi-adresse>}:8010   Benutzer: sysop"
     [ -n "$GENPW" ] && echo "  Node-Passwort:    $SYSOPPW   (steht in /etc/bpq32.cfg)" || true
+    if [ -f /etc/systemd/system/linbpq.service.d/mallu.conf ]; then
+        echo "  Mailbox:          per Funk C $NODE, dann BBS   (Einrichtung: http://${IP:-<pi-adresse>}:8008/ > Mail Mgmt)"
+    fi
 fi
 if [ -n "$VPN" ]; then
     echo "  HAMNET-VPN:       $(ip -br addr show hamnet 2>/dev/null || ip -br addr show tun0 2>/dev/null || echo 'noch nicht verbunden')"

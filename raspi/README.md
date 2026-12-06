@@ -41,6 +41,9 @@ Weitere Optionen:
 | `--ax25` | zusätzlich Linux-AX.25: Port `radio` per `kissattach` (für `call`, `axcall` …) |
 | `--node DO5LC-7` | **Benutzereinstieg:** linbpq-Node mit Mailbox am Funkgerät (dazu `--alias MALLU`, `--locator JO62QM`) |
 | `--link DB0XYZ-7@44.225.1.2` | HAMNET-Partnerknoten über AXUDP (Port 10093, `@ip:port` für andere), mehrfach möglich |
+| `--sysop-password XYZ` | Sysop-Passwort des Nodes (Telnet, BPQ-Weboberfläche, `PASSWORD`-Befehl am Node) |
+| `--node-user NAME:PW[:CALL]` | weiterer Telnet-Benutzer des Nodes, mehrfach möglich (z. B. `dl1abc:geheim:DL1ABC`) |
+| `--no-mail` | Node ohne Mailbox starten |
 | `--vpn hamnet.conf` | **HAMNET-VPN** einrichten: WireGuard-`.conf` oder OpenVPN-`.ovpn` von deinem HAMNET-Zugang |
 | `--uninstall` | alles entfernen (Einstellungen in `/etc/mallu` bleiben) |
 
@@ -83,8 +86,15 @@ sudo bash install-raspi.sh --node DO5LC-7 --alias MALLU --locator JO62QM \
 - **Node:** linbpq kommt aus dem Hibbian-Paketarchiv (Raspberry Pi OS bullseye/bookworm/trixie) und hängt per KISS-TCP
   an der Weboberfläche. Andere Funkamateure connecten per Funk auf `DO5LC-7`, bekommen den Node-Prompt und erreichen
   von dort Mailbox (`BBS`), Nachbarknoten (`N`) und über die AXUDP-Links Knoten im HAMNET (`C DB0XYZ-7`).
-- **Verwaltung:** BPQ-Weboberfläche `http://raspberrypi.local:8008`, Telnet Port 8010, Benutzer `sysop`, Passwort wie die
-  Weboberfläche (oder das beim Installieren angezeigte). Konfiguration: `/etc/bpq32.cfg`, danach `sudo systemctl restart linbpq`.
+- **Verwaltung:** BPQ-Weboberfläche `http://raspberrypi.local:8008`, Telnet Port 8010, Benutzer `sysop`. Passwort: das aus
+  `--sysop-password`, sonst das der Weboberfläche, sonst ein beim Installieren erzeugtes (wird angezeigt). Bei einem
+  Update bleiben Sysop-Passwort und weitere Benutzer (`--node-user`) erhalten. Konfiguration: `/etc/bpq32.cfg`, danach
+  `sudo systemctl restart linbpq`.
+- **Telnet-Benutzer:** linbpq lässt per Telnet nur Benutzer aus `/etc/bpq32.cfg` herein, auch für einen Connect ins HAMNET.
+  Wer kein Sysop sein soll, bekommt mit `--node-user` ein eigenes Login ohne Sysop-Rechte.
+- **Mailbox:** Der Installer startet linbpq mit dem Parameter `mail` (Datei `/etc/systemd/system/linbpq.service.d/mallu.conf`,
+  die Startzeile des Pakets bleibt sonst gleich). Startet linbpq damit nicht, nimmt der Installer den Parameter wieder heraus
+  und warnt. Beim ersten Start die Mailbox in der BPQ-Weboberfläche unter *Mail Mgmt* einrichten (Rufzeichen `DO5LC-1`).
 - Node (`DO5LC-7`) und das Packet-Terminal der Weboberfläche (`DO5LC`) nutzen verschiedene SSIDs und stören sich nicht.
 
 ## Firmware flashen im Browser

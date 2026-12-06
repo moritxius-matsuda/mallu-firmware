@@ -28,7 +28,9 @@ Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgeb
   200 Speicherkanäle lesen und schreiben.
 - **Raspberry Pi** (`raspi/install-raspi.sh`): `--node DO5LC-7` richtet einen **linbpq-Node mit Mailbox** als
   Benutzereinstieg am Funkgerät ein, `--link CALL@IP` trägt HAMNET-Partner (AXUDP) ein, `--vpn datei` richtet
-  das **HAMNET-VPN** ein (WireGuard oder OpenVPN).
+  das **HAMNET-VPN** ein (WireGuard oder OpenVPN). Die Mailbox startet automatisch (linbpq-Parameter `mail`,
+  abschaltbar mit `--no-mail`), `--sysop-password` setzt das Sysop-Passwort des Nodes und `--node-user NAME:PW[:CALL]`
+  legt weitere Telnet-Benutzer an. Bei einem Update bleiben Passwort und Benutzer erhalten.
 - **Zuverlässigeres Packet (FSK und AX.25):** Wartende Pakete vom PC gehen jetzt gebündelt in **einem**
   Sendedurchgang raus (bis 7, wie das AX.25-Fenster), statt jedes einzeln mit eigenem Vorlauf. Vor dem Senden
   sammelt das Gerät 80 ms, was der PC zusammen schickt. Die Weboberfläche gibt **TXDELAY** (KISS-Befehl 1) von
