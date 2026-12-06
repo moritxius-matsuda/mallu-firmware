@@ -44,7 +44,7 @@ def _xor(data, key):
 
 
 def load_firmware(data):
-    """-> (firmware for the flash, 16-byte version, text). Takes .packed.bin (from make / releases) or a raw .bin."""
+    """-> (firmware for the flash, 16-byte version, text). Takes .packed.bin (from make / mal.lu) or a raw .bin."""
     data = bytes(data)
     if len(data) > 0x2012 and crc16(data[:-2]) == data[-2] | data[-1] << 8:
         plain = _xor(data[:-2], FW_XOR)

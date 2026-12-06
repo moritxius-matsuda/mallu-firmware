@@ -43,11 +43,16 @@ SMS format, so a K5 and a DM-1701 can message each other on an FM channel.
 
 ## Web flasher
 
-**<https://moritxius-matsuda.github.io/mallu-firmware/>** flashes both radios from Chrome or Edge, nothing to
+**<https://mal.lu/firmware/flasher>** flashes both radios from Chrome or Edge, nothing to
 install. The UV-K5 goes over the programming cable (Web Serial), the DM-1701 over its USB bootloader (WebUSB).
 For the DM-1701 you need Baofeng's firmware file once, it provides the DMR voice codec and the bootloader key.
 Whatever the radio runs before (original firmware, OpenGD77, mallu) doesn't matter. The page always offers the
-firmware of the latest release, or you pick your own file. Its source is in [`flasher/`](flasher).
+latest firmware, or you pick your own file. Its source is in [`flasher/`](flasher).
+
+## Downloads
+
+Firmware, the full package and the manuals are on **<https://mal.lu/firmware#download>** only. There are no
+GitHub releases.
 
 ## UV-K5
 
@@ -76,7 +81,7 @@ Easiest is the [web flasher](#web-flasher). By hand:
 2. Turn the radio off, hold **PTT** and turn it on. The display stays blank, the flashlight is on.
 3. Connect the programming cable.
 4. Open <https://egzumer.github.io/uvtools/> in Chrome or Edge and flash `firmware.packed.bin` from the
-   [latest release](https://github.com/moritxius-matsuda/mallu-firmware/releases).
+   [downloads](https://mal.lu/firmware#download).
 
 Without a browser: `python tools/k5flash.py --port COM5 firmware.packed.bin`, then put the radio in bootloader mode.
 Going back to the stock firmware works the same way with Quansheng's file. Your channels survive.
@@ -183,7 +188,7 @@ The menus are English only, like on the K5. Nothing of this has been tested on a
 
 ### Flashing
 
-Easiest is the [web flasher](#web-flasher). By hand: the image is `mallu-dm1701.bin` in the [release](https://github.com/moritxius-matsuda/mallu-firmware/releases).
+Easiest is the [web flasher](#web-flasher). By hand: the image is `mallu-dm1701.bin` from the [downloads](https://mal.lu/firmware#download).
 It doesn't contain the AMBE voice codec, which comes from Baofeng's own firmware file
 (`DM-1701(CSV)-V02.06.bin` or similar). Flash with RadioFoundry's `rfoundry` tool:
 
