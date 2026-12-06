@@ -14,7 +14,7 @@ const KEY_STORE = "mallu-dm1701-key";
 
 let data = null;
 export async function boardData() {
-	if (!data) data = await (await fetch("data/flash-boards.json")).json();
+	if (!data) data = await (await fetch(new URL("data/flash-boards.json", import.meta.url))).json();
 	return data;
 }
 
