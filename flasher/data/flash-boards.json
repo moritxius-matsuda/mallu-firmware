@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "dm1701": {
+      "name": "Baofeng DM-1701",
+      "board": "dm1701",
+      "key_sha256": "0314efd4c62625661a2d693261ae682dff8a1b075a30620f3dbda4be065de32d"
+    }
+  },
+  "boards": {
+    "dm1701": {
+      "name": "Baofeng DM-1701",
+      "key_sha256": "d983ce95fbc19fc78b913d9afc0381e3ba4ffedb480798865292d05a2fb3deff"
+    }
+  }
+}
