@@ -319,8 +319,8 @@ static void Choose(uint8_t c, uint32_t now)
 static bool MenuKey(KEY_Code_t key, uint32_t now)
 {
     switch (key) {
-    case KEY_UP:   sel = (sel + G_COUNT - 1) % G_COUNT; break;
-    case KEY_DOWN: sel = (sel + 1) % G_COUNT; break;
+    case KEY_UP:   sel = (sel + G_COUNT - 1u) % G_COUNT; break;
+    case KEY_DOWN: sel = (sel + 1u) % G_COUNT; break;
     case KEY_1: case KEY_2: case KEY_3: case KEY_4: case KEY_5: case KEY_6: case KEY_7:
         sel = key - KEY_1;
         // fall through
@@ -347,8 +347,8 @@ static void SubKey(KEY_Code_t key, uint32_t now)
 {
     const Group_t *g = &GROUPS[sel];
     switch (key) {
-    case KEY_UP:   sub = (sub + g->count - 1) % g->count; break;
-    case KEY_DOWN: sub = (sub + 1) % g->count; break;
+    case KEY_UP:   sub = (sub + g->count - 1u) % g->count; break;
+    case KEY_DOWN: sub = (sub + 1u) % g->count; break;
     case KEY_1: case KEY_2: case KEY_3: case KEY_4: case KEY_5:
     case KEY_6: case KEY_7: case KEY_8: case KEY_9:
         if (key - KEY_1 >= g->count) break;
@@ -373,7 +373,7 @@ static void InputKey(KEY_Code_t key, uint32_t now)
         const int l = strlen(text);
         const char *at = l ? strchr(OPS, text[l - 1]) : NULL;
         if (at && text[l - 1]) {   // last one is an operator: change it
-            const int k = (at - OPS + (key == KEY_UP ? 1 : 6)) % 7;
+            const int k = (at - OPS + (key == KEY_UP ? 1u : 6u)) % 7;
             text[l - 1] = OPS[k];
         } else if (l < TextMax()) {
             text[l] = key == KEY_UP ? '+' : '-';
@@ -485,7 +485,7 @@ static void List(const char *title, int count, int at, const char *(*name)(int),
     }
     if (count > 4) {   // scroll bar
         GFX_Fill(GFX_W - 1, 12, 1, 43, true);
-        GFX_Fill(GFX_W - 2, 12 + first * 43 / count, 2, 4 * 43 / count, true);
+        GFX_Fill(GFX_W - 2, 12 + first * 43u / count, 2, 4 * 43u / count, true);
     }
     if (gSettings.gateway[0]) sprintf(footer, "GATEWAY: %s", gSettings.gateway);
     else                      strcpy(footer, "SET GATEWAY: SETTINGS>INTERNET");
@@ -535,7 +535,7 @@ static void DrawInput(uint32_t now)
             snprintf(line, 19, "%s", text + r * 18);
             GFX_Small(1, 24 + r * 10, line);
         }
-        const int pos = tiText.pending ? l - 1 : l;
+        const unsigned pos = tiText.pending ? l - 1 : l;
         const int x = 1 + (pos % 18) * 7, y = 24 + (pos / 18) * 10;
         if (tiText.pending)                 GFX_Invert(x - 1, y - 1, 7, 9);
         else if (blink && l < TextMax())    GFX_Fill(x, y + 7, 6, 1, true);
@@ -578,7 +578,7 @@ static void DrawWait(uint32_t now)
         sprintf(line, "PART %d OF %d", n, parts);
         Centered(35, line);
         GFX_Frame(24, 46, 80, 5);
-        GFX_Fill(26, 47, 76 * n / parts, 3, true);
+        GFX_Fill(26, 47, 76u * n / parts, 3, true);
         break;
     }
     case W_NO_GATEWAY:
@@ -641,9 +641,9 @@ static void DrawView(void)
         GFX_Small(0, 12 + r * 9, line);
     }
     if (lines > VIEW_ROWS) {   // scroll bar
-        const int h = 52 * VIEW_ROWS / lines;
+        const int h = 52u * VIEW_ROWS / lines;
         GFX_Fill(GFX_W - 1, 12, 1, 52, true);
-        GFX_Fill(GFX_W - 2, 12 + top * (52 - h) / (lines - VIEW_ROWS), 2, h, true);
+        GFX_Fill(GFX_W - 2, 12 + top * (52u - h) / (lines - VIEW_ROWS), 2, h, true);
     }
 }
 

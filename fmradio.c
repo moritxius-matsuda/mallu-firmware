@@ -153,7 +153,7 @@ void FM_Draw(uint32_t now)
 
     // signal bar
     const uint8_t r = BK1080_Rssi();
-    const int w = r > 60 ? 100 : r * 100 / 60;
+    const int w = r > 60 ? 100 : r * 100u / 60;
     GFX_Frame(13, 39, 102, 5);
     GFX_Fill(14, 40, w, 3, true);
 

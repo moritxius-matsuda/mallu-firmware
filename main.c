@@ -375,7 +375,7 @@ static int BandOf(uint32_t f)
 static void NextBand(Vfo_t *v)
 {
     if (v->isChannel) { v->isChannel = 0; v->name[0] = 0; }   // bands are VFO only
-    const int b = BandOf(v->freq), n = (b + 1) % BAND_COUNT;
+    const int b = BandOf(v->freq), n = (b + 1u) % BAND_COUNT;
     bandLast[b] = v->freq;
     v->freq = bandLast[n] ? bandLast[n] : BANDS[n].home;
     v->mod  = n == 3 ? MOD_AM : MOD_FM;   // air band is AM
@@ -463,7 +463,7 @@ static void Function(KEY_Code_t key, bool held)
         screen = SCR_NET;
         break;
     case KEY_6:   // H / M / L
-        v->power = (v->power + 1) % 3;
+        v->power = (v->power + 1u) % 3;
         Message(v->power == POWER_HIGH ? "TX POWER HIGH" : v->power == POWER_MID ? "TX POWER MID" : "TX POWER LOW");
         Changed();
         break;
@@ -658,7 +658,7 @@ static void SaveKey(KEY_Code_t key)
 {
     if (!view.saveName) {   // 1. choose the channel
         if (key == KEY_UP || key == KEY_DOWN) {
-            saveCh = (saveCh + (key == KEY_UP ? 1 : 199)) % 200;
+            saveCh = (saveCh + (key == KEY_UP ? 1u : 199u)) % 200;
         } else if (key == KEY_MENU) {
             Vfo_t old;
             saveName[0] = 0;
@@ -734,7 +734,7 @@ static void HandleKeys(void)
         if (key == KEY_F) {
             if (pcOnly) {   // PC link mode: # = TX power
                 Vfo_t *v = Active();
-                v->power = (v->power + 1) % 3;
+                v->power = (v->power + 1u) % 3;
                 Message(v->power == POWER_HIGH ? "TX POWER HIGH" : v->power == POWER_MID ? "TX POWER MID" : "TX POWER LOW");
                 Changed();
             } else {

@@ -81,7 +81,7 @@ static void Pump(void)
 {
     while (utxUsed && (UART1->IF & UART_IF_TXFIFO_FULL_MASK) == UART_IF_TXFIFO_FULL_BITS_NOT_SET) {
         UART1->TDR = utx[utxTail];
-        utxTail = (utxTail + 1) % UTX_SIZE;
+        utxTail = (utxTail + 1u) % UTX_SIZE;
         utxUsed--;
     }
 }
@@ -91,7 +91,7 @@ static void Put(uint8_t b)
     while (utxUsed >= UTX_SIZE)
         Pump();
     utx[utxHead] = b;
-    utxHead = (utxHead + 1) % UTX_SIZE;
+    utxHead = (utxHead + 1u) % UTX_SIZE;
     utxUsed++;
 }
 
@@ -146,18 +146,18 @@ static void Queue(const uint8_t *p, uint16_t len)
     const uint8_t hdr[2] = { len & 0xFF, len >> 8 };
     for (uint16_t i = 0; i < len + 2; i++) {
         txq[txqHead] = i < 2 ? hdr[i] : p[i - 2];
-        txqHead = (txqHead + 1) % TXQ_SIZE;
+        txqHead = (txqHead + 1u) % TXQ_SIZE;
     }
     txqUsed += len + 2;
 }
 
 static uint16_t Dequeue(uint8_t *p)
 {
-    uint16_t len = txq[txqTail] | (txq[(txqTail + 1) % TXQ_SIZE] << 8);
-    txqTail = (txqTail + 2) % TXQ_SIZE;
+    uint16_t len = txq[txqTail] | (txq[(txqTail + 1u) % TXQ_SIZE] << 8);
+    txqTail = (txqTail + 2u) % TXQ_SIZE;
     for (uint16_t i = 0; i < len; i++) {
         p[i] = txq[txqTail];
-        txqTail = (txqTail + 1) % TXQ_SIZE;
+        txqTail = (txqTail + 1u) % TXQ_SIZE;
     }
     txqUsed -= len + 2;
     return len;

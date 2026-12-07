@@ -188,7 +188,7 @@ static void Value(uint8_t id, char *out)
     case I_DIR:      strcpy(out, DIR_TEXT[v->dir]); break;
     case I_REVERSE:  strcpy(out, OnOff(v->reverse)); break;
     case I_CTCSS:
-        if (v->ctcss) sprintf(out, CTCSS_RX(v->ctcss) ? "%u.%u TX+RX" : "%u.%u Hz", CTCSS_TONE(v->ctcss) / 10, CTCSS_TONE(v->ctcss) % 10);
+        if (v->ctcss) sprintf(out, CTCSS_RX(v->ctcss) ? "%u.%u TX+RX" : "%u.%u Hz", CTCSS_TONE(v->ctcss) / 10u, CTCSS_TONE(v->ctcss) % 10u);
         else          strcpy(out, "OFF");
         break;
     case I_BURST:    strcpy(out, BURST_TEXT[gSettings.burst]); break;

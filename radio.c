@@ -69,17 +69,19 @@ bool RADIO_TxAllowed(const Vfo_t *v)
 }
 
 // ------------------------------------------------------------------ power
-// FREQUENCY_CalculateOutputPower from the open firmware, unchanged
+// base + (b - a) * num / den, rounded toward base; unsigned so the K5 needs no signed division
+static uint8_t Step(uint8_t base, uint8_t a, uint8_t b, uint32_t num, uint32_t den)
+{
+    return b >= a ? base + (b - a) * num / den : base - (a - b) * num / den;
+}
+
+// FREQUENCY_CalculateOutputPower from the open firmware, same results
 static uint8_t Interpolate(uint8_t low, uint8_t mid, uint8_t high, int32_t lower, int32_t middle, int32_t upper, int32_t f)
 {
     if (f <= lower) return low;
     if (upper <= f) return high;
-    if (f <= middle) {
-        mid += ((mid - low) * (f - lower)) / (middle - lower);
-        return mid;
-    }
-    mid += ((high - mid) * (f - middle)) / (upper - middle);
-    return mid;
+    if (f <= middle) return Step(mid, low, mid, f - lower, middle - lower);
+    return Step(mid, mid, high, f - middle, upper - middle);
 }
 
 // PA bias for this frequency and power level, from the factory calibration
@@ -324,7 +326,7 @@ bool RADIO_ChannelValid(int ch)
 int RADIO_NextChannel(int from, int dir)
 {
     for (int i = 1; i <= 200; i++) {
-        const int ch = ((from + dir * i) % 200 + 200) % 200;
+        const int ch = (from + 400u + dir * i) % 200;
         if (RADIO_ChannelValid(ch))
             return ch;
     }
@@ -351,7 +353,7 @@ void RADIO_SaveChannel(int ch, const Vfo_t *v)
         memset(&c, 0, sizeof(c));
         c.freq      = v->freq;
         c.offset    = v->offset;
-        c.rxCode    = c.txCode = v->ctcss ? (v->ctcss - 1) % 50 : 0;
+        c.rxCode    = c.txCode = v->ctcss ? (v->ctcss - 1u) % 50 : 0;
         c.codeTypes = (v->ctcss ? 0x10 : 0) | CTCSS_RX(v->ctcss);   // TX: CTCSS, RX: CTCSS or none
         c.dirMod    = (uint8_t)(v->dir | (v->mod == MOD_AM ? 0x10 : 0));
         c.flags     = (uint8_t)(v->reverse | v->bw << 1 |
@@ -523,6 +525,6 @@ uint8_t RADIO_BatteryPercent(uint16_t v)
     if (v <= VOLT[0]) return 0;
     for (int i = 1; i < 7; i++)
         if (v < VOLT[i])
-            return PCT[i - 1] + (PCT[i] - PCT[i - 1]) * (v - VOLT[i - 1]) / (VOLT[i] - VOLT[i - 1]);
+            return PCT[i - 1] + (PCT[i] - PCT[i - 1]) * (unsigned)(v - VOLT[i - 1]) / (VOLT[i] - VOLT[i - 1]);
     return 100;
 }

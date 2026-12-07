@@ -28,7 +28,7 @@ typedef struct {
 #define STEP_COUNT 9
 extern const uint16_t STEPS[STEP_COUNT];   // 10 Hz units
 extern const uint16_t CTCSS_TONES[50];     // 0.1 Hz units (670 = 67.0 Hz)
-#define CTCSS_TONE(c) CTCSS_TONES[((c) - 1) % 50]   // c = Vfo_t.ctcss, not 0
+#define CTCSS_TONE(c) CTCSS_TONES[((c) - 1u) % 50]   // c = Vfo_t.ctcss, not 0
 #define CTCSS_RX(c)   ((c) > 50)                    // squelch opens only with the tone
 
 #define FREQ_MIN    1800000u   // 18 MHz

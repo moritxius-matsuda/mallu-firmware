@@ -76,8 +76,8 @@ static void Progress(const char *what, int done_, int total)
     GFX_Header(what, NULL, NULL);
     GFX_Small((GFX_W - GFX_SmallWidth("DO NOT SWITCH OFF")) / 2, 18, "DO NOT SWITCH OFF");
     GFX_Frame(10, 34, 108, 8);
-    GFX_Fill(12, 36, 104 * done_ / total, 4, true);
-    sprintf(line, "%d %%", 100 * done_ / total);
+    GFX_Fill(12, 36, 104u * done_ / total, 4, true);
+    sprintf(line, "%u %%", 100u * done_ / total);
     GFX_Small((GFX_W - GFX_SmallWidth(line)) / 2, 46, line);
     GFX_Flush();
 }
@@ -136,8 +136,8 @@ static void Key(KEY_Code_t key)
 {
     if (page == 0) {
         switch (key) {
-        case KEY_UP:   sel = (sel + D_COUNT - 1) % D_COUNT; break;
-        case KEY_DOWN: sel = (sel + 1) % D_COUNT; break;
+        case KEY_UP:   sel = (sel + D_COUNT - 1u) % D_COUNT; break;
+        case KEY_DOWN: sel = (sel + 1u) % D_COUNT; break;
         case KEY_MENU:
             if (sel == D_RESTART) Restart();
             page = 1; armed = 0; done = NULL; lastKey = KEY_INVALID;
@@ -208,7 +208,7 @@ static void DrawList(void)
         if (i == sel) GFX_Invert(0, y - 1, GFX_W - 3, 10);
     }
     GFX_Fill(GFX_W - 1, 12, 1, 43, true);
-    GFX_Fill(GFX_W - 2, 12 + first * 43 / D_COUNT, 2, 4 * 43 / D_COUNT, true);
+    GFX_Fill(GFX_W - 2, 12 + first * 43u / D_COUNT, 2, 4 * 43 / D_COUNT, true);
     GFX_Fill(0, 56, GFX_W, 1, true);
     GFX_Tiny(2, 58, "MENU OPEN   EXIT RESTART");
 }
@@ -242,7 +242,7 @@ static void DrawRx(void)
             RADIO_ChannelBusy() ? "BUSY" : "FREE");
     Line(35, s);
     // RSSI bar -130 .. -50 dBm
-    int w = (g->dBm + 130) * 120 / 80;
+    int w = g->dBm > -130 ? (g->dBm + 130u) * 120 / 80 : 0;
     if (w < 0) w = 0;
     if (w > 120) w = 120;
     GFX_Frame(3, 44, 122, 6);

@@ -56,7 +56,7 @@ bool TEXTIN_Key(TextIn_t *t, KEY_Code_t key, uint32_t now)
     }
 
     if (key == KEY_F && !t->callsign) {   // ABC -> abc -> 123
-        t->mode = (t->mode + 1) % 3;
+        t->mode = (t->mode + 1u) % 3;
         t->pending = false;
         return true;
     }

@@ -106,7 +106,7 @@ static void DrawVfo(int slot, int idx, const MainView_t *mv)   // left / right h
 static void DrawSMeter(const MainView_t *mv)
 {
     // S1 = -141 dBm ... S9 = -93 dBm, 6 dB per S unit
-    const int  level = mv->txOn ? 0 : (mv->rssi + 147) / 6;
+    const int  level = mv->txOn ? 0 : mv->rssi > -147 ? (mv->rssi + 147u) / 6 : 0;
     char digit[2] = "0";
 
     for (int i = 0; i < 9; i++) {
@@ -136,7 +136,7 @@ static void DrawInfo(const MainView_t *mv)
         MAIN_FormatFreq(freq, RADIO_TxFreq(ACTIVE_VFO()));
         sprintf(text, "TX %s  %u S", freq, mv->txSeconds);
     } else {
-        const int s = (mv->rssi + 147) / 6;
+        const int s = mv->rssi > -147 ? (mv->rssi + 147u) / 6 : 0;
         if (s > 9)       sprintf(text, "%d dBm  S9+%d", mv->rssi, mv->rssi + 93);
         else if (s >= 1) sprintf(text, "%d dBm  S%d", mv->rssi, s);
         else             sprintf(text, "%d dBm", mv->rssi);
@@ -224,7 +224,7 @@ static void DrawInfo(const MainView_t *mv)
             p += sprintf(p, "  TX %s", freq);
         }
         if (v->ctcss)
-            p += sprintf(p, CTCSS_RX(v->ctcss) ? "  TR %u.%u" : "  T %u.%u", CTCSS_TONE(v->ctcss) / 10, CTCSS_TONE(v->ctcss) % 10);
+            p += sprintf(p, CTCSS_RX(v->ctcss) ? "  TR %u.%u" : "  T %u.%u", CTCSS_TONE(v->ctcss) / 10u, CTCSS_TONE(v->ctcss) % 10u);
         if (v->reverse)
             p += sprintf(p, "  REV");
         GFX_Tiny(1, 58, text);

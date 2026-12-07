@@ -28,8 +28,8 @@ static const int APP_OF[APPS] = { APP_SMS, APP_SETTINGS, APP_NET };
 int LAUNCHER_Key(KEY_Code_t key)
 {
     switch (key) {
-    case KEY_UP:   sel = (sel + APPS - 1) % APPS; break;
-    case KEY_DOWN: sel = (sel + 1) % APPS; break;
+    case KEY_UP:   sel = (sel + APPS - 1u) % APPS; break;
+    case KEY_DOWN: sel = (sel + 1u) % APPS; break;
     case KEY_1: case KEY_2: case KEY_3:
         sel = key - KEY_1;
         return APP_OF[sel];

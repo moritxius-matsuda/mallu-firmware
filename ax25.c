@@ -194,7 +194,7 @@ bool AX25_Send(const uint8_t *frame, int len, uint16_t txDelayMs, uint16_t (*mor
     // TX delay as flags (KISS TXDELAY from the PC, else TX Delay / Rptr Delay), at least 200 ms
     uint16_t ms = txDelayMs ? txDelayMs : SMS_TxDelayMs();
     if (ms < 200) ms = 200;
-    const int flags = ms * 150 / 1000;   // 150 flags per second
+    const int flags = ms * 150u / 1000;   // 150 flags per second
 
     cyclesPerBit = CPU_HZ / (1080u + 12u * gExt.afskTrim);
     mark = true;

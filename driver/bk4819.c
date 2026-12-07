@@ -552,7 +552,7 @@ BK4819_CssScanResult_t BK4819_GetCxCSSScanResult(uint32_t *pCdcssFreq, uint16_t 
     Low = BK4819_ReadRegister(BK4819_REG_68);
     if ((Low & 0x8000) == 0)
     {
-        *pCtcssFreq = ((Low & 0x1FFF) * 4843) / 10000;
+        *pCtcssFreq = ((Low & 0x1FFFu) * 4843) / 10000;
         return BK4819_CSS_RESULT_CTCSS;
     }
     return BK4819_CSS_RESULT_NOT_FOUND;

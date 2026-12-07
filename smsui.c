@@ -267,7 +267,7 @@ static bool ReadKey(KEY_Code_t key, uint32_t now)
     case KEY_DOWN: {
         const int n = FolderCount(folder);
         int k = FolderIndexOf(folder, m->seq);
-        k = key == KEY_UP ? (k + n - 1) % n : (k + 1) % n;
+        k = key == KEY_UP ? (k + n - 1u) % n : (k + 1u) % n;
         listSel = k;
         Read(FolderGet(folder, k));
         break;
@@ -321,7 +321,7 @@ static void WriteKey(KEY_Code_t key, uint32_t now)
         if (field == 0) {
             const char *calls[9];
             const int n = Calls(calls, 9);
-            pick = key == KEY_DOWN ? (pick + 1) % n : (pick + n - 1) % n;
+            pick = key == KEY_DOWN ? (pick + 1u) % n : (pick + n - 1u) % n;
             strcpy(to, calls[pick]);
             TEXTIN_Start(&tiTo, to, CALL_LEN, true);
         } else if (field <= 2) {   // digipeater: none, the gateway, then the calls ("ALL" is none)
@@ -334,7 +334,7 @@ static void WriteKey(KEY_Code_t key, uint32_t now)
             for (int k = 0; k < nc; k++)
                 if (strcmp(calls[k], "ALL") && strcmp(calls[k], to) && strcmp(calls[k], gSettings.gateway))
                     opt[n++] = calls[k];
-            pick = key == KEY_DOWN ? (pick + 1) % n : (pick + n - 1) % n;
+            pick = key == KEY_DOWN ? (pick + 1u) % n : (pick + n - 1u) % n;
             strcpy(v, opt[pick]);
             TEXTIN_Start(&tiVia[field - 1], v, CALL_LEN, true);
         } else {
@@ -591,7 +591,7 @@ static void DrawWrite(uint32_t now)
         GFX_Small(1, 24 + r * 10, line);
     }
     if (field == 3) {
-        const int pos = tiText.pending ? l - 1 : l;
+        const unsigned pos = tiText.pending ? l - 1 : l;
         const int x = 1 + (pos % 18) * 7, y = 24 + (pos / 18) * 10;
         if (tiText.pending)          GFX_Invert(x - 1, y - 1, 7, 9);
         else if (blink && l < TextMax()) GFX_Fill(x, y + 7, 6, 1, true);
