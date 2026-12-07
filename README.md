@@ -133,26 +133,34 @@ licensed open firmware for DMR radios. We didn't want to write a DMR stack ourse
 (DMR, FM, APRS, codeplug, scanning) and threw out its menus. On top sits our own front end that looks and works
 like mallu on the K5, plus the DMR bits the K5 doesn't have.
 
-**The screen.** Greenish LCD, dark text, the K5 layout: channel number and mode on top, the name in big letters,
-frequency, talkgroup or tones, the last DMR caller, an S-meter with dBm, battery and a status line at the bottom.
+**The screen.** Greenish LCD, dark text, split into two panes side by side like the K5's VFO A and B. The
+selected pane has a double frame and an inverted letter; each shows the channel number (or VFO), the name or
+frequency in big letters, the offset, mode, timeslot and color code, the talkgroup or tones, the last DMR caller and
+the power. Below them sit the S-meter with dBm, the battery (volts or percent) and a status line. When dual watch is
+on, the radio listens to both panes and switches to the one that becomes active.
 
-**The keys.**
+**The keys** work like on the K5: `#` is the F key.
 
 | Key | What it does |
 |---|---|
 | Digits | Channel number (3 digits), a frequency in VFO mode (7 digits), or a talkgroup in DMR VFO mode |
-| `#` then a digit | F functions: 0 mode, 1 power, 2 bandwidth, 3 VFO/channel (in VFO mode: next VFO, A to D), 4 squelch, 5 scan, 6 timeslot, 7 hear all, 8 talkgroup, 9 call back, `*` clear target |
-| `#` long | Key lock |
-| `*` | Scan |
+| `#` then a digit, or a digit held | F functions as on the K5: 0 FM/DMR, 1 band, 2 A/B pane, 3 VFO/channel, 4 frequency search, 5 Internet, 6 power, 7 VOX, 8 reverse (held: shift +/-/off), 9 SMS |
+| `#` then `*` | Call back the last DMR caller |
+| `#` long | Contacts |
+| `#` twice | Key lock (on and off) |
 | `*` long | Quad scan over VFO A to D |
 | Green | Apps (SMS, settings, contacts, zones, channels, frequency search, pager, internet, packet); long press goes straight to the settings |
 | Red | Back, or drop a temporary talk target |
-| SK2 | Timeslot in DMR, bandwidth in FM; long press is hear all |
+| Left / right | Switch between pane A and B |
+| SK2 | 1750 Hz burst in FM, timeslot in DMR; long press saves the VFO or channel in FM, hear all in DMR |
 | SK3 | TX power |
-| Left / right function key | VFO or channel / talkgroup entry |
 
-**Settings** use the K5's three columns (group, setting, value): Radio, DMR, SMS, APRS, Pager, Display, Sound,
-Power, About. **SMS** has one inbox for DMR messages and one for K5 and APRS messages, and you type with multi-tap like
+**Settings** use the K5's three columns (group, setting, value): Repeater (offset, shift, reverse, 1750 Hz length),
+Channel (save, delete), Radio (incl. TX lock, busy lock, roger beep, dual watch), Audio (incl. VOX), DMR, Display
+(incl. battery in percent, boot text), SMS, APRS, Pager and System (auto key lock, RX signal, data RX counters,
+reset all, version). Deleting and resetting ask for a second press of Green.
+
+**SMS** has one inbox for DMR messages and one for K5 and APRS messages, and you type with multi-tap like
 on the K5. Who you write to decides how it goes out: a number is a private DMR message, `TG123` goes to a
 talkgroup, a callsign goes out as a K5 SMS (or APRS, if you switch that on).
 
