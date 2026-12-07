@@ -199,8 +199,21 @@ void RADIO_SetupRx(const Vfo_t *v)
     BK4819_PickRXFilterPathBasedOnFrequency(f);
     BK4819_ToggleGpioOut(BK4819_GPIO0_PIN28_RX_ENABLE, true);
 
-    // volume: AF RX gain 2 (0.5 dB steps), DAC gain at max like the open firmware
-    const uint16_t gain = 63 - (10 - gSettings.volume) * 4;
+    // repeater channel (shift on, not reversed) or simplex: modulation from the settings
+    // pager channel: POCSAG instead of SMS packets
+    // dual watch: packet VFO in the TNC mode, gateway VFO always SMS packets
+    const bool ax = gExt.tncMode && (!gSettings.dual || v == SETTINGS_Vfo(DUAL_PKT()));
+    MODEM_SetMode(gExt.pager && RADIO_RxFreq(v) == PAGER_FREQ ? MODEM_POCSAG
+                : ax ? MODEM_AX25
+                : gExt.rptData == 3 ? MODEM_MFSK
+                : gExt.rptData == 2 || (gExt.rptData && v->dir != OFFSET_OFF && !v->reverse) ? MODEM_DTMF : MODEM_FSK);
+
+    // volume: AF RX gain 2 (0.5 dB steps), DAC gain at max like the open firmware.
+    // The chip's DTMF decoder hears the audio after this gain and loses most digits above
+    // volume 5 (on air: volume 1 and 5 decode, 9 and 10 do not): DTMF data stops there.
+    uint8_t vol = gSettings.volume;
+    if (MODEM_Mode() == MODEM_DTMF && vol > 5) vol = 5;
+    const uint16_t gain = 63 - (10 - vol) * 4;
     BK4819_WriteRegister(BK4819_REG_48, (11u << 12) | (gain << 4) | 15u);
 
     BK4819_SetCompander(0);
@@ -229,14 +242,6 @@ void RADIO_SetupRx(const Vfo_t *v)
         BK4819_SetCTCSSFrequency(CTCSS_TONE(v->ctcss));
     MODEM_SetExtraIrq((gSettings.vox && v->mod == MOD_FM ? BK4819_REG_3F_VOX_FOUND | BK4819_REG_3F_VOX_LOST : 0) |
                       (toneOk ? 0 : BK4819_REG_3F_CTCSS_FOUND | BK4819_REG_3F_CTCSS_LOST));
-    // repeater channel (shift on, not reversed) or simplex: modulation from the settings
-    // pager channel: POCSAG instead of SMS packets
-    // dual watch: packet VFO in the TNC mode, gateway VFO always SMS packets
-    const bool ax = gExt.tncMode && (!gSettings.dual || v == SETTINGS_Vfo(DUAL_PKT()));
-    MODEM_SetMode(gExt.pager && RADIO_RxFreq(v) == PAGER_FREQ ? MODEM_POCSAG
-                : ax ? MODEM_AX25
-                : gExt.rptData == 3 ? MODEM_MFSK
-                : gExt.rptData == 2 || (gExt.rptData && v->dir != OFFSET_OFF && !v->reverse) ? MODEM_DTMF : MODEM_FSK);
     MODEM_StartRx();   // turns RX on and listens for SMS packets
 }
 
