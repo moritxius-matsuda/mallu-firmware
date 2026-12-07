@@ -44,7 +44,7 @@ void MODEM_PollIrq(void)   // while transmitting (no packet receive running)
 
 void MODEM_SetMode(uint8_t m)
 {
-    mode = m <= MODEM_AX25 ? m : MODEM_FSK;
+    mode = m <= MODEM_MFSK ? m : MODEM_FSK;   // MFSK (FSK2) is the last mode
 }
 
 /* DTMF data (repeater channels): every byte as two DTMF digits, high nibble first. The chip
