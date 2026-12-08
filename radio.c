@@ -213,9 +213,13 @@ void RADIO_SetupRx(const Vfo_t *v)
     // volume: AF RX gain 2 (0.5 dB steps), DAC gain at max like the open firmware.
     // The chip's DTMF decoder hears the audio after this gain and loses most digits above
     // volume 5 (on air: volume 1 and 5 decode, 9 and 10 do not): DTMF data stops there.
+    // In every mode with the DTMF decoder on (DTMF, FSK, FSK2) the level is halved (-6 dB,
+    // 12 steps): strong signals overdrive the decoder.
+    const uint8_t md = MODEM_Mode();
     uint8_t vol = gSettings.volume;
-    if (MODEM_Mode() == MODEM_DTMF && vol > 5) vol = 5;
-    const uint16_t gain = 63 - (10 - vol) * 4;
+    if (md == MODEM_DTMF && vol > 5) vol = 5;
+    uint16_t gain = 63 - (10 - vol) * 4;
+    if (md == MODEM_DTMF || md == MODEM_FSK || md == MODEM_MFSK) gain -= 12;
     BK4819_WriteRegister(BK4819_REG_48, (11u << 12) | (gain << 4) | 15u);
 
     BK4819_SetCompander(0);
