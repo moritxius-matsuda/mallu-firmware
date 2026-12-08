@@ -50,14 +50,43 @@ void MODEM_SetMode(uint8_t m)
 /* DTMF data (repeater channels): every byte as two DTMF digits, high nibble first. The chip
  * decodes DTMF itself. Trailing zero bytes of the 70 data bytes are left out, the 2 CRC bytes
  * always come last; silence ends the packet. Digit value = the chip's code: 0-9, A-D, *, #. */
-static uint8_t dtmfBuf[MODEM_PACKET_WORDS * 2];
-static uint8_t dtmfN;   // nibbles received
+static uint8_t dtmfNib[MODEM_PACKET_WORDS * 4 + 1];   // the digits received, one per byte
+static uint8_t dtmfN;   // digits received
+static uint32_t dtmfAt;   // tick of the last one
 static const uint16_t ROW_HZ[4] = { 697, 770, 852, 941 };
 static const uint16_t COL_HZ[4] = { 1209, 1336, 1477, 1633 };
 static const uint8_t  DTMF_RC[16] = {   // row << 2 | column for 0..9, A, B, C, D, *, #
     0xD, 0x0, 0x1, 0x2, 0x4, 0x5, 0x6, 0x8, 0x9, 0xA, 0x3, 0x7, 0xB, 0xF, 0xC, 0xE };
 static const uint8_t DTMF_ON[3]  = { 50, 70, 100 };   // ms tone, per speed
 static const uint8_t DTMF_OFF[3] = { 40, 60, 100 };   // ms pause
+
+// digits -> packet; true when magic ("SM") and CRC agree
+static bool DtmfPacket(const uint8_t *nib, int n, uint8_t *p)
+{
+    if (n & 1 || n < 12) return false;
+    const int len = n / 2 - 2;
+    for (int i = 0; i < 72; i++) p[i] = 0;
+    for (int i = 0; i < n / 2; i++)
+        p[i < len ? i : 70 + i - len] = (uint8_t)(nib[2 * i] << 4 | nib[2 * i + 1]);
+    return p[0] == 0x4D && p[1] == 0x53 && MODEM_Crc(p, 70, 0xFFFF) == (p[70] | p[71] << 8);
+}
+
+// One digit lost (odd count): each value at each place. One heard wrong: each value at each
+// place in its stead. About 2300 tries at most, a fraction of a second, only for a bad packet.
+static bool DtmfRepair(int n, uint8_t *p)
+{
+    uint8_t t[sizeof(dtmfNib)];
+    const int ins = n & 1;
+    for (int at = 0; at < n + ins; at++) {
+        for (int i = 0, j = 0; i < n + ins; i++)
+            t[i] = i == at && ins ? 0 : dtmfNib[j++];
+        for (uint8_t v = 0; v < 16; v++) {
+            t[at] = v;
+            if (DtmfPacket(t, n + ins, p)) return true;
+        }
+    }
+    return false;
+}
 
 static uint16_t ToneReg(uint16_t hz)
 {
@@ -205,17 +234,24 @@ static void Setup(void)
     BK4819_WriteRegister(BK4819_REG_5D, 0x4700);   // 72 byte packets
 }
 
+// DTMF digits are heard in the SMS modes besides FSK and FSK2, whatever the channel: a DM-1701
+// or a K5 set to DTMF reaches a K5 on any setting. Digits in progress are kept across the FSK
+// receiver's restarts (a false sync); the 250 ms pause ends their packet.
+static void DtmfOn(void)
+{
+    BK4819_WriteRegister(BK4819_REG_21, 0x06D8);   // DTMF decoder, values of the open firmware
+    BK4819_WriteRegister(BK4819_REG_24, 0x8C7F);   // on, DTMF, threshold 24, 15 symbols
+}
+
 void MODEM_StartRx(void)
 {
     rxWords = 0;
-    dtmfN   = 0;
     if (mode == MODEM_DTMF) {
         BK4819_WriteRegister(BK4819_REG_3F, 0);
         BK4819_WriteRegister(BK4819_REG_59, 0x0068);   // FSK off
         BK4819_WriteRegister(BK4819_REG_58, 0);
         BK4819_WriteRegister(BK4819_REG_70, 0);
-        BK4819_WriteRegister(BK4819_REG_21, 0x06D8);   // DTMF decoder, values of the open firmware
-        BK4819_WriteRegister(BK4819_REG_24, 0x8C7F);   // on, DTMF, threshold 24, 15 symbols
+        DtmfOn();
         BK4819_WriteRegister(BK4819_REG_02, 0);
         BK4819_RX_TurnOn();
         BK4819_WriteRegister(BK4819_REG_3F, BK4819_REG_3F_DTMF_5TONE_FOUND | extraMask);
@@ -226,7 +262,10 @@ void MODEM_StartRx(void)
     BK4819_WriteRegister(BK4819_REG_59, 0x0068);   // FSK reset: 7 byte preamble, 4 byte sync
     BK4819_WriteRegister(BK4819_REG_02, 0);
     BK4819_RX_TurnOn();
-    BK4819_WriteRegister(BK4819_REG_3F, BK4819_REG_3F_FSK_RX_FINISHED | BK4819_REG_3F_FSK_FIFO_ALMOST_FULL | BK4819_REG_3F_FSK_RX_SYNC | extraMask);
+    const bool sms = mode == MODEM_FSK || mode == MODEM_MFSK;
+    if (sms) DtmfOn();
+    BK4819_WriteRegister(BK4819_REG_3F, BK4819_REG_3F_FSK_RX_FINISHED | BK4819_REG_3F_FSK_FIFO_ALMOST_FULL | BK4819_REG_3F_FSK_RX_SYNC |
+                         (sms ? BK4819_REG_3F_DTMF_5TONE_FOUND : 0) | extraMask);
     BK4819_WriteRegister(BK4819_REG_59, 0x4068);   // clear RX FIFO
     BK4819_WriteRegister(BK4819_REG_59, mode == MODEM_FSK ? 0x3068 : 0x1068);   // RX on, scrambler on (POCSAG, AX.25: off)
     if (mode == MODEM_AX25) AX25_RxReset();
@@ -254,17 +293,13 @@ bool MODEM_Poll(uint16_t *packet, uint32_t now)
         extraSeen |= irq & extraMask;
         if (irq & BK4819_REG_02_FSK_RX_SYNC)
             Count(&stats.sync);
-        if (mode == MODEM_DTMF && (irq & BK4819_REG_02_DTMF_5TONE_FOUND)) {
+        if (irq & BK4819_REG_02_DTMF_5TONE_FOUND) {
             const uint8_t c = (BK4819_ReadRegister(BK4819_REG_0B) >> 8) & 0x0F;
-            if (dtmfN < 2 * sizeof(dtmfBuf)) {
-                if (dtmfN & 1) dtmfBuf[dtmfN / 2] |= c;
-                else           dtmfBuf[dtmfN / 2] = (uint8_t)(c << 4);
-                dtmfN++;
-            }
-            lastWordAt = now;
+            if (dtmfN < sizeof(dtmfNib) - 1) dtmfNib[dtmfN++] = c;
+            dtmfAt = now;
             Count(&stats.sync);   // digits
-            continue;
         }
+        if (mode == MODEM_DTMF) continue;
 
         if (mode == MODEM_AX25) {   // raw bits to the HDLC decoder
             if (irq & BK4819_REG_02_FSK_FIFO_ALMOST_FULL) {
@@ -309,22 +344,14 @@ bool MODEM_Poll(uint16_t *packet, uint32_t now)
         }
     }
 
-    if (mode == MODEM_DTMF) {
-        if (!dtmfN || now - lastWordAt <= MODEM_DTMF_GAP)
-            return false;
+    if (dtmfN && now - dtmfAt > MODEM_DTMF_GAP) {
         const int n = dtmfN;
         dtmfN = 0;
         Count(&stats.pkt);
-        if (n & 1 || n < 2 * 6) {   // a digit got lost
+        if (!DtmfPacket(dtmfNib, n, (uint8_t *)packet) && !DtmfRepair(n, (uint8_t *)packet)) {
             Count(&stats.crc);
             return false;
         }
-        const int len = n / 2 - 2;
-        uint8_t *p = (uint8_t *)packet;
-        for (int i = 0; i < 72; i++) p[i] = 0;
-        for (int i = 0; i < len; i++) p[i] = dtmfBuf[i];
-        p[70] = dtmfBuf[len];
-        p[71] = dtmfBuf[len + 1];
         stats.word0 = packet[0];
         Count(&stats.ok);
         return true;

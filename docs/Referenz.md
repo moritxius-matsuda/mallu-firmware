@@ -17,7 +17,9 @@ Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgeb
 - **Data Mode** (Settings → SMS, früher Rptr Data): DTMF / FSK / **DTMF ALL** / **FSK2**. DTMF ALL schickt SMS und ACKs auf
   jedem Kanal als DTMF, auch simplex. FSK2 schickt sie auf jedem Kanal als Manchester-FSK (gut 1 s pro Paket), das
   der DM-1701 aus seinem FM-Audio dekodiert. So tauschen K5 und DM-1701 (mallu auf RadioFoundry, Ordner `dm1701/`)
-  SMS aus; FSK2 versteht nur ein K5 mit FSK2 oder der DM-1701.
+  SMS aus; FSK2 versteht nur ein K5 mit FSK2 oder der DM-1701. In den Modi FSK und FSK2 hört das K5 zusätzlich DTMF,
+  auf jedem Kanal. Ein DTMF-Paket mit einer verlorenen oder falschen Ziffer wird repariert (alle Stellen und Werte
+  durchprobiert, bis die CRC stimmt).
 - **Snake entfernt** (2,4 KB Flash und 0,8 KB RAM frei). Das Startmenü hat jetzt drei Kacheln.
 - **Neue Befehle am Programmierkabel** (KISS-Befehl 6, PC Link = ON):
   `G` liest alle Einstellungen (Settings 124 Byte, Zusatz 24 Byte, VFO C/D 56 Byte),

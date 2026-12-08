@@ -176,7 +176,10 @@ What we added on the radio side:
   (switching there and back on its own). The answer parts `(1/4) ...` are put together and shown as one text.
 - **Packet radio.** Native AX.25 connected mode at 1200 baud, with a terminal on the radio: the *Packet* app takes
   a callsign and up to two digipeaters, connects, and you type lines to the node or mailbox. Leaving the app keeps
-  the connection. A KISS program on the PC can use the same channel too.
+  the connection. A KISS program on the PC (FlexNet, ...) can use the same channel too. The radio's own signal can
+  knock out the USB connection while it transmits, most on VHF with high power and the antenna near the cable. The
+  radio notices and restarts its USB port about a second later; the PC program has to open the port again. Low power,
+  the antenna away from the cable or a ferrite on it avoid it.
 - **BrandMeister SMS.** Normal DMR text messages to any ID. BrandMeister services are reached through ID 262993.
 - **DMR ID profiles.** Six slots, each an ID and a callsign, under *DMR > ID profile*. Handy if you have a
   personal and a club ID.
@@ -221,7 +224,20 @@ radio that has a DTMF decoder.
    without the SSID.
 3. Both radios on the same FM channel (with the same CTCSS, if you use one).
 
-If FSK2 messages from the DM-1701 don't arrive, toggle *FSK invert* on the DM-1701, then try *FSK order* 1 to 4.
+What each radio hears, whatever it sends:
+
+| Radio, setting | Hears |
+|---|---|
+| K5, Data Mode FSK or FSK2 | that FSK form, and DTMF |
+| K5, Data Mode DTMF | DTMF on repeater channels, the K5's plain FSK (and DTMF) on simplex channels |
+| K5, Data Mode DTMF ALL | DTMF |
+| DM-1701 | DTMF and FSK2 |
+
+The K5's plain FSK is K5-to-K5 only. With a DM-1701 use FSK2 or DTMF ALL on the K5, so its receipts reach the
+DM-1701 too. DTMF Speed Normal or Slow is more robust than Fast. A packet with one DTMF digit lost or wrong is
+repaired on both radios. The DM-1701 finds the FSK polarity the K5 needs by itself: an FSK2 message without a
+receipt goes out the other way round next time, and the one that got a receipt is kept. If FSK2 still doesn't arrive,
+try *FSK order* 1 to 4 on the DM-1701.
 Messages to a callsign get a receipt, messages to `ALL`
 don't. The packet format is described in
 [`dm1701/docs/spec/k5sms.md`](https://github.com/moritxius-matsuda/RadioFoundry/blob/mallu/docs/spec/k5sms.md).
