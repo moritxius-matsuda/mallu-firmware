@@ -167,8 +167,8 @@ static uint16_t Dequeue(uint8_t *p)
 // 1.8: the Quansheng programming protocol, so CHIRP reads and writes the channels (with or without PC link).
 // Packet: AB CD len 00, payload + CRC-16/XMODEM (low byte first) XORed with the key, DC BA.
 #define CHIRP_VERSION "1o11 mallu " VERSION_TEXT   // "1o11": CHIRP takes its normal UV-K5 driver
-extern const uint16_t WHITEN[8];   // modem.c: the same 16 bytes as the Quansheng key
-#define CHIRP_XOR ((const uint8_t *)WHITEN)
+static const uint16_t CHIRP_KEY[8] = { 0x6C16, 0xE614, 0x912E, 0x400D, 0x3521, 0x40D5, 0x0313, 0x80E9 };
+#define CHIRP_XOR ((const uint8_t *)CHIRP_KEY)   // the Quansheng key
 static void KissByte(uint8_t b);
 #define chirp kissIn   // CHIRP comes only between KISS frames: same buffer (4 + 140 + 4 bytes, answer from 160)
 static uint8_t chirpLen;

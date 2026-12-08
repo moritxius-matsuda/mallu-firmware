@@ -484,8 +484,9 @@ On a signal it stays for 3 seconds. The display shows all four frequencies, an a
 <span class="key">MENU</span> = read, <span class="key">EXIT</span> = later.</p></div></div>
 
 <h1 id="sms">SMS</h1>
-<p>Short messages of up to 49 characters are exchanged between radios running mallu firmware. On simplex an SMS takes
-about 0.5 s (FSK 1200 baud); on repeater channels DTMF tones are used. <span class="ref" data-to="dtmf"></span></p>
+<p>Short messages of up to 49 characters are exchanged between radios running mallu firmware (UV-K5 and DM-1701). All
+of them use the same method, <b>mallu FSK</b> (Manchester FSK at 1200 baud, about 1.2 s per SMS). DTMF can be chosen
+for sending; both are always received. <span class="ref" data-to="dtmf"></span></p>
 <h2 id="sms-schreiben">Writing an SMS</h2>
 <div class="fl">
   <div>
@@ -530,15 +531,16 @@ about 0.5 s (FSK 1200 baud); on repeater channels DTMF tones are used. <span cla
 </ul>
 
 <h1 id="dtmf">Data through Repeaters (DTMF)</h1>
-<p>FM repeaters do not pass the fast FSK signals. On <b>repeater channels</b> (offset + or −, reverse off) the mallu firmware
-therefore sends SMS, acknowledgements and KISS packets automatically as <b>DTMF tones</b>. The display shows <span class="lcdtxt">DTMF</span>.</p>
+<p>If a repeater does not pass mallu FSK cleanly, the mallu firmware can send SMS, acknowledgements and KISS packets as
+<b>DTMF tones</b>: with Data Mode DTMF on <b>repeater channels</b> (offset + or −, reverse off), with DTMF ALL on every
+channel. The display then shows <span class="lcdtxt">DTMF</span>. Every setting receives both mallu FSK and DTMF.</p>
 <ol>
   <li>Set both radios to the same repeater channel (offset, CTCSS tone if needed).</li>
   <li>Write and send the SMS as usual.</li>
 </ol>
 <table>
   <tr><th>Setting (group SMS)</th><th>Description</th></tr>
-  <tr><td class="g">Data Mode</td><td>DTMF (default) or FSK on repeater channels; DTMF ALL = DTMF on every channel (for SMS with the DM-1701)</td></tr>
+  <tr><td class="g">Data Mode</td><td>MALLU FSK (default) on every channel; DTMF = DTMF on repeater channels, mallu FSK elsewhere; DTMF ALL = DTMF on every channel</td></tr>
   <tr><td class="g">DTMF Speed</td><td>FAST 50/40 ms, NORMAL 70/60 ms, SLOW 100/100 ms (tone/pause per digit)</td></tr>
   <tr><td class="g">Rptr Delay</td><td>Wait after keying until the repeater has opened (300–1500 ms)</td></tr>
 </table>
@@ -663,8 +665,8 @@ transmission, and has not yet been tested on all radios. In AX.25 mode no SMS ar
 12 baud (1080–1320 baud) and repeat the test. If the transmission sounds too fast, choose a lower value. The default is <b>1200 BD</b>.</p>
 <div class="note"><!--I-INFO--><div class="tx"><p>AFSK 1200 baud is the slowest common packet speed. 9600 baud packet (G3RUH) is 8 times faster and
 needs direct access to the modulator, which the UV-K5 does not have.</p></div></div>
-<h2>K5 FSK</h2>
-<p>With <b>TNC Mode = K5 FSK</b> the KISS TNC sends its own FSK packets that only radios with mallu firmware understand. While
+<h2>mallu FSK</h2>
+<p>With <b>TNC Mode = MALLU FSK</b> the KISS TNC sends its own mallu FSK packets that only radios with mallu firmware understand. While
 k5gate.py runs, a KISS TCP server on <code>127.0.0.1:8001</code> is available for this.</p>
 
 <!-- ================================================================ Settings -->
@@ -717,12 +719,12 @@ k5gate.py runs, a KISS TCP server on <code>127.0.0.1:8001</code> is available fo
   <tr><td class="g">Show All</td><td>Show SMS for others</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">SMS Beep</td><td>Tone on new SMS</td><td>OFF / <u>ON</u></td></tr>
   <tr><td class="g">Digi</td><td>Digipeater</td><td><u>OFF</u> / ON</td></tr>
-  <tr><td class="g">Data Mode</td><td>Data on repeaters</td><td><u>DTMF</u> / FSK / DTMF ALL</td></tr>
+  <tr><td class="g">Data Mode</td><td>SMS send method</td><td><u>MALLU FSK</u> / DTMF / DTMF ALL</td></tr>
   <tr><td class="g">DTMF Speed</td><td>DTMF speed</td><td>FAST / <u>NORMAL</u> / SLOW</td></tr>
   <tr><td class="sub" rowspan="5">Internet</td><td class="g">Gateway</td><td>Gateway callsign</td><td>up to 7 characters</td></tr>
   <tr><td class="g">PC Link</td><td>Connection to PC</td><td><u>OFF</u> / ON</td></tr>
   <tr><td class="g">Max Parts</td><td>Answer length</td><td>1–20 (<u>8</u>)</td></tr>
-  <tr><td class="g">TNC Mode</td><td>Packet mode</td><td><u>K5 FSK</u> / AX.25 V1 / V2</td></tr>
+  <tr><td class="g">TNC Mode</td><td>Packet mode</td><td><u>MALLU FSK</u> / AX.25 V1 / V2</td></tr>
   <tr><td class="g">AFSK Baud</td><td>AX.25 TX speed</td><td>1080–1320 (<u>1200</u>)</td></tr>
   <tr><td class="g">Dual GW/PKT</td><td>Listen to gateway (SMS) and packet (AX.25) on two VFOs in turn, e.g. A / B = gateway on VFO A, packet on VFO B. A signal keeps the radio on its frequency; it transmits on one at a time</td><td><u>OFF</u>, A / B, B / A, C / D, D / C</td></tr>
   <tr><td class="sub" rowspan="4">Pager</td><td class="g">Pager</td><td>POCSAG reception</td><td><u>OFF</u> / ON</td></tr>
@@ -805,7 +807,7 @@ k5gate.py runs, a KISS TCP server on <code>127.0.0.1:8001</code> is available fo
   <tr><td class="g">Mode</td><td>FM (WIDE 25 kHz / NARR 12.5 kHz)</td></tr>
   <tr><td class="g">TX power</td><td>LOW / MID / HIGH</td></tr>
   <tr><td class="sub" colspan="2">Data</td></tr>
-  <tr><td class="g">SMS</td><td>FSK 1200 baud (simplex), DTMF (repeater), 49 characters</td></tr>
+  <tr><td class="g">SMS</td><td>mallu FSK (Manchester FSK 1200 baud), DTMF as an option, 49 characters</td></tr>
   <tr><td class="g">Packet radio</td><td>AX.25, AFSK 1200 baud (Bell 202, adjustable 1080–1320), KISS/SMACK 38400 baud, packets up to 298 bytes</td></tr>
   <tr><td class="g">Pager</td><td>POCSAG 1200 baud, alphanumeric, 2 RICs</td></tr>
 </table>

@@ -72,7 +72,7 @@ extern Vfo_t gVfoCD[2];
 Vfo_t *SETTINGS_Vfo(int i);    // 0..3 = A..D
 #define ACTIVE_VFO() SETTINGS_Vfo(gSettings.active)
 #define DUAL_MARK  0xD8   // 0xD7: first 1.8 build, only "dual" was set up
-#define DUAL_GW()  (gSettings.dual - 1)          // VFO for SMS / Internet gateway (K5 FSK)
+#define DUAL_GW()  (gSettings.dual - 1)          // VFO for SMS / Internet gateway (mallu FSK)
 #define DUAL_PKT() ((gSettings.dual - 1) ^ 1)    // VFO for packet radio (AX.25)
 
 /* More settings (1.3): the main block is full. Kept at 0x0E40, the FM channel list of the
@@ -82,11 +82,11 @@ typedef struct {
     uint8_t  pager;        // POCSAG receive on 439.9875 MHz
     uint8_t  pagerVar;     // 0..3: bit 0 = byte order, bit 1 = inverted (the chip's FSK is untested here)
     uint8_t  digi;         // digipeater: pass on SMS that name this radio in their VIA path
-    uint8_t  rptData;      // 1.4.1: data on repeater channels, 0 = FSK, 1 = DTMF; 2 = DTMF on every channel; 3 = FSK2
+    uint8_t  rptData;      // SMS data: 0 = mallu FSK, 1 = DTMF on repeater channels, 2 = DTMF on every channel
                            // (Manchester FSK on every channel, DM-1701 compatible)
     uint8_t  dtmfSpeed;    // 0 = fast, 1 = normal, 2 = slow
     uint8_t  extVer;       // EXT_VER once the two fields above are set up (were AFSK settings)
-    uint8_t  tncMode;      // 1.5: 0 = K5 FSK packets, 1/2 = AX.25 AFSK 1200 (sync polarity V1/V2)
+    uint8_t  tncMode;      // 1.5: 0 = mallu FSK packets, 1/2 = AX.25 AFSK 1200 (sync polarity V1/V2)
     uint8_t  afskTrim;     // 1.7: AX.25 send speed 0..20 = 1080..1320 baud, 10 = 1200 (not in the checksum)
 } Ext_t;
 extern Ext_t gExt;

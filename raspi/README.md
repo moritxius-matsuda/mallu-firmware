@@ -137,7 +137,7 @@ dafür als einziges Recht `/opt/mallu/node-set` mit sudo auf (Regel in `/etc/sud
   für belegt und wartet vor jedem Paket bis zu 3 s.
 - **AFSK Baud** (Reiter Funkgerät) so wählen, dass die Gegenstation deine Pakete sauber dekodiert. **TX Delay** nur so hoch,
   wie nötig, linbpq stellt ihn über `TXDELAY=` in `/etc/bpq32.cfg` ein (300 = 300 ms).
-- Die Firmware sendet ab 1.8 alle wartenden Pakete in **einem** Durchgang (TNC Mode K5 FSK und AX.25). Die Werte im Funk-Port von `/etc/bpq32.cfg`
+- Die Firmware sendet ab 1.8 alle wartenden Pakete in **einem** Durchgang (TNC Mode mallu FSK und AX.25). Die Werte im Funk-Port von `/etc/bpq32.cfg`
   (`FRACK=8000`, `RESPTIME=1000`, `MAXFRAME=3`, `PACLEN=120`) passen dazu. Bei sehr schlechter Verbindung `MAXFRAME=1`
   und `PACLEN=80`.
 - Im Monitor sieht man Wiederholungen (gleiche N(S) mehrfach, `REJ`). Viele davon heißen: Pegel, Antenne oder AFSK prüfen.

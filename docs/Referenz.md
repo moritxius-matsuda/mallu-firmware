@@ -14,12 +14,13 @@ Eigene Firmware für den Quansheng UV-K5 **V1** (DP32G030), von Grund auf aufgeb
   bis keiner mehr übrig ist; 30 s nach der Antwort zurück zur alten Frequenz. **Packet:** Pakete vom PC gehen auf dem ersten
   PKT-Kanal hinaus, 60 s nach dem letzten zurück. Eine Taste im Hauptbildschirm = sofort zurück auf den eigenen Kanal; nach der Internet-Antwort geht es nach 10 s von selbst zurück. Gespeichert wird
   immer die eigene Frequenz, nicht der GW-/PKT-Kanal. Bei Dual GW/PKT gilt nur die Gateway-Suche (auf dem Gateway-VFO).
-- **Data Mode** (Settings → SMS, früher Rptr Data): DTMF / FSK / **DTMF ALL** / **FSK2**. DTMF ALL schickt SMS und ACKs auf
-  jedem Kanal als DTMF, auch simplex. FSK2 schickt sie auf jedem Kanal als Manchester-FSK (gut 1 s pro Paket), das
-  der DM-1701 aus seinem FM-Audio dekodiert. So tauschen K5 und DM-1701 (mallu auf RadioFoundry, Ordner `dm1701/`)
-  SMS aus; FSK2 versteht nur ein K5 mit FSK2 oder der DM-1701. In den Modi FSK und FSK2 hört das K5 zusätzlich DTMF,
-  auf jedem Kanal. Ein DTMF-Paket mit einer verlorenen oder falschen Ziffer wird repariert (alle Stellen und Werte
-  durchprobiert, bis die CRC stimmt).
+- **Data Mode** (Settings → SMS, früher Rptr Data): **MALLU FSK** (Grundeinstellung) / DTMF / DTMF ALL. mallu FSK ist
+  das eine Datenverfahren aller Geräte mit mallu Firmware (K5 und DM-1701, Ordner `dm1701/`): Manchester-FSK mit
+  1200 Baud im Raw-Modus des Chips (gut 1 s pro Paket), das auch durch den FM-Audioweg anderer Geräte kommt. DTMF
+  schickt SMS und ACKs auf Relaiskanälen als DTMF, DTMF ALL auf jedem Kanal. Gehört wird immer beides, mallu FSK und
+  DTMF, auf jedem Kanal; die Einstellung wählt nur, wie gesendet wird. Das frühere FSK und FSK2 gibt es nicht mehr;
+  beim ersten Start von 1.8 steht Data Mode auf MALLU FSK. Ein DTMF-Paket mit einer verlorenen oder falschen Ziffer
+  wird repariert (alle Stellen und Werte durchprobiert, bis die CRC stimmt).
 - **Snake entfernt** (2,4 KB Flash und 0,8 KB RAM frei). Das Startmenü hat jetzt drei Kacheln.
 - **Neue Befehle am Programmierkabel** (KISS-Befehl 6, PC Link = ON):
   `G` liest alle Einstellungen (Settings 124 Byte, Zusatz 24 Byte, VFO C/D 56 Byte),

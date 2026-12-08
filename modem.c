@@ -1,5 +1,6 @@
-/* FSK modem. Register values are the AirCopy ones of the open firmware
- * (BK4819_SetupAircopy, BK4819_PrepareFSKReceive), the same as in the data link firmware.
+/* Data modem: mallu FSK (Manchester coded FSK in the chip's raw mode, heard by every radio with the
+ * mallu firmware), DTMF, POCSAG and AX.25. FSK register values are the AirCopy ones of the open
+ * firmware (BK4819_SetupAircopy, BK4819_PrepareFSKReceive).
  */
 #include "driver/bk4819.h"
 #include "driver/system.h"
@@ -10,8 +11,6 @@
 
 #define POCSAG_WORDS 100                 // 200 bytes after the sync word: 3 batches
 static uint16_t rxBuf[POCSAG_WORDS];
-static uint16_t sync5A, sync5B;          // the chip's own sync word, back after POCSAG
-static bool     syncSaved;
 static ModemStats_t stats;
 const ModemStats_t *MODEM_Stats(void) { return &stats; }
 void MODEM_ResetStats(void) { stats = (ModemStats_t){ 0 }; }
@@ -19,7 +18,7 @@ static void Count(uint8_t *c) { if (*c < 99) (*c)++; }
 static uint8_t  rxWords;
 static uint32_t lastWordAt;
 static void   (*idle)(void);
-static uint8_t  mode;   // MODEM_FSK / MODEM_POCSAG
+static uint8_t  mode;   // MODEM_FSK (mallu FSK) / POCSAG / DTMF / AX25
 static uint16_t extraMask, extraSeen;   // other chip interrupts (VOX), kept for the main loop
 
 void MODEM_SetExtraIrq(uint16_t mask)
@@ -44,7 +43,7 @@ void MODEM_PollIrq(void)   // while transmitting (no packet receive running)
 
 void MODEM_SetMode(uint8_t m)
 {
-    mode = m <= MODEM_MFSK ? m : MODEM_FSK;   // MFSK (FSK2) is the last mode
+    mode = m <= MODEM_AX25 ? m : MODEM_FSK;   // AX25 is the last mode
 }
 
 /* DTMF data (repeater channels): every byte as two DTMF digits, high nibble first. The chip
@@ -148,15 +147,12 @@ uint16_t MODEM_Crc(const void *data, int len, uint16_t crc)
     return crc;
 }
 
-// scrambling, so long runs of the same bit never go on the air (word 0 stays readable)
-const uint16_t WHITEN[8] = { 0x6C16, 0xE614, 0x912E, 0x400D, 0x3521, 0x40D5, 0x0313, 0x80E9 };
-
 #define MFSK_SYNC  0xA559  // 0xC2 Manchester coded
 #define MFSK_WORDS 72   // one Manchester word per packet byte
 
 static int Words(void)
 {
-    return mode == MODEM_POCSAG ? POCSAG_WORDS : mode == MODEM_MFSK ? MFSK_WORDS : MODEM_PACKET_WORDS;
+    return mode == MODEM_POCSAG ? POCSAG_WORDS : MFSK_WORDS;
 }
 
 // Manchester: bit 1 = 10, bit 0 = 01, most significant bit first
@@ -189,11 +185,6 @@ static uint16_t PagerWord(uint16_t w)
 static void Setup(void)
 {
     BK4819_WriteRegister(BK4819_REG_24, 0);   // DTMF decoder off (DTMF mode turns it on in StartRx)
-    if (!syncSaved) {
-        sync5A    = BK4819_ReadRegister(BK4819_REG_5A);
-        sync5B    = BK4819_ReadRegister(BK4819_REG_5B);
-        syncSaved = true;
-    }
     if (mode == MODEM_POCSAG) {
         BK4819_WriteRegister(BK4819_REG_70, 0x00E0);
         BK4819_WriteRegister(BK4819_REG_72, 0x3065);   // 1200 baud
@@ -202,16 +193,6 @@ static void Setup(void)
         BK4819_WriteRegister(BK4819_REG_5B, PagerWord(0x15D8));
         BK4819_WriteRegister(BK4819_REG_5C, 0x5665);
         BK4819_WriteRegister(BK4819_REG_5D, (POCSAG_WORDS * 2 - 1) << 8);
-        return;
-    }
-    if (mode == MODEM_MFSK) {
-        BK4819_WriteRegister(BK4819_REG_70, 0x00E0);
-        BK4819_WriteRegister(BK4819_REG_72, 0x3065);   // 1200 baud
-        BK4819_WriteRegister(BK4819_REG_58, 0x00C1);
-        BK4819_WriteRegister(BK4819_REG_5A, MFSK_SYNC);
-        BK4819_WriteRegister(BK4819_REG_5B, MFSK_SYNC);
-        BK4819_WriteRegister(BK4819_REG_5C, 0xAA30);   // chip CRC off
-        BK4819_WriteRegister(BK4819_REG_5D, (MFSK_WORDS * 2 - 1) << 8);
         return;
     }
     if (mode == MODEM_AX25) {
@@ -225,16 +206,17 @@ static void Setup(void)
         BK4819_WriteRegister(BK4819_REG_5D, 0xFEE0);   // 2047 bytes
         return;
     }
-    BK4819_WriteRegister(BK4819_REG_5A, sync5A);
-    BK4819_WriteRegister(BK4819_REG_5B, sync5B);
+    // mallu FSK
     BK4819_WriteRegister(BK4819_REG_70, 0x00E0);   // tone 2 is the FSK generator, gain 96
     BK4819_WriteRegister(BK4819_REG_72, 0x3065);   // 1200 baud
     BK4819_WriteRegister(BK4819_REG_58, 0x00C1);   // FSK on, 1.2K RX bandwidth
-    BK4819_WriteRegister(BK4819_REG_5C, 0x5665);   // chip CRC on
-    BK4819_WriteRegister(BK4819_REG_5D, 0x4700);   // 72 byte packets
+    BK4819_WriteRegister(BK4819_REG_5A, MFSK_SYNC);
+    BK4819_WriteRegister(BK4819_REG_5B, MFSK_SYNC);
+    BK4819_WriteRegister(BK4819_REG_5C, 0xAA30);   // chip CRC off
+    BK4819_WriteRegister(BK4819_REG_5D, (MFSK_WORDS * 2 - 1) << 8);
 }
 
-// DTMF digits are heard in the SMS modes besides FSK and FSK2, whatever the channel: a DM-1701
+// DTMF digits and mallu FSK are heard in both SMS modes, whatever the channel: a DM-1701
 // or a K5 set to DTMF reaches a K5 on any setting. Digits in progress are kept across the FSK
 // receiver's restarts (a false sync); the 250 ms pause ends their packet.
 static void DtmfOn(void)
@@ -246,28 +228,20 @@ static void DtmfOn(void)
 void MODEM_StartRx(void)
 {
     rxWords = 0;
-    if (mode == MODEM_DTMF) {
-        BK4819_WriteRegister(BK4819_REG_3F, 0);
-        BK4819_WriteRegister(BK4819_REG_59, 0x0068);   // FSK off
-        BK4819_WriteRegister(BK4819_REG_58, 0);
-        BK4819_WriteRegister(BK4819_REG_70, 0);
-        DtmfOn();
-        BK4819_WriteRegister(BK4819_REG_02, 0);
-        BK4819_RX_TurnOn();
-        BK4819_WriteRegister(BK4819_REG_3F, BK4819_REG_3F_DTMF_5TONE_FOUND | extraMask);
-        return;
-    }
+    const uint8_t keep = mode;
+    if (mode == MODEM_DTMF) mode = MODEM_FSK;   // SMS modes hear both: mallu FSK and DTMF
     Setup();
+    mode = keep;
     BK4819_WriteRegister(BK4819_REG_3F, 0);
     BK4819_WriteRegister(BK4819_REG_59, 0x0068);   // FSK reset: 7 byte preamble, 4 byte sync
     BK4819_WriteRegister(BK4819_REG_02, 0);
     BK4819_RX_TurnOn();
-    const bool sms = mode == MODEM_FSK || mode == MODEM_MFSK;
+    const bool sms = mode == MODEM_FSK || mode == MODEM_DTMF;
     if (sms) DtmfOn();
     BK4819_WriteRegister(BK4819_REG_3F, BK4819_REG_3F_FSK_RX_FINISHED | BK4819_REG_3F_FSK_FIFO_ALMOST_FULL | BK4819_REG_3F_FSK_RX_SYNC |
                          (sms ? BK4819_REG_3F_DTMF_5TONE_FOUND : 0) | extraMask);
     BK4819_WriteRegister(BK4819_REG_59, 0x4068);   // clear RX FIFO
-    BK4819_WriteRegister(BK4819_REG_59, mode == MODEM_FSK ? 0x3068 : 0x1068);   // RX on, scrambler on (POCSAG, AX.25: off)
+    BK4819_WriteRegister(BK4819_REG_59, 0x1068);   // RX on, no scrambler
     if (mode == MODEM_AX25) AX25_RxReset();
     rxWords = 0;
 }
@@ -299,8 +273,6 @@ bool MODEM_Poll(uint16_t *packet, uint32_t now)
             dtmfAt = now;
             Count(&stats.sync);   // digits
         }
-        if (mode == MODEM_DTMF) continue;
-
         if (mode == MODEM_AX25) {   // raw bits to the HDLC decoder
             if (irq & BK4819_REG_02_FSK_FIFO_ALMOST_FULL) {
                 lastWordAt = now;
@@ -324,21 +296,12 @@ bool MODEM_Poll(uint16_t *packet, uint32_t now)
                 POCSAG_Batch(rxBuf, POCSAG_WORDS);
                 return false;
             }
-            if (rxWords >= Words()) {
-                const bool crcError = BK4819_ReadRegister(BK4819_REG_0B) & 0x0010u;
+            if (rxWords >= Words()) {   // no chip CRC, no scrambler: our CRC decides (sms.c)
                 Count(&stats.pkt);
-                Count(crcError ? &stats.crc : &stats.ok);
                 stats.word0 = rxBuf[0];
                 MODEM_StartRx();
-                if (mode == MODEM_MFSK) {   // no chip CRC, no scrambler: our CRC decides
-                    uint8_t *p = (uint8_t *)packet;
-                    for (int i = 0; i < MFSK_WORDS; i++) p[i] = Unmanchester(rxBuf[i]);
-                    return true;
-                }
-                // the chip CRC flag is read before its CRC bytes are in: our own CRC decides (sms.c)
-                packet[0] = rxBuf[0];
-                for (int i = 1; i < MODEM_PACKET_WORDS; i++)
-                    packet[i] = rxBuf[i] ^ WHITEN[i % 8];
+                uint8_t *p = (uint8_t *)packet;
+                for (int i = 0; i < MFSK_WORDS; i++) p[i] = Unmanchester(rxBuf[i]);
                 return true;
             }
         }
@@ -348,12 +311,9 @@ bool MODEM_Poll(uint16_t *packet, uint32_t now)
         const int n = dtmfN;
         dtmfN = 0;
         Count(&stats.pkt);
-        if (!DtmfPacket(dtmfNib, n, (uint8_t *)packet) && !DtmfRepair(n, (uint8_t *)packet)) {
-            Count(&stats.crc);
+        if (!DtmfPacket(dtmfNib, n, (uint8_t *)packet) && !DtmfRepair(n, (uint8_t *)packet))
             return false;
-        }
         stats.word0 = packet[0];
-        Count(&stats.ok);
         return true;
     }
 
@@ -377,36 +337,11 @@ void MODEM_Send(const uint16_t *packet)
         SendDtmf((const uint8_t *)packet);
         return;
     }
-    if (mode == MODEM_MFSK) {
-        uint16_t w[MFSK_WORDS];
-        const uint8_t *p = (const uint8_t *)packet;
-        for (int i = 0; i < MFSK_WORDS; i++) w[i] = Manchester(p[i]);
-        SendWords(w, MFSK_WORDS, MFSK_SYNC);
-        return;
-    }
-    const uint8_t keep = mode;
-    if (mode == MODEM_POCSAG || mode == MODEM_AX25) mode = MODEM_FSK;   // SMS stay FSK
-    Setup();
-    mode = keep;
-    SYSTEM_DelayMs(20);
-
-    BK4819_WriteRegister(BK4819_REG_3F, BK4819_REG_3F_FSK_TX_FINISHED);
-    BK4819_WriteRegister(BK4819_REG_59, 0x8068);   // clear TX FIFO
-    BK4819_WriteRegister(BK4819_REG_59, 0x0068);
-    BK4819_WriteRegister(BK4819_REG_5F, packet[0]);
-    for (int i = 1; i < MODEM_PACKET_WORDS; i++)
-        BK4819_WriteRegister(BK4819_REG_5F, packet[i] ^ WHITEN[i % 8]);
-    SYSTEM_DelayMs(20);
-    BK4819_WriteRegister(BK4819_REG_59, 0x2868);   // send, chip scrambler on
-
-    // 72 bytes + preamble at 1200 baud: about 0.6 s
-    for (int t = 0; t < 1000 && !(BK4819_ReadRegister(BK4819_REG_0C) & 1u); t++) {
-        if (idle) idle();
-        SYSTEM_DelayMs(1);
-    }
-    BK4819_WriteRegister(BK4819_REG_02, 0);
-    SYSTEM_DelayMs(10);
-    BK4819_WriteRegister(BK4819_REG_3F, 0);
+    // mallu FSK, in every other mode too (POCSAG, AX.25: SMS and ACKs)
+    uint16_t w[MFSK_WORDS];
+    const uint8_t *p = (const uint8_t *)packet;
+    for (int i = 0; i < MFSK_WORDS; i++) w[i] = Manchester(p[i]);
+    SendWords(w, MFSK_WORDS, MFSK_SYNC);
 }
 
 /* Raw words in the chip's raw mode: its preamble and the sync word sync twice, then the words,

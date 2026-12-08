@@ -33,7 +33,7 @@ typedef union {
 _Static_assert(sizeof(Stored_t) <= 128, "settings block too big (0x1D80.. holds SMS)");
 
 static void ExtLoad(void);
-#define EXT_VER 0xA7
+#define EXT_VER 0xA8
 static void VfoLoad(void);
 
 static uint8_t Checksum(const Settings_t *s, unsigned size)
@@ -58,7 +58,7 @@ void SETTINGS_Defaults(void)
 {
     memset(&gSettings, 0, sizeof(gSettings));
     memset(&gExt, 0, sizeof(gExt));
-    gExt.rptData = 1;   // DTMF on repeater channels
+    gExt.rptData = 0;   // mallu FSK
     gExt.dtmfSpeed = 1;
     gExt.extVer = EXT_VER;
     gExt.afskTrim = 10;
@@ -261,15 +261,15 @@ static void ExtLoad(void)
     gExt.pager &= 1;
     gExt.pagerVar &= 3;
     gExt.digi &= 1;
-    if (gExt.extVer != EXT_VER) {   // first start with 1.4.1 / 1.5: old AFSK values in these bytes
-        if (gExt.extVer != 0xA5 && gExt.extVer != 0xA6) {
-            gExt.rptData   = 1;
+    if (gExt.extVer != EXT_VER) {   // first start with a new version
+        if (gExt.extVer < 0xA5 || gExt.extVer > 0xA7)   // 1.4.1 / 1.5: old AFSK values in these bytes
             gExt.dtmfSpeed = 1;
-        }
-        gExt.afskTrim = 10;
+        if (gExt.extVer != 0xA7)
+            gExt.afskTrim = 10;
+        gExt.rptData = 0;   // 1.8: the old FSK and FSK2 are gone, every radio sends mallu FSK
         gExt.extVer  = EXT_VER;
     }
-    if (gExt.rptData > 3) gExt.rptData = 1;
+    if (gExt.rptData > 2) gExt.rptData = 0;
     if (gExt.afskTrim > 20) gExt.afskTrim = 10;
     if (gExt.dtmfSpeed > 2) gExt.dtmfSpeed = 1;
     if (gExt.tncMode > 2) gExt.tncMode = 0;

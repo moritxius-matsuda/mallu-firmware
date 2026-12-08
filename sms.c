@@ -806,8 +806,7 @@ static uint8_t Tick(uint32_t now, bool busy)
             return ev | SMS_EV_SENT;
         }
         tx.waitAck  = true;
-        tx.ackUntil = now + (MODEM_Mode() == MODEM_DTMF ? 1500 : MODEM_Mode() == MODEM_MFSK ? 600
-                             : SMS_Repeater() ? 500 : 300);   // the answer needs its own key-up (DTMF: ~5 s, FSK2: ~2.5 s)
+        tx.ackUntil = now + (MODEM_Mode() == MODEM_DTMF ? 1500 : 600);   // the answer needs its own key-up (DTMF: ~5 s, mallu FSK: ~2.5 s)
         return ev;
     }
 

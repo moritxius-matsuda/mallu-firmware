@@ -214,30 +214,23 @@ details, including the Windows driver.
 
 ## K5 and DM-1701 talking to each other
 
-There are two ways. FSK2 is fast (about a second per packet), DTMF is slow (about 10 seconds) but works with any
-radio that has a DTMF decoder.
+Every radio with the mallu firmware uses the same data format: **mallu FSK** (about a second per packet). It is a
+Manchester-coded FSK that gets through the FM audio path of any radio, so K5 to K5, K5 to DM-1701, DM-1701 to K5 and
+DM-1701 to DM-1701 all work alike. DTMF (about 10 seconds per packet) stays as a choice for FM repeaters.
 
-1. On the K5: **Settings > SMS > Data Mode = FSK2** (or **DTMF ALL**). FSK2 is a Manchester-coded FSK format the
-   DM-1701 can decode from its FM audio; the plain FSK mode is K5-to-K5 only. On the DM-1701 set
-   *Settings > SMS > K5 mode* to FSK or DTMF to match. It receives both either way.
-2. On the DM-1701: turn on *Receive K5 SMS*, and set your APRS callsign. Your SMS callsign is that callsign
-   without the SSID.
+1. On the K5: **Settings > SMS > Data Mode = MALLU FSK** (the default). *DTMF* sends DTMF on repeater channels only,
+   *DTMF ALL* on every channel.
+2. On the DM-1701: turn on *Receive K5 SMS* and set your APRS callsign. Your SMS callsign is that callsign without
+   the SSID. *Settings > SMS > Data mode* is MALLU FSK (the default) or DTMF.
 3. Both radios on the same FM channel (with the same CTCSS, if you use one).
 
-What each radio hears, whatever it sends:
+Every radio hears mallu FSK and DTMF, whatever it is set to send; the setting only picks how it sends. The plain
+FSK and FSK2 of earlier versions are gone: on the first start of 1.8 the K5 switches to mallu FSK.
 
-| Radio, setting | Hears |
-|---|---|
-| K5, Data Mode FSK or FSK2 | that FSK form, and DTMF |
-| K5, Data Mode DTMF | DTMF on repeater channels, the K5's plain FSK (and DTMF) on simplex channels |
-| K5, Data Mode DTMF ALL | DTMF |
-| DM-1701 | DTMF and FSK2 |
-
-The K5's plain FSK is K5-to-K5 only. With a DM-1701 use FSK2 or DTMF ALL on the K5, so its receipts reach the
-DM-1701 too. DTMF Speed Normal or Slow is more robust than Fast. A packet with one DTMF digit lost or wrong is
-repaired on both radios. The DM-1701 finds the FSK polarity the K5 needs by itself: an FSK2 message without a
-receipt goes out the other way round next time, and the one that got a receipt is kept. If FSK2 still doesn't arrive,
-try *FSK order* 1 to 4 on the DM-1701.
+DTMF Speed Normal or Slow is more robust than Fast. A packet with one DTMF digit lost or wrong is repaired on both
+radios. The DM-1701 finds by itself how the K5's chip puts mallu FSK on the air: it takes the byte and bit order from
+the first packet it hears, and a message without a receipt goes out in the next variant (polarity, then order) until
+one gets a receipt.
 Messages to a callsign get a receipt, messages to `ALL`
 don't. The packet format is described in
 [`dm1701/docs/spec/k5sms.md`](https://github.com/moritxius-matsuda/RadioFoundry/blob/mallu/docs/spec/k5sms.md).

@@ -242,7 +242,7 @@ static void Value(uint8_t id, char *out)
         break;
     case I_PCLINK:   strcpy(out, OnOff(gSettings.pcLink)); break;
     case I_DIGI:     strcpy(out, OnOff(gExt.digi)); break;
-    case I_RPTDATA:  strcpy(out, gExt.rptData == 3 ? "FSK2" : gExt.rptData == 2 ? "DTMF ALL" : gExt.rptData ? "DTMF" : "FSK"); break;
+    case I_RPTDATA:  strcpy(out, gExt.rptData == 2 ? "DTMF ALL" : gExt.rptData ? "DTMF" : "MALLU FSK"); break;
     case I_DTMFSPD: {
         static const char *const SPEED[] = { "FAST", "NORMAL", "SLOW" };
         strcpy(out, SPEED[gExt.dtmfSpeed]);
@@ -282,7 +282,7 @@ static void Value(uint8_t id, char *out)
         break;
     }
     case I_TNC: {
-        static const char *const TNC[] = { "K5 FSK", "AX.25 V1", "AX.25 V2" };
+        static const char *const TNC[] = { "MALLU FSK", "AX.25 V1", "AX.25 V2" };
         strcpy(out, TNC[gExt.tncMode]);
         break;
     }
@@ -380,7 +380,7 @@ static bool Change(uint8_t id, int dir)
     case I_BOOT:     gSettings.bootScreen ^= 1;                                   return false;
     case I_PCLINK:   gSettings.pcLink ^= 1;                                       return false;
     case I_DIGI:     gExt.digi ^= 1;                                              return false;
-    case I_RPTDATA:  gExt.rptData = Cycle(gExt.rptData, dir, 0, 3);               return true;
+    case I_RPTDATA:  gExt.rptData = Cycle(gExt.rptData, dir, 0, 2);               return true;
     case I_DTMFSPD:  gExt.dtmfSpeed = Cycle(gExt.dtmfSpeed, dir, 0, 2);           return false;
     case I_DATARX:   MODEM_ResetStats();                                          return false;
     case I_AXHEARD:  AX25_ResetStats();                                           return false;
