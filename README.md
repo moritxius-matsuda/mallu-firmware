@@ -231,6 +231,11 @@ DTMF Speed Normal or Slow is more robust than Fast. A packet with one DTMF digit
 radios. The DM-1701 finds by itself how the K5's chip puts mallu FSK on the air: it takes the byte and bit order from
 the first packet it hears, and a message without a receipt goes out in the next variant (polarity, then order) until
 one gets a receipt.
+To test both radios against each other from a PC (both on the same FM simplex channel, low power), run
+`python tools/datatest.py --allow-rf` with the K5 on its programming cable (PC Link = ON) and the DM-1701 on USB.
+It sends in every direction and data mode, tries all eight mallu FSK variants and DTMF speeds, checks the DM-1701's
+USB link while it transmits, prints a table and saves the raw data. Without `--allow-rf` it only checks the setup.
+
 Messages to a callsign get a receipt, messages to `ALL`
 don't. The packet format is described in
 [`dm1701/docs/spec/k5sms.md`](https://github.com/moritxius-matsuda/RadioFoundry/blob/mallu/docs/spec/k5sms.md).

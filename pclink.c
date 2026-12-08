@@ -380,6 +380,13 @@ static void Command(uint32_t now)
         Result('A');
         return;
     }
+    if (cmd[0] == 'T') {   // data receive counters (bench tests): 'T' [1 = reset after reading]
+        const ModemStats_t *st = MODEM_Stats();
+        const uint8_t p[5] = { 'T', st->sync, st->pkt, (uint8_t)st->word0, (uint8_t)(st->word0 >> 8) };
+        SendKiss(6, p, 5, NULL, 0);
+        if (n >= 2 && cmd[1]) MODEM_ResetStats();
+        return;
+    }
     if (cmd[0] == 'B') {   // restart (e.g. after writing channels)
         rebootAt = now + 50;
         return;
